@@ -1,0 +1,77 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//PS Impacta//Calendario de tarefas//PT
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:psimpacta-20261201@planejamento
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20261201
+DTEND;VALUE=DATE:20261202
+SUMMARY:PS Impacta - D1 - Arquitetura e base de conhecimento
+DESCRIPTION:Estudo: enunciado, CPI (36%), brainstorm da arquitetura. Entrega: notas de estudo, rascunho da arquitetura do pipeline, inicio da base de conhecimento do agente.
+END:VEVENT
+BEGIN:VEVENT
+UID:psimpacta-20261202@planejamento
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20261202
+DTEND;VALUE=DATE:20261203
+SUMMARY:PS Impacta - D2 - Esqueleto do repositorio
+DESCRIPTION:Estudo: manuais Sicor, Prodes, codigos IBGE. Entrega: repo com esqueleto (pastas, README, ambiente declarado) e primeiro push na main.
+END:VEVENT
+BEGIN:VEVENT
+UID:psimpacta-20261203@planejamento
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20261203
+DTEND;VALUE=DATE:20261204
+SUMMARY:PS Impacta - D3 - Ingestao Sicor
+DESCRIPTION:Estudo: filtros do Sicor (Amazonia Legal, 2013-2023, finalidades). Entrega: ingestao reproduzivel, relatorio de cobertura e validacao de totais com o BCB.
+END:VEVENT
+BEGIN:VEVENT
+UID:psimpacta-20261204@planejamento
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20261204
+DTEND;VALUE=DATE:20261205
+SUMMARY:PS Impacta - D4 - Prodes e IBGE
+DESCRIPTION:Estudo: Prodes municipal, malha IBGE, lista da Amazonia Legal. Entrega: tabelas limpas de Prodes e IBGE e chaves municipio-ano documentadas.
+END:VEVENT
+BEGIN:VEVENT
+UID:psimpacta-20261205@planejamento
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20261205
+DTEND;VALUE=DATE:20261206
+SUMMARY:PS Impacta - D5 - Base municipio-ano
+DESCRIPTION:Estudo: duas definicoes de exposicao (com o Data Analyst). Entrega: base municipio-ano unida, testes de duplicidade e totais, dicionario de dados.
+END:VEVENT
+BEGIN:VEVENT
+UID:psimpacta-20261206@planejamento
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20261206
+DTEND;VALUE=DATE:20261207
+SUMMARY:PS Impacta - D6 - Painel v1 com mapa
+DESCRIPTION:Estudo: ferramenta do painel e do mapa. Entrega: painel v1 publicado com mapa (link funcionando).
+END:VEVENT
+BEGIN:VEVENT
+UID:psimpacta-20261207@planejamento
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20261207
+DTEND;VALUE=DATE:20261208
+SUMMARY:PS Impacta - D7 - Recortes e limitacoes
+DESCRIPTION:Estudo: recortes por finalidade, porte e tipo de instituicao; comparacao com a CPI. Entrega: painel v2, USO_DE_IA.md e secao de limitacoes (escrita pelo candidato).
+END:VEVENT
+BEGIN:VEVENT
+UID:psimpacta-20261208@planejamento
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+SUMMARY:PS Impacta - D8 - Apresentacao e congelamento
+DESCRIPTION:Estudo: ensaio da arguicao. Entrega: apresentacao.pdf (ate 15 slides), revisao final, repositorio congelado.
+END:VEVENT
+BEGIN:VEVENT
+UID:psimpacta-20261209@planejamento
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20261209
+DTEND;VALUE=DATE:20261210
+SUMMARY:PS Impacta - Envio (prazo a confirmar)
+DESCRIPTION:Envio e decisao do candidato. Prazo sujeito a confirmacao da data do e-mail da trilha.
+END:VEVENT
+END:VCALENDAR

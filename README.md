@@ -14,6 +14,7 @@ Os relatórios abaixo são mantidos pelo bot (agentes do canal PS Impacta) e ser
 
 | Arquivo | Conteúdo |
 |---|---|
+| [docs/calendario_tarefas.md](docs/calendario_tarefas.md) | Calendário de tarefas por dia, 01/12 a 08/12 (também em [.ics](docs/calendario_tarefas.ics) para importar) |
 | [docs/relatorios/00_relatorio_de_atividades.md](docs/relatorios/00_relatorio_de_atividades.md) | Relatório do que foi feito até agora |
 | [docs/relatorios/01_plano_trilha_engenharia.md](docs/relatorios/01_plano_trilha_engenharia.md) | Plano da trilha de Engenharia, entregas diárias de 01/12 a 08/12 |
 | [docs/relatorios/02_base_conhecimento_pesquisa.md](docs/relatorios/02_base_conhecimento_pesquisa.md) | Literatura, fontes, regulatório, comparativo com a CPI (36%), glossário, perguntas da arguição, plano de estudo |
