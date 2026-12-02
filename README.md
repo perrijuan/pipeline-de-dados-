@@ -1,52 +1,31 @@
-# aaxaxmkaxa — Base de conhecimento e planejamento
+# data-etl-elt — Pipeline de dados
 
-Crédito rural e desmatamento na Amazônia Legal (2013–2023). Trilha escolhida: **Engenharia** (painel público com mapa + repositório auditável).
+Branch do **código do pipeline**: Sicor (BCB) + Prodes (INPE) + IBGE → base município × ano da Amazônia Legal, 2013–2023.
+Planejamento, relatórios e calendário ficam em `planejamento`. Prompts e automações ficam em `agent-ai-and-eng-ai`. Mapa completo no README da `main`.
 
-Esta branch (`planejamento`) guarda os relatórios e a base de conhecimento do projeto. Ela é de **documentação**: o código do pipeline fica em outra branch.
+## Fluxo
 
-## Mapa de branches
+```
+extract  → data/raw        baixar Sicor (operação + complemento municipal), Prodes e lista IBGE; registrar data da extração
+transform→ data/interim    ligar operação ao município (REF_BACEN + NU_ORDEM), somar biomas do Prodes, alinhar ano
+load     → data/processed  base município-ano, pronta para exposição, recortes e painel
+```
 
-Cada tipo de trabalho fica na sua branch. Não misturar.
+## Estrutura
 
-| Branch | O que fica aqui | O que não fica |
-|---|---|---|
-| `planejamento` | Relatórios, calendário, base de conhecimento, decisões e plano de entregas | Código do pipeline |
-| `data-etl-elt` | Código do fluxo Sicor → Prodes → IBGE → base município-ano (extração, transformação, carga), testes, ambiente declarado e dicionário de dados | Relatórios e prompts |
-| `agent-ai-and-eng-ai` | Uso de IA e dos bots: prompts, ideias de automação, estrutura de cada agente e `USO_DE_IA.md` | Código do pipeline |
-| `main` | Espelho do estado estável. Recebe merge das demais quando algo está conferido | Trabalho em andamento |
-
-Regras:
-- Cada assunto novo vira uma branch própria, com nome curto e em minúsculas, com hífens.
-- Uma branch recebe apenas o que o seu escopo diz. Se algo serve a duas, fica na que o usa e a outra só aponta para ela.
-- O merge na `main` só acontece quando o usuário pede.
-
-## Atualização pelo bot
-
-Os relatórios abaixo são mantidos pelo bot (agentes do canal PS Impacta) e servem de insumo para o **brainstorm**. A cada rodada de estudo ou decisão, o bot atualiza os arquivos em `docs/` e este índice, sempre por commit nesta branch, para que o histórico mostre o que mudou e quando.
-
-> Estado atual: as atualizações são feitas pelo bot sob demanda, por commit. Ainda **não há** automação agendada (GitHub Actions) configurada. Se for desejada, deve ser criada à parte.
-
-## Índice
-
-| Arquivo | Conteúdo |
+| Pasta | Função |
 |---|---|
-| [docs/calendario_tarefas.md](docs/calendario_tarefas.md) | Calendário de tarefas por dia, 01/12 a 08/12 (também em [.ics](docs/calendario_tarefas.ics) para importar) |
-| [docs/relatorios/00_relatorio_de_atividades.md](docs/relatorios/00_relatorio_de_atividades.md) | Relatório do que foi feito até agora |
-| [docs/relatorios/01_plano_trilha_engenharia.md](docs/relatorios/01_plano_trilha_engenharia.md) | Plano da trilha de Engenharia, entregas diárias de 01/12 a 08/12 |
-| [docs/relatorios/02_base_conhecimento_pesquisa.md](docs/relatorios/02_base_conhecimento_pesquisa.md) | Literatura, fontes, regulatório, comparativo com a CPI (36%), glossário, perguntas da arguição, plano de estudo |
-| [docs/relatorios/03_estrutura_datasets.md](docs/relatorios/03_estrutura_datasets.md) | Estrutura de Sicor, Prodes, IBGE, Estban e Base dos Dados |
-| [docs/relatorios/04_guia_das_bases.md](docs/relatorios/04_guia_das_bases.md) | Guia com formato real das bases, medido em amostras |
+| `src/extract/` | Download reproduzível das fontes |
+| `src/transform/` | Limpeza, chaves, junções e regras de exposição |
+| `src/load/` | Geração da base final e das tabelas do painel |
+| `tests/` | Testes de duplicidade, cobertura e validação de totais (BCB/MDCR) |
+| `data/` | Dados locais. **Não vão para o Git** (ver `.gitignore`) |
 
-## Convenções
+## A documentar neste branch
 
-- Itens marcados como **não verificado** não foram confirmados em fonte primária: confirmar antes de citar.
-- A exposição é uma medida **descritiva**, não causal.
-- Prazo final: 09/12, condicionado à confirmação da data do e-mail da trilha. Meta interna: concluir em 08/12.
-- Envio, publicação e a seção de limitações são decisões do candidato.
+- Universo de crédito escolhido e justificativa.
+- Chaves de junção (código IBGE de 7 dígitos), duplicidades e perdas de cobertura.
+- Alinhamento do ano Prodes (agosto a julho) com o ano civil do crédito.
+- Dicionário de dados e ambiente declarado (`requirements` ou equivalente).
 
-## Pendências conhecidas
-
-- Lista oficial de municípios da Amazônia Legal (IBGE) ainda não baixada.
-- Fonte para o tipo de instituição (de-para de CNPJ).
-- Confirmar códigos de porte (`CD_CATEG_EMITENTE`) e de programa no dicionário do Sicor.
-- Validar totais contra a MDCR do BCB.
+> Estado: apenas o esqueleto. Nenhum código de extração foi escrito ainda.

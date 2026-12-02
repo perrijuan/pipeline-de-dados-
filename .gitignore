@@ -1,0 +1,9 @@
+# dados baixados e gerados não vão para o Git
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+__pycache__/
+.venv/
+*.gz
+*.parquet
