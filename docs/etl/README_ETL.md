@@ -36,3 +36,5 @@ Para rodar só alguns anos: `python -m src.extract.download 2022 2023` e `python
 - [ ] Filtro pela lista oficial da Amazônia Legal.
 - [ ] Join final crédito × Prodes e validação de totais contra a MDCR.
 - [ ] De-para do tipo de instituição (`cnpj_if` → público, privado ou cooperativa).
+
+- Fontes, cobertura e decisões de junção: [FONTES_COBERTURA_DECISOES.md](FONTES_COBERTURA_DECISOES.md)
