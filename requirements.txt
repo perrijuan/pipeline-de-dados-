@@ -1,0 +1,1 @@
+# ETL: só biblioteca padrão do Python (>= 3.10). Dependências do painel entram aqui quando ele existir.

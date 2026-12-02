@@ -1,0 +1,38 @@
+# ETL: Sicor + Prodes + IBGE → base município-ano da Amazônia Legal (2013–2023)
+
+Código em `src/` (extract → transform). Só biblioteca padrão do Python (3.10+).
+
+## Como rodar do zero
+```bash
+# a partir da raiz do repositório
+python -m src.extract.download            # baixa os dados brutos para data/raw (cerca de 1,1 GB; o complemento do Sicor sozinho tem 454 MB)
+python -m src.transform.build_prodes        # data/interim/prodes_municipio_ano.csv
+python -m src.transform.build_sicor         # data/interim/sicor_municipio_ano_detalhe.csv + sicor_cobertura_municipio.csv
+```
+Para rodar só alguns anos: `python -m src.extract.download 2022 2023` e `python -m src.transform.build_sicor 2022 2023`.
+
+## Fontes
+| Arquivo | Origem | Unidade |
+|---|---|---|
+| `sicor_operacao_<ano>.gz` | BCB, microdados do Sicor | 1 linha = 1 operação (chave `REF_BACEN` + `NU_ORDEM`) |
+| `sicor_complemento.gz` | BCB | município (código IBGE) de cada operação |
+| `sicor_empreendimento.csv` | BCB | finalidade, atividade e produto |
+| `sicor_categoria_emitente.csv` | BCB | porte: 2222 pequeno (até R$ 500 mil), 3333 médio (até R$ 3,5 mi), 4444 grande |
+| `sicor_programa.csv` | BCB | 0001 Pronaf, 0050 Pronamp, 0999 sem programa |
+| `prodes_municipal.csv` | INPE (PRODES digital) | município × bioma, incremento anual 2001–2023 (km²) |
+| Lista da Amazônia Legal | IBGE 2022 | 772 municípios (**pendente**: o servidor do IBGE não respondeu) |
+
+## Decisões e regras
+- **Universo**: todo o crédito rural do Sicor nas UFs da Amazônia Legal. São excluídas as linhas com instrumento `99` (Termo de Adesão ao Proagro), porque não são financiamento.
+- **Município**: vem do complemento. Operações sem correspondência ficam fora da base e são medidas, por ano e UF, em `sicor_cobertura_municipio.csv`.
+- **Contratos**: contagem de `REF_BACEN` distintos em cada célula de agregação.
+- **Ano do crédito**: ano de `DT_EMISSAO` (ano civil). **Ano do Prodes**: agosto de t−1 a julho de t. O alinhamento entre os dois é decisão da análise.
+- **Prodes**: os municípios em mais de um bioma são somados por `cod_ibge`.
+
+## Status (02/12)
+- [x] Prodes município-ano testado: 6.536 linhas município×bioma viram 5.570 municípios × 23 anos.
+- [ ] Sicor testado com 2023 + complemento.
+- [ ] Download e build de 2013–2022.
+- [ ] Filtro pela lista oficial da Amazônia Legal.
+- [ ] Join final crédito × Prodes e validação de totais contra a MDCR.
+- [ ] De-para do tipo de instituição (`cnpj_if` → público, privado ou cooperativa).

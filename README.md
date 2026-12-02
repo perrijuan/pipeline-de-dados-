@@ -28,4 +28,4 @@ load     → data/processed  base município-ano, pronta para exposição, recor
 - Alinhamento do ano Prodes (agosto a julho) com o ano civil do crédito.
 - Dicionário de dados e ambiente declarado (`requirements` ou equivalente).
 
-> Estado: apenas o esqueleto. Nenhum código de extração foi escrito ainda.
+> Estado (02/12): extração e transformação de Sicor e Prodes escritas. Como rodar, decisões e pendências: [docs/etl/README_ETL.md](docs/etl/README_ETL.md). Mapeamento dos 6 itens do enunciado: [docs/etl/MAPEAMENTO_DEMANDA.md](docs/etl/MAPEAMENTO_DEMANDA.md).
