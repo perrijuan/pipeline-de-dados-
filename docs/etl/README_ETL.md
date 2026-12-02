@@ -31,7 +31,7 @@ Para rodar só alguns anos: `python -m src.extract.download 2022 2023` e `python
 
 ## Status (02/12)
 - [x] Prodes município-ano testado: 6.536 linhas município×bioma viram 5.570 municípios × 23 anos.
-- [ ] Sicor testado com 2023 + complemento.
+- [x] Sicor testado com 2023 + complemento. Nas UFs da AML foram 245.182 operações e R$ 89,4 bi. **Só R$ 28,2 bi (32%) acharam município no complemento**; 69.419 operações ficaram sem município. A perda é maior no MT, onde 79% do valor ficou sem município. O BCB descreve o complemento como cobrindo operações com recurso público ou Proagro, então o universo com município é um subconjunto do crédito. **Decisão em aberto:** usar esse subconjunto como universo ou buscar o total municipal na MDCR. A base saiu com 786 municípios, porque o MA ainda não foi filtrado pela lista oficial.
 - [ ] Download e build de 2013–2022.
 - [ ] Filtro pela lista oficial da Amazônia Legal.
 - [ ] Join final crédito × Prodes e validação de totais contra a MDCR.
