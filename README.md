@@ -36,6 +36,7 @@ Os relatórios abaixo são mantidos pelo bot (agentes do canal PS Impacta) e ser
 | [docs/relatorios/02_base_conhecimento_pesquisa.md](docs/relatorios/02_base_conhecimento_pesquisa.md) | Literatura, fontes, regulatório, comparativo com a CPI (36%), glossário, perguntas da arguição, plano de estudo |
 | [docs/relatorios/03_estrutura_datasets.md](docs/relatorios/03_estrutura_datasets.md) | Estrutura de Sicor, Prodes, IBGE, Estban e Base dos Dados |
 | [docs/relatorios/04_guia_das_bases.md](docs/relatorios/04_guia_das_bases.md) | Guia com formato real das bases, medido em amostras |
+| [docs/relatorios/05_pesquisa_duckdb_vs_pyspark.md](docs/relatorios/05_pesquisa_duckdb_vs_pyspark.md) | Pesquisa DuckDB × PySpark para os notebooks e o pipeline (recomendação: DuckDB) |
 
 ## Convenções
 
