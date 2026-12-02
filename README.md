@@ -38,6 +38,7 @@ Os relatórios abaixo são mantidos pelo bot (agentes do canal PS Impacta) e ser
 | [docs/relatorios/04_guia_das_bases.md](docs/relatorios/04_guia_das_bases.md) | Guia com formato real das bases, medido em amostras |
 | [docs/relatorios/05_pesquisa_duckdb_vs_pyspark.md](docs/relatorios/05_pesquisa_duckdb_vs_pyspark.md) | Pesquisa DuckDB × PySpark para os notebooks e o pipeline (recomendação: DuckDB) |
 | [docs/relatorios/06_pesquisa_ferramentas_webscraping.pdf](docs/relatorios/06_pesquisa_ferramentas_webscraping.pdf) | Pesquisa de ferramentas de web scraping em 2026 (6 páginas): recomendação por perfil, pilha típica e cuidados. Base para a camada bronze |
+| [docs/relatorios/07_fontes_cobertura_decisoes.md](docs/relatorios/07_fontes_cobertura_decisoes.md) | Fontes, origem de cada variável, cobertura efetiva (Sicor 2023: 32% do valor com município) e decisões ao juntar as bases |
 
 ## Convenções
 
