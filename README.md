@@ -4,6 +4,22 @@ Crédito rural e desmatamento na Amazônia Legal (2013–2023). Trilha escolhida
 
 Esta branch (`planejamento`) guarda os relatórios e a base de conhecimento do projeto. Ela é de **documentação**: o código do pipeline fica em outra branch.
 
+## Mapa de branches
+
+Cada tipo de trabalho fica na sua branch. Não misturar.
+
+| Branch | O que fica aqui | O que não fica |
+|---|---|---|
+| `planejamento` | Relatórios, calendário, base de conhecimento, decisões e plano de entregas | Código do pipeline |
+| `data-etl-elt` | Código do fluxo Sicor → Prodes → IBGE → base município-ano (extração, transformação, carga), testes, ambiente declarado e dicionário de dados | Relatórios e prompts |
+| `agent-ai-and-eng-ai` | Uso de IA e dos bots: prompts, ideias de automação, estrutura de cada agente e `USO_DE_IA.md` | Código do pipeline |
+| `main` | Espelho do estado estável. Recebe merge das demais quando algo está conferido | Trabalho em andamento |
+
+Regras:
+- Cada assunto novo vira uma branch própria, com nome curto e em minúsculas, com hífens.
+- Uma branch recebe apenas o que o seu escopo diz. Se algo serve a duas, fica na que o usa e a outra só aponta para ela.
+- O merge na `main` só acontece quando o usuário pede.
+
 ## Atualização pelo bot
 
 Os relatórios abaixo são mantidos pelo bot (agentes do canal PS Impacta) e servem de insumo para o **brainstorm**. A cada rodada de estudo ou decisão, o bot atualiza os arquivos em `docs/` e este índice, sempre por commit nesta branch, para que o histórico mostre o que mudou e quando.
