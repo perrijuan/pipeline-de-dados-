@@ -13,3 +13,19 @@ IMPACTA_OUTPUT=/caminho/para/saidas .venv/bin/python notebooks/executar_notebook
 ```
 
 O comando atualiza os três notebooks e o [resumo para a wiki](resumo-wiki.md).
+
+
+## Outros notebooks e documentos desta branch
+
+Todos trazem apenas saídas agregadas, sem microdados nem credenciais. Valores nominais; leitura descritiva. A conferência dos totais com a MDCR (Banco Central) segue pendente.
+
+| Pasta | Conteúdo |
+|---|---|
+| `notebooks/duckdb-rapido/` | 3 notebooks didáticos de análise rápida com DuckDB (primeiros passos, Sicor, exposição ao Prodes) |
+| `notebooks/analise-sicor-prodes/` | Cobertura do Sicor e exposição ao desmatamento, com `contexto_wiki.md` |
+| `notebooks/auditoria-duckdb/` | Auditoria das fontes do Sicor e concentração municipal |
+| `notebooks/estudo-duckdb/` | Dois notebooks de estudo com SQL à vista |
+| `notebooks/pratica-duckdb/` | Dois notebooks curtos de prática com exercícios |
+| `docs/guia-estudos-eng-dados/` | Guia de estudos de engenharia de dados com exemplos Python, R e SQL |
+| `docs/guia-eng-dados/` | Guia de engenharia de dados (Markdown, PDF, exemplos e fontes LuaLaTeX) |
+| `docs/relatorio-analitico/` | Relatório analítico em LuaLaTeX (PDF e fontes) |
