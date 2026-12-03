@@ -1,7 +1,7 @@
 # data-etl-elt — Pipeline de dados
 
 Branch do **código do pipeline**: Sicor (BCB) + Prodes (INPE) + IBGE → base município × ano da Amazônia Legal, 2013–2023.
-Planejamento, relatórios e calendário ficam em `planejamento`. Prompts e automações ficam em `agent-ai-and-eng-ai`. Mapa completo no README da `main`.
+Planejamento, relatórios e calendário ficam em `planejamento`. Papéis dos agentes e propostas de automação ficam no [IDEAS.md da `main`](https://github.com/perrijuan/pipeline-de-dados-/blob/main/IDEAS.md).
 
 ## Fluxo
 
