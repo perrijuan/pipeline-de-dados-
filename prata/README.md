@@ -24,3 +24,5 @@ pytest prata/              # idempotência, nulos e checagens
 - `desmatamento.incremento_km2`: o primeiro ano de cada município não tem ano anterior.
 
 **Idempotência**: cada tabela é sobrescrita (`COPY ... TO`, nunca append) e ordenada. O teste roda a prata duas vezes e compara linhas e a soma dos hashes de cada tabela.
+
+**Estudo do grão:** [`granularidade/`](granularidade/README.md), um notebook por fonte.
