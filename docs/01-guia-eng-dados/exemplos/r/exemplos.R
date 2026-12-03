@@ -1,23 +1,32 @@
 # Exemplos do guia em R — mesma lógica do exemplos.py.
-# Instalar uma vez (no Fedora pode levar ~15 min, compila C++):
-#   install.packages(c("DBI", "duckdb", "dplyr", "dbplyr"))
-# Rodar: Rscript exemplos.R 2023 1
+# Instalação testada no Fedora (binários, ~1 min):
+#   sudo dnf install R-DBI R-dplyr
+#   R: options(HTTPUserAgent = sprintf("R/%s R (%s)", getRversion(),
+#        paste(getRversion(), R.version["platform"], R.version["arch"], R.version["os"])))
+#      install.packages(c("duckdb", "dbplyr"), lib = "~/R/library",
+#        repos = "https://packagemanager.posit.co/cran/__linux__/rhel9/latest")
+#   (compilar o duckdb pelo CRAN também funciona, mas leva mais de 1 hora)
+# Rodar: R_LIBS_USER=~/R/library Rscript exemplos.R 2023 1
 
-library(DBI)
-library(dplyr)
+.libPaths(c("~/R/library", .libPaths()))
+suppressPackageStartupMessages({
+  library(DBI)
+  library(dplyr)
+  library(dbplyr)  # window_order() e a tradução dplyr -> SQL
+})
 
 args   <- commandArgs(trailingOnly = TRUE)
 ANO    <- if (length(args) >= 1) as.integer(args[1]) else 2023L
 LIMIAR <- if (length(args) >= 2) as.numeric(args[2]) else 1
-BQ     <- "/home/luar/Desktop/datalake/Coleta bronze/datalake/bronze/bigquery"
+BQ     <- file.path(Sys.getenv("PS_IMPACTA_BRONZE", "/home/luar/Desktop/datalake/Coleta bronze/datalake/bronze"), "bigquery")
 
-con <- dbConnect(duckdb::duckdb())
+con <- dbConnect(duckdb::duckdb(shared_home = FALSE))
 on.exit(dbDisconnect(con, shutdown = TRUE))
 
 view <- function(nome, caminho)
-  dbExecute(con, sprintf(
+  invisible(dbExecute(con, sprintf(
     "CREATE VIEW %s AS SELECT * FROM read_parquet('%s/%s', union_by_name=true)",
-    nome, BQ, caminho))
+    nome, BQ, caminho)))
 view("op",     "sicor/operacao/*.parquet")
 view("comp",   "sicor/recurso_publico_complemento_operacao/*.parquet")
 view("mun",    "ibge/municipio.parquet")

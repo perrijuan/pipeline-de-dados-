@@ -6,7 +6,7 @@ Guia para estudar engenharia de dados **usando o próprio case** (crédito rural
 
 | # | Arquivo | Para quê |
 |---|---------|----------|
-| 1 | `GUIA_COMPLETO_ENG_DADOS_PS_IMPACTA.pdf` | Guia completo (21 páginas): pesquisa, regras do crédito, Prodes, problemas do case, trilha de estudo, OLAP/esquema estrela, custos, nuvem e apêndices |
+| 1 | `../../notebooks/05-guia-completo/GUIA_COMPLETO_ENG_DADOS_PS_IMPACTA.pdf` | Guia completo (22 páginas), agora junto dos notebooks que o acompanham: pesquisa, regras do crédito, Prodes, problemas do case, trilha de estudo, OLAP/esquema estrela, custos, nuvem e apêndices |
 | 2 | `01_mapa_do_case.md` | A pergunta, os 6 requisitos e as fontes; desenho bronze → silver → gold |
 | 3 | `02_conceitos_eng_dados.md` | Módulos de estudo (ingestão, formatos, chaves, qualidade, reprodutibilidade…) com exercícios |
 | 4 | `03_cuidados.md` | Armadilhas reais do case, com números medidos nos dados |
@@ -23,7 +23,7 @@ Os notebooks que acompanham o guia estão em [`../../notebooks/`](../../notebook
 | `exemplos/python/consultas.py` | 8 consultas DuckDB executáveis (testadas); `--lista` mostra o índice |
 | `exemplos/python/exemplos.py` | Exemplos do guia completo em Python (testados) |
 | `exemplos/python/estrela_olap.py` | Esquema estrela e consultas OLAP da Parte V (testado) |
-| `exemplos/r/consultas.R`, `exemplos/r/exemplos.R` | Mesmas ideias em R (revisadas, **não executadas**: faltam `DBI` e `duckdb` no R) |
+| `exemplos/r/consultas.R`, `exemplos/r/exemplos.R` | Mesmas ideias em R. `exemplos.R` foi executado no Fedora (R 4.6.2, duckdb, dbplyr 2.6.0) com o mesmo resultado do Python; `consultas.R` não foi reexecutado |
 | `exemplos/sql/bigquery.sql` | Consultas para a Base dos Dados no BigQuery, com regras de custo |
 
 ```bash
@@ -33,7 +33,7 @@ python exemplos/python/consultas.py 4 6
 LIMIAR_KM2=5 python exemplos/python/consultas.py 6   # troca o limiar sem editar o código
 ```
 
-Os scripts leem a camada bronze fora do Git. Em `consultas.py`, defina `PS_IMPACTA_BRONZE` com o caminho de `.../Coleta bronze/datalake/bronze`. `exemplos.py`, `estrela_olap.py` e `exemplos.R` trazem esse caminho fixo (`/home/luar/Desktop/datalake/...`) e precisam de ajuste em outro computador.
+Os scripts leem a camada bronze fora do Git. Em `consultas.py`, defina `PS_IMPACTA_BRONZE` com o caminho de `.../Coleta bronze/datalake/bronze`. `exemplos.R` também lê `PS_IMPACTA_BRONZE`; `exemplos.py` e `estrela_olap.py` trazem o caminho fixo (`/home/luar/Desktop/datalake/...`) e precisam de ajuste em outro computador.
 
 ## Versão anterior
 

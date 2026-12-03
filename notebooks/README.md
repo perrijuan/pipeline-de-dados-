@@ -10,6 +10,7 @@ Notebooks DuckDB sobre o crédito rural e o desmatamento na Amazônia Legal (201
 | `02-analise-sicor-prodes/` | Cobertura do Sicor e exposição ao Prodes direto da camada bronze (01–02), mais as versões de análise rápida (03–04); `preparar_analise.py` traz as leituras compartilhadas |
 | `03-auditoria-duckdb/` | 01 auditoria dos totais do Sicor entre a coleta do BCB e a Base dos Dados; 02 concentração municipal do valor exposto |
 | `04-estudo-duckdb/` | Trilha de estudo: 01 primeiros passos, 02–03 prática com exercícios, 04–05 versões com SQL à vista |
+| `05-guia-completo/` | Guia completo em PDF + notebooks de acompanhamento em Python e R, na mesma ordem do PDF, com o mapa de qual notebook das pastas 01–04 aprofunda cada parte |
 
 `contexto-wiki.md` concatena o contexto das pastas 02 e 03 para a wiki e os bots.
 
