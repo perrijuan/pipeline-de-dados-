@@ -21,6 +21,16 @@ python3 baixar_bronze.py --fonte bigquery --check     # GB estimados por consult
 python3 baixar_bronze.py --fonte bigquery             # menu com [✓]
 ```
 
+### `bronze_gcp.py` (versão simples, só BigQuery)
+
+```bash
+.venv/bin/python bronze_gcp.py --check        # teto de GB por consulta, sem custo
+.venv/bin/python bronze_gcp.py --so prodes    # só tabelas cujo caminho contém "prodes"
+.venv/bin/python bronze_gcp.py                # tudo, em datalake/bronze/bigquery (Parquet)
+```
+Usa a credencial padrão do Google ou, se ela não existir, o login do `gcloud auth login`.
+São 183 consultas (Sicor ano a ano, Prodes, Estban e municípios). Rodar de novo pula o que já existe.
+
 ## Data lake
 
 ```
