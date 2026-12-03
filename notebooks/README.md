@@ -11,7 +11,7 @@ Notebooks DuckDB sobre o crédito rural e o desmatamento na Amazônia Legal (201
 | `03_exposicao_ao_desmatamento.ipynb` | Pipeline oficial: exposição ao desmatamento recente |
 | `04_guia_completo_python.ipynb` | Acompanha o guia completo (`../docs/`), seções 1–12: chave, cobertura, Prodes, limiar, esquema estrela, OLAP, CSV latin-1 e UNPIVOT, recortes, concentração, auditoria BCB × Base dos Dados e a mesma conta em PySpark |
 | `05_guia_completo_r.ipynb` | A mesma lógica em R (DBI + duckdb + dplyr/dbplyr), kernel R |
-| `06_duckdb_vs_pyspark.ipynb` | Mesma consulta (exposição 2013–2023) em DuckDB e PySpark: resultado idêntico, DuckDB de 13 a 134 vezes mais rápido; por isso as próximas camadas usam DuckDB. Único notebook com PySpark |
+| `06_duckdb_vs_pyspark.ipynb` | Mesma consulta (exposição 2013–2023) em DuckDB e PySpark: resultado idêntico, DuckDB de 12 a 76 vezes mais rápido, e numa sessão de 50 consultas o Spark faz esperar 5 minutos a mais; por isso as próximas camadas usam DuckDB. Único notebook com PySpark |
 
 `requirements.txt` é o ambiente. Os arquivos de apoio da parte de ETL (`resumo-wiki.md`, `contexto-wiki.md` e `executar_notebooks.py`) ficam na branch [`wiki-data`](https://github.com/perrijuan/pipeline-de-dados-/tree/wiki-data/docs/etl), em `docs/etl/`.
 
