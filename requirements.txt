@@ -17,3 +17,6 @@ db-dtypes==1.9.0
 # opcionais, entram no fallback do http_bronze.py se instaladas
 # scrapy
 # playwright
+duckdb
+polars
+pytest

@@ -33,3 +33,7 @@ load     → data/processed  base município-ano, pronta para exposição, recor
 - Dicionário de dados e ambiente declarado (`requirements` ou equivalente).
 
 > Estado (02/12): extração e transformação de Sicor e Prodes escritas. Como rodar, decisões e pendências: [docs/etl/README_ETL.md](docs/etl/README_ETL.md). Mapeamento dos 6 itens do enunciado: [docs/etl/MAPEAMENTO_DEMANDA.md](docs/etl/MAPEAMENTO_DEMANDA.md).
+
+## Camada prata
+
+[`prata/`](prata/README.md): bronze → prata em DuckDB + Polars, com checagens e testes (`pytest prata/`).
