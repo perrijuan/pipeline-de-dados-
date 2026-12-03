@@ -1,6 +1,6 @@
-# Guia das bases: formato e cuidados (conferido em 01/12/2026)
+# Guia das bases: formato e cuidados (conferido em 01/12/2026, atualizado em 03/12/2026)
 
-Amostras reais nesta pasta. Todos os números abaixo foram medidos nos arquivos baixados, exceto onde aparece "a confirmar".
+Amostras reais nesta pasta. Os números das seções 1 a 4 foram medidos em 01/12 nos arquivos originais baixados, exceto onde aparece "a confirmar". A seção **5** traz o que mudou até 03/12: a bronze local, o grão de cada conjunto medido nos notebooks e a camada prata.
 
 ## O problema em 1 linha
 Somar o crédito rural (Sicor) por município e ano, marcar os municípios com desmatamento recente (Prodes) e calcular a parcela do crédito que foi para eles. Fazer isso para todo o período 2013–2023 e para cada recorte: finalidade, porte e tipo de instituição.
@@ -49,12 +49,41 @@ Sicor operação (1 linha = 1 operação) ──REF_BACEN+NU_ORDEM──> Sicor 
 - Para exposição relativa, `AreaKm2` serve de denominador (desmatamento recente / área do município).
 
 ## 3. IBGE: municípios da Amazônia Legal
-- São 772 municípios: AC, AM, AP, PA, RO, RR, TO e MT inteiros, mais parte do MA (a oeste de 44° W). A lista oficial fica no geoftp do IBGE (`Mun_Amazonia_Legal_2022.xlsx`), mas **o servidor não respondeu daqui hoje (timeout)**. Ainda falta baixar a lista.
+- São 772 municípios: AC, AM, AP, PA, RO, RR, TO e MT inteiros, mais parte do MA (a oeste de 44° W). A lista oficial fica no geoftp do IBGE (`Mun_Amazonia_Legal_2022.xlsx`), mas **o servidor não respondeu daqui hoje (timeout)**. Em 03/12 a lista deixou de ser pendência: a bronze tem 773 municípios da Amazônia Legal (seção 5).
 - Alternativa: a tabela `br_bd_diretorios_brasil.municipio` da Base dos Dados tem a coluna `amazonia_legal`, mas exige BigQuery.
 - Chave de junção única: **código IBGE de 7 dígitos** (`CD_IBGE_MUNICIPIO` no Sicor, `CodIbge` no Prodes).
 
 ## 4. Tipo de instituição (falta uma fonte)
 O Sicor só traz o `CNPJ_IF`. Para classificar em banco público, privado ou cooperativa, é preciso um de-para. As opções são: (a) o segmento por IF da API Olinda/SICOR (`SegmentoIF`), que hoje deu erro 500; (b) o IF.data do BCB; (c) uma classificação manual dos maiores CNPJs, que cobrem quase todo o valor.
+
+## 5. Atualização de 03/12: bronze local, grão de cada conjunto e prata
+Fonte: notebooks de granularidade e camada prata da branch `data-etl-elt` (`prata/`), rodados no Fedora sobre a bronze da Base dos Dados (Parquet). Cada conjunto foi analisado sozinho, sem juntar com os outros. Não foi reexecutado por mim; os números são os relatados pelo ml engineer e pelo Data Analyst.
+
+Os nomes de colunas da bronze seguem a Base dos Dados, não o BCB original: `id_referencia_bacen` (`#REF_BACEN`), `numero_ordem` (`NU_ORDEM`), `valor_parcela_credito` (`VL_PARC_CREDITO`), `id_empreendimento`, `id_categoria_emitente`, `id_instrumento_credito` e `cnpj_basico_instituicao_financeira`.
+
+### Grão por conjunto
+| Conjunto | Grão | O que importa para a prata |
+|---|---|---|
+| Sicor operação | parcela: `id_referencia_bacen` + `numero_ordem` (+ ano) | 2,51 mi parcelas para 1,94 mi contratos, então **contrato ≠ parcela**; ~18 mil linhas com datas de plantio/colheita inválidas (ano < 1900), que devem virar `NULL` |
+| Sicor complemento | parcela, a mesma chave | 1 município por parcela, sem conflito (0 em 1.878.718 chaves); parcelas com município caem de **81% (2013) para 63,5% (2023)**, uma limitação de cobertura |
+| Prodes | município × bioma × ano, área **acumulada** | município em 2 ou 3 biomas repete a linha: **somar os biomas antes** de calcular o incremento. O ml engineer achou 128 municípios multibioma na cópia da Base dos Dados; o Data Analyst achou 962 na fonte original do INPE (o Data Analyst sugere preservar município × bioma × ano e derivar município × ano com checagem de completude). Série começa em 2010; nenhum incremento negativo |
+| IBGE município | município | 773 na Amazônia Legal, sem repetição; a cópia acumulada do Prodes tem 772. Falta conferir quais códigos diferem |
+| BCB tabelas de apoio | 1 linha por código | finalidade (3.319), porte (6) e instituição (652) sem repetição, então a junção com a parcela é 1 para 1 |
+
+**Regra:** tabelas de grãos diferentes não se juntam na prata. O crédito é somado por município e ano na camada ouro, antes de encontrar o desmatamento do ano anterior (município-ano com município-ano).
+
+### Prata (`prata/`, grava em `data/prata/`, fora do Git)
+| Tabela | Grão | O que faz |
+|---|---|---|
+| `municipio` | `id_municipio` | só a Amazônia Legal (773) |
+| `desmatamento` | `id_municipio`, `ano` | soma os biomas, depois calcula o incremento anual com `LAG` (10.808 linhas) |
+| `credito` | `id_referencia_bacen`, `numero_ordem`, `ano` | 2013–2023, sem o instrumento 99 (Proagro), município do complemento, valor em `DECIMAL`, texto vazio vira `NULL` (2.514.059 parcelas) |
+
+- **Checagens** (`check.py`): chave única, colunas obrigatórias sem `NULL`, `valor >= 0`, **1 valor por chave** antes da junção e **junção sem multiplicar linhas** (mesmo grão da origem). Rodadas pelo ml engineer: todas passaram.
+- **Idempotência:** cada tabela é sobrescrita (nunca append) e ordenada; o teste roda a prata duas vezes e compara linhas e hashes.
+- **Nulos que a prata mantém:** `credito.id_municipio` em 635.341 linhas (25,3%), que a ouro decide como tratar; `desmatamento.incremento_km2` em 772 linhas, o primeiro ano de cada município.
+- **Instrumento 99:** o notebook de granularidade relata que ele não aparece na operação desta fonte; o filtro continua na prata. A confirmar.
+- **Padrão de ferramentas:** DuckDB para o SQL e Polars para os DataFrames; sem pandas.
 
 ## Arquivos nesta pasta
 - `sicor_op_2023.gz`: operações de 2023 completas, 65 MB.
@@ -65,7 +94,10 @@ O Sicor só traz o `CNPJ_IF`. Para classificar em banco público, privado ou coo
 - `ibge_municipios.json`: todos os municípios com UF (API do IBGE).
 
 ## Próximos passos de engenharia
-1. Baixar o complemento (454 MB) e validar o join REF_BACEN + NU_ORDEM, medindo quantas operações ficam sem município.
-2. Conseguir a lista oficial da Amazônia Legal.
-3. Validar os totais por UF e por ano contra a Matriz de Dados do Crédito Rural (MDCR) do BCB.
-4. Confirmar os códigos de porte (CD_CATEG_EMITENTE) e de programa (Pronamp) no dicionário do Sicor.
+1. ~~Baixar o complemento e validar o join~~ feito na prata: junção 1 para 1; 25,3% das parcelas ficam sem município.
+2. ~~Lista oficial da Amazônia Legal~~ resolvida pela bronze (773 municípios). Falta conferir os 772 × 773 entre IBGE e Prodes.
+3. Validar os totais por UF e por ano contra a Matriz de Dados do Crédito Rural (MDCR) do BCB. **Segue pendente.**
+4. Confirmar os códigos de porte (`id_categoria_emitente`) e de programa (Pronamp) no dicionário do Sicor.
+5. Colocar finalidade, porte e instituição na prata (as tabelas de apoio já têm grão 1 para 1).
+6. Decidir o tratamento das datas inválidas (viram `NULL`) e das parcelas sem município na ouro.
+7. Ouro: crédito somado por município e ano, cruzado com o desmatamento do ano anterior.
