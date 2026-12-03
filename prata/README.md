@@ -11,6 +11,7 @@ Lê a bronze (Parquet da Base dos Dados), limpa, tipa e grava três tabelas em `
 ```bash
 export PS_IMPACTA_BRONZE=".../Coleta bronze/datalake/bronze"
 python prata/prata.py      # sai com código 1 se alguma checagem falhar
+jupyter lab "prata/2 - prata.ipynb"   # mesmo roteiro, tabela por tabela
 pytest prata/              # idempotência, nulos e checagens
 ```
 
