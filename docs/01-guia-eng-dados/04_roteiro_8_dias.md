@@ -36,8 +36,8 @@ O case dá **8 dias corridos** a partir do e-mail com a trilha. Trilha, envio e 
 11. Que decisões você tomou com IA e o que você validou manualmente?
 
 ## Mini-projetos de treino (30–60 min cada)
-- **Python:** `LIMIAR_KM2=10 python exemplos/python/consultas.py 6` e explique a mudança.
+- **Python:** `LIMIAR_KM2=10 python consultas.py 6` (Apêndice F) e explique a mudança.
 - **SQL:** acrescente o recorte por porte ao ex 6 (JOIN com `CategoriaEmitente.csv`, latin-1).
-- **R:** instale `DBI` e `duckdb`, rode `exemplos/r/consultas.R` e compare com o Python.
+- **R:** instale os pacotes (topo do Apêndice B), rode o `consultas.R` (Apêndice G) e compare com o Python.
 - **Qualidade:** escreva um teste pytest que falha se o valor total mudar depois do JOIN.
-- **BigQuery:** rode `dry_run` da consulta 2 de `exemplos/sql/bigquery.sql` e leia os bytes.
+- **BigQuery:** rode `dry_run` da consulta 2 do `bigquery.sql` (Apêndice H) e leia os bytes.

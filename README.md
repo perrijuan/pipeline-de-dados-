@@ -10,7 +10,7 @@ notebooks/
   05-guia-completo/          guia completo (PDF) + notebooks de acompanhamento em Python e R
   contexto-wiki.md · requirements.txt · README.md
 docs/
-  01-guia-eng-dados/         textos de estudo e exemplos de código (o PDF completo está em notebooks/05-guia-completo)
+  01-guia-eng-dados/         textos curtos de estudo (o PDF completo, com todo o código nos apêndices, está em notebooks/05-guia-completo)
   02-relatorio-analitico/    relatório analítico em LuaLaTeX (PDF e fontes)
 ```
 

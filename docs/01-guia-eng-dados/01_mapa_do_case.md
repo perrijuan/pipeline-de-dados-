@@ -10,7 +10,7 @@ Não pede efeito causal. Pede: base município–ano reprodutível, universo jus
 |---|-------------------|---------------------------|--------------|
 | 1 | Base município–ano, do bruto ao final, **por código** | Pipeline reprodutível, camadas, idempotência | `02` módulos 1, 3, 7 |
 | 2 | Delimitar e justificar o universo de crédito | Perfilamento, regras de negócio, auditoria de perdas | `02` módulo 5; `03` itens 1–3 |
-| 3 | Definir exposição + 1 alternativa | Parametrização, análise de sensibilidade | `exemplos` 6 e 7 |
+| 3 | Definir exposição + 1 alternativa | Parametrização, análise de sensibilidade | consultas 6 e 7 do Apêndice F |
 | 4 | Parcela exposta: tempo, finalidade, porte, instituição | Joins com tabelas de apoio, agregação | `02` módulo 4 |
 | 5 | Comparar com a CPI (36%) | Documentar diferenças de universo/unidade/período | `03` item 12 |
 | 6 | Interpretar com cautela | Limites de inferência (falácia ecológica) | `03` itens 10–12 |

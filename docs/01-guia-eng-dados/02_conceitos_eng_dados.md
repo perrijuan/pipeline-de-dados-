@@ -1,13 +1,13 @@
 # 02 · Conceitos de engenharia de dados (com o case)
 
 Cada módulo: **conceito → no case → exemplo → exercício → você domina quando…**
-Exemplos com número (`ex N`) são os de `exemplos/python/consultas.py`.
+Exemplos com número (`ex N`) são as consultas do `consultas.py` (Apêndice F do guia completo).
 
 ## Módulo 1 · Ingestão (de onde vêm os dados)
 - **Conceito:** coletar sem perder rastreabilidade. Dois caminhos: HTTP (arquivos do BCB/INPE/IBGE) e BigQuery (Base dos Dados).
 - **No case:** `Coleta bronze/http_bronze.py` baixa os `.gz`; `bronze_gcp.py` consulta o BigQuery. O `_manifesto.csv` registra origem, bytes e `sha256`.
 - **Boas práticas:** download com retomada, checagem de tamanho/hash, log, **nunca** versionar dados nem credenciais.
-- **BigQuery:** custo = bytes lidos. Sempre filtre por ano, rode `dry_run`, use `maximum_bytes_billed` (o coletor já faz). Veja `exemplos/sql/bigquery.sql`.
+- **BigQuery:** custo = bytes lidos. Sempre filtre por ano, rode `dry_run`, use `maximum_bytes_billed` (o coletor já faz). Veja o Apêndice H do guia completo (`bigquery.sql`).
 - **Exercício:** abra `_manifesto.csv` e confira o `sha256` de um arquivo (`sha256sum`). Se mudar um byte, o que acontece com o manifesto?
 - **Domina quando:** explica por que o manifesto permite auditar a coleta e como evitaria estourar a cota do BigQuery.
 

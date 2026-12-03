@@ -4,7 +4,7 @@ Referência única do estudo: o PDF explica, os notebooks executam na mesma orde
 
 | Arquivo | O que é |
 |---|---|
-| `GUIA_COMPLETO_ENG_DADOS_PS_IMPACTA.pdf` | Guia completo (28 páginas): pesquisa, problemas do case, técnica, trilha de estudo, engenharia de dados (OLAP, esquema estrela, custos, nuvem), laboratório DuckDB, migração para PySpark e apêndices de código |
+| `GUIA_COMPLETO_ENG_DADOS_PS_IMPACTA.pdf` | Guia completo (34 páginas): pesquisa, problemas do case, técnica, trilha de estudo, engenharia de dados (OLAP, esquema estrela, custos, nuvem), laboratório DuckDB, migração para PySpark e apêndices A–H com todo o código (Python, R, PySpark, SQL do BigQuery) |
 | `guia_completo_ps_impacta.ipynb` | Acompanhamento em Python/DuckDB, seções 1–12: chave, cobertura, Prodes, limiar, esquema estrela, OLAP, CSV latin-1 e UNPIVOT, recortes por finalidade/porte/instituição, concentração, auditoria BCB × Base dos Dados e a mesma conta em PySpark |
 | `guia_completo_r.ipynb` | Mesma lógica em R (DBI + duckdb + dplyr/dbplyr), kernel R |
 
@@ -19,6 +19,6 @@ python -m pip install pyspark                   # opcional (seção 12), precisa
 jupyter lab
 ```
 
-R: comandos de instalação no topo de `docs/01-guia-eng-dados/exemplos/r/exemplos.R`. Mude `ANO` e `LIMIAR` na primeira célula para refazer tudo.
+R: comandos de instalação no topo do Apêndice B do PDF (`exemplos.R`). Mude `ANO` e `LIMIAR` na primeira célula para refazer tudo.
 
 Leitura descritiva, sem causalidade; valores nominais; conferência com a MDCR pendente.

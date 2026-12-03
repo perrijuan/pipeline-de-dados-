@@ -1,6 +1,6 @@
 # 03 · Onde tomar cuidado (armadilhas reais do case)
 
-Os números abaixo foram obtidos rodando `exemplos/python/consultas.py` nos dados locais (nove UFs da Amazônia Legal, 2013–2023). Marcamos **[medido]** quando você pode reproduzir e **[relato]** quando vem de outra tarefa do canal e eu não refiz.
+Os números abaixo foram obtidos rodando o `consultas.py` (Apêndice F do guia completo) nos dados locais (nove UFs da Amazônia Legal, 2013–2023). Marcamos **[medido]** quando você pode reproduzir e **[relato]** quando vem de outra tarefa do canal e eu não refiz.
 
 ## A. Universo de crédito
 1. **Termo de Adesão ao Proagro não é crédito.** `id_instrumento_credito = 99`. Exclua e documente. Atenção: no Parquet o código vem sem zero à esquerda (`5`, não `05`); use `try_cast(... AS INTEGER)`.
