@@ -1,3 +1,8 @@
+# baixar_bronze.py
+
+Coletor da camada bronze (Sicor 2013–2023, Prodes, IBGE, Estban e Proagro) por duas fontes: sites oficiais ou Base dos Dados. Código em formato de documento: para executar, salve o bloco abaixo como `baixar_bronze.py`. Modo de uso no [README](README.md).
+
+````python
 """Camada bronze do PS Impacta: Sicor, Prodes, IBGE, Estban e Proagro, por duas fontes.
 
 O case aceita as duas, "igualmente válidas":
@@ -359,3 +364,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+````

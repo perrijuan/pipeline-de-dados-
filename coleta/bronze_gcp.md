@@ -1,3 +1,8 @@
+# bronze_gcp.py
+
+Versão simples do coletor, só BigQuery (Base dos Dados) em Parquet. Código em formato de documento: para executar, salve o bloco abaixo como `bronze_gcp.py`. Modo de uso no [README](README.md).
+
+````python
 """bronze_gcp: coleta os dados tratados da Base dos Dados (BigQuery) em Parquet.
 
 Uso:
@@ -107,3 +112,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+````

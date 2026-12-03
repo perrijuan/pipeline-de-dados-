@@ -17,7 +17,7 @@ Objetivo: mostrar capacidade nas duas opções do enunciado (fontes originais E 
 
 **Lógica de decisão:**
 1. Se houver `GOOGLE_APPLICATION_CREDENTIALS` ou `gcloud auth application-default login` configurado → consulta BigQuery (filtrando por `ano_emissao` entre 2013 e 2023, como o case pede).
-2. Se não houver credencial ou a consulta falhar → baixa dos sites oficiais por HTTP (caminho que já existe no `baixar_bronze.py`).
+2. Se não houver credencial ou a consulta falhar → baixa dos sites oficiais por HTTP (caminho que já existe no `baixar_bronze` ([código](../../coleta/baixar_bronze.md))).
 
 Ambos os caminhos gravam na mesma estrutura de saída (`dados/bronze/<fonte>/`) com `manifest.csv` (URL/tamanho/SHA-256 ou equivalente do BigQuery) e tqdm para progresso.
 

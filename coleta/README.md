@@ -1,5 +1,7 @@
 # PS Impacta · camada bronze
 
+> **Código em formato de documento.** Nesta branch os scripts ficam como Markdown: [`baixar_bronze.md`](baixar_bronze.md) e [`bronze_gcp.md`](bronze_gcp.md). Para executar, salve o bloco de código de cada um como `.py` com o mesmo nome; os comandos abaixo usam esses nomes.
+
 Um script (`baixar_bronze.py`) coleta Sicor 2013–2023, Prodes, IBGE, Estban e Proagro por **duas fontes**,
 que o case aceita como igualmente válidas:
 
