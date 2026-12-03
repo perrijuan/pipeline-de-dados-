@@ -4,11 +4,11 @@ name: CI
 
 # Controls when the workflow will run
 on:
-  # Triggers the workflow on push or pull request events but only for the "planejamento" branch
+  # Triggers the workflow on push or pull request events but only for the "wiki-data" branch
   push:
-    branches: [ "planejamento" ]
+    branches: [ "wiki-data" ]
   pull_request:
-    branches: [ "planejamento" ]
+    branches: [ "wiki-data" ]
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:

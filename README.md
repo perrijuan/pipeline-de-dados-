@@ -2,7 +2,7 @@
 
 Crédito rural e desmatamento na Amazônia Legal (2013–2023). Trilha escolhida: **Engenharia** (painel público com mapa + repositório auditável).
 
-Esta branch (`wiki-data`, criada a partir da `planejamento`) guarda os relatórios e a base de conhecimento do projeto. Ela é de **documentação**: o código do pipeline fica em outra branch.
+Esta branch (`wiki-data`, antiga `planejamento`) guarda os relatórios, a base de conhecimento e a lógica da camada bronze (coleta). Os relatórios e o planejamento ficam em `docs/`; o coletor, em `coleta/`.
 
 ## Mapa de branches
 
@@ -10,7 +10,7 @@ Cada tipo de trabalho fica na sua branch. Não misturar.
 
 | Branch | O que fica aqui | O que não fica |
 |---|---|---|
-| `planejamento` | Relatórios, calendário, base de conhecimento, decisões e plano de entregas | Código do pipeline |
+| `wiki-data` (antiga `planejamento`) | Relatórios, calendário, base de conhecimento, decisões, plano de entregas e a lógica da camada bronze (`coleta/`: baixa da fonte original ou do GCP, à escolha) | Transformação, análise e painel |
 | `data-etl-elt` | Código do fluxo Sicor → Prodes → IBGE → base município-ano (extração, transformação, carga), testes, ambiente declarado e dicionário de dados | Relatórios e prompts |
 | `agent-ai-and-eng-ai` | Uso de IA e dos bots: prompts, ideias de automação, estrutura de cada agente e `USO_DE_IA.md` | Código do pipeline |
 | `main` | Espelho do estado estável. Recebe merge das demais quando algo está conferido | Trabalho em andamento |
