@@ -37,3 +37,7 @@ load     → data/processed  base município-ano, pronta para exposição, recor
 ## Camada prata
 
 [`prata/`](prata/README.md): bronze → prata em DuckDB + Polars, com checagens e testes (`pytest prata/`).
+
+## Camadas
+
+inserção (arquivos do coletor) → [bronze em Delta Lake](bronze/README.md) → [prata](prata/README.md) → ouro

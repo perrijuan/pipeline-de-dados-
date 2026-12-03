@@ -16,3 +16,7 @@ dados/
 .env.*
 application_default_credentials.json
 *service-account*.json
+
+# camadas geradas (Delta Lake e prata)
+data/bronze/
+data/prata/
