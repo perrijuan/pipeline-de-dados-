@@ -1,0 +1,15 @@
+# Nunca versionar credenciais, dados coletados nem ambientes locais
+application_default_credentials.json
+*credentials*.json
+*service-account*.json
+client_secret*.json
+.env
+.env.*
+.config/gcloud/
+gcloud/
+*.parquet
+datalake/
+dados/
+.venv/
+__pycache__/
+*.part
