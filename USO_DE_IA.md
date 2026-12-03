@@ -49,6 +49,12 @@ As questões mínimas de verificação do futuro assistente de estudo são estas
 - **Correção documentada.** Um mapeamento inicial sugeriu usar todo o crédito rural. A conferência do catálogo do BCB mostrou que o arquivo de operações cobre recursos públicos e privados, enquanto o complemento com município está na seção de crédito rural público. Nessa seção, a seleção inclui operações com fonte pública ou amparadas pelo Proagro. Para a análise municipal, a recomendação passou a ser delimitar o universo observável e medir a cobertura do cruzamento antes de generalizar.[7]
 - **Validação pendente.** Registrar o resultado reproduzível após a integração do Sicor, do Prodes e do IBGE. Verificar o acesso do avaliador ao NotebookLM e o catálogo de fontes importadas antes de usar o notebook como evidência da entrega.[4]
 
+## Estrutura executável
+
+- O agente de engenharia do OpenBot organizou o pacote Python, os comandos Make e a documentação inicial. Reaproveitou os coletores HTTP e BigQuery existentes e criou uma amostra sintética e testes de integração tabular.
+- O agente reproduziu localmente o aviso de depreciação na renovação do login do BigQuery, corrigiu o cálculo do horário UTC e verificou o fluxo com um teste de renovação e uma simulação do Prodes.
+- A demonstração e seus totais sintéticos foram conferidos no Fedora. A revisão do candidato e a validação da integração com dados reais são etapas separadas.
+
 ## Sources
 
 [1] https://www.anthropic.com/research/building-effective-agents — Anthropic. Building effective agents (2024)

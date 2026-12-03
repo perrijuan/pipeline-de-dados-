@@ -1,0 +1,27 @@
+{
+  "ibge": [
+    {"id_municipio":"1501402"},
+    {"id_municipio":"1302603"},
+    {"id_municipio":"1100205"}
+  ],
+  "prodes": [
+    {"id_municipio":"1501402","ano":2020,"area_km2":0.5},
+    {"id_municipio":"1501402","ano":2021,"area_km2":0.5},
+    {"id_municipio":"1501402","ano":2022,"area_km2":0},
+    {"id_municipio":"1501402","ano":2023,"area_km2":1.2},
+    {"id_municipio":"1302603","ano":2021,"area_km2":0.1},
+    {"id_municipio":"1302603","ano":2022,"area_km2":1.2},
+    {"id_municipio":"1302603","ano":2023,"area_km2":0.2},
+    {"id_municipio":"1100205","ano":2020,"area_km2":0},
+    {"id_municipio":"1100205","ano":2021,"area_km2":0},
+    {"id_municipio":"1100205","ano":2022,"area_km2":0},
+    {"id_municipio":"1100205","ano":2023,"area_km2":0}
+  ],
+  "sicor": [
+    {"id_operacao":"demo-1","id_municipio":"1501402","ano":2023,"valor_centavos":100000,"finalidade":"custeio","porte":"pequeno","tipo_instituicao":"banco"},
+    {"id_operacao":"demo-2","id_municipio":"1501402","ano":2023,"valor_centavos":200000,"finalidade":"investimento","porte":"medio","tipo_instituicao":"cooperativa"},
+    {"id_operacao":"demo-3","id_municipio":"1302603","ano":2023,"valor_centavos":300000,"finalidade":"custeio","porte":"grande","tipo_instituicao":"banco"},
+    {"id_operacao":"demo-4","id_municipio":"1100205","ano":2023,"valor_centavos":100000,"finalidade":"custeio","porte":"pequeno","tipo_instituicao":"cooperativa"},
+    {"id_operacao":"demo-5","id_municipio":"3550308","ano":2023,"valor_centavos":50000,"finalidade":"custeio","porte":"pequeno","tipo_instituicao":"banco"}
+  ]
+}

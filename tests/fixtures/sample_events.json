@@ -1,0 +1,11 @@
+{
+  "ibge": [{"id_municipio": "1501402"}],
+  "prodes": [
+    {"id_municipio": "1501402", "ano": 2020, "area_km2": 0.5},
+    {"id_municipio": "1501402", "ano": 2021, "area_km2": 0.5},
+    {"id_municipio": "1501402", "ano": 2022, "area_km2": 0.0}
+  ],
+  "sicor": [
+    {"id_operacao": "teste-1", "id_municipio": "1501402", "ano": 2023, "valor_centavos": 100, "finalidade": "custeio", "porte": "pequeno", "tipo_instituicao": "banco"}
+  ]
+}
