@@ -1,0 +1,19 @@
+# ETL: arquivos de apoio dos notebooks
+
+Contexto da parte de ETL do fluxo Sicor → Prodes → IBGE → base município-ano. Estes arquivos davam apoio aos notebooks, que ficam na branch `analise-de-dados` (`notebooks/`).
+
+| Arquivo | Conteúdo |
+|---|---|
+| [resumo-wiki.md](resumo-wiki.md) | Resultados do pipeline oficial (cobertura, perfil do crédito, exposição ao desmatamento) com as ressalvas sobre a CPI e a MDCR. Gerado por `executar_notebooks.py` |
+| [contexto-wiki.md](contexto-wiki.md) | Contexto das análises DuckDB (cobertura do Sicor, exposição, auditoria BCB × Base dos Dados, concentração municipal), para a wiki e os bots |
+| [executar_notebooks.py](executar_notebooks.py) | Reexecuta os notebooks 01–03 da branch `analise-de-dados` e regrava `resumo-wiki.md` |
+
+## Reexecutar
+
+Precisa do ambiente `notebooks/requirements.txt` (na branch `analise-de-dados`) e das saídas locais do pipeline (`auditoria.json`, `municipio_ano.csv`, `credito_recortes.csv`, `exposicao.csv`, fora do Git).
+
+```bash
+IMPACTA_OUTPUT=/caminho/para/saidas IMPACTA_NOTEBOOKS=/caminho/para/notebooks python docs/etl/executar_notebooks.py
+```
+
+Valores nominais; leitura descritiva. A conciliação dos totais com a MDCR (Banco Central) segue pendente.
