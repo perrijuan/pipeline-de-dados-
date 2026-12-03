@@ -1,6 +1,6 @@
 # ETL: Sicor + Prodes + IBGE → base município-ano da Amazônia Legal (2013–2023)
 
-Código em `src/` (extract → transform). Só biblioteca padrão do Python (3.10+).
+O fluxo em `src/` (extract → transform) descrito na próxima seção usa a biblioteca padrão do Python (3.10+).
 
 ## Como rodar do zero
 ```bash
@@ -10,6 +10,38 @@ python -m src.transform.build_prodes        # data/interim/prodes_municipio_ano.
 python -m src.transform.build_sicor         # data/interim/sicor_municipio_ano_detalhe.csv + sicor_cobertura_municipio.csv
 ```
 Para rodar só alguns anos: `python -m src.extract.download 2022 2023` e `python -m src.transform.build_sicor 2022 2023`.
+
+## Coleta bronze
+
+Há dois coletores independentes. Rode os comandos a partir da raiz do repositório. As versões do `requirements.txt` foram verificadas no Fedora com Python 3.15.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+### Sites oficiais
+
+`http_bronze.py` baixa arquivos do Banco Central, INPE e IBGE em `datalake/bronze/original/`. A coleta gera um `_manifesto.csv` com a origem e o tamanho dos arquivos baixados e usa `tqdm` para mostrar o progresso.
+
+```bash
+.venv/bin/python src/extract/http_bronze.py --check
+.venv/bin/python src/extract/http_bronze.py          # menu de grupos
+.venv/bin/python src/extract/http_bronze.py --tudo
+```
+
+### Base dos Dados no BigQuery
+
+`bronze_gcp.py` grava os resultados das consultas em Parquet em `datalake/bronze/bigquery/`. Use seu login do `gcloud` e informe o projeto na linha de comando ou na configuração local do `gcloud`.
+
+```bash
+gcloud auth login
+.venv/bin/python src/extract/bronze_gcp.py --check   # estima o volume das consultas
+.venv/bin/python src/extract/bronze_gcp.py --so prodes
+.venv/bin/python src/extract/bronze_gcp.py
+```
+
+O tempo varia conforme o volume e a conexão. As transformações documentadas acima leem `data/raw/`. A saída desses dois coletores fica em `datalake/bronze/`.
 
 ## Fontes
 | Arquivo | Origem | Unidade |

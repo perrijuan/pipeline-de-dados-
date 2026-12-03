@@ -21,6 +21,10 @@ load     → data/processed  base município-ano, pronta para exposição, recor
 | `tests/` | Testes de duplicidade, cobertura e validação de totais (BCB/MDCR) |
 | `data/` | Dados locais. **Não vão para o Git** (ver `.gitignore`) |
 
+## Coleta bronze
+
+`http_bronze.py` coleta dos sites oficiais e `bronze_gcp.py` consulta a Base dos Dados no BigQuery. As dependências ficam em `requirements.txt`. Siga os [comandos da coleta bronze](docs/etl/README_ETL.md#coleta-bronze).
+
 ## A documentar neste branch
 
 - Universo de crédito escolhido e justificativa.

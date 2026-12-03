@@ -7,3 +7,12 @@ __pycache__/
 .venv/
 *.gz
 *.parquet
+
+# Saídas da coleta bronze e configurações locais
+datalake/
+dados/
+*.part
+.env
+.env.*
+application_default_credentials.json
+*service-account*.json
