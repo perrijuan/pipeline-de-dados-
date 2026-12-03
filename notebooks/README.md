@@ -27,5 +27,5 @@ Todos trazem apenas saídas agregadas, sem microdados nem credenciais. Valores n
 | `notebooks/estudo-duckdb/` | Dois notebooks de estudo com SQL à vista |
 | `notebooks/pratica-duckdb/` | Dois notebooks curtos de prática com exercícios |
 | `docs/guia-estudos-eng-dados/` | Guia de estudos de engenharia de dados com exemplos Python, R e SQL |
-| `docs/guia-eng-dados/` | Guia de engenharia de dados (Markdown, PDF, exemplos e fontes LuaLaTeX) |
+| `docs/guia-eng-dados/` | Guia completo de pesquisa e engenharia de dados (`GUIA_COMPLETO_ENG_DADOS_PS_IMPACTA.pdf`), guia anterior em PDF, exemplos e fontes LuaLaTeX |
 | `docs/relatorio-analitico/` | Relatório analítico em LuaLaTeX (PDF e fontes) |
