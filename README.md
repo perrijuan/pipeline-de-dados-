@@ -47,7 +47,7 @@ O HTTP grava em `datalake/bronze/original/` e o BigQuery em `datalake/bronze/big
 - Particionar o processamento por ano e guardar contagens, totais e versões por lote.
 - Ligar as tabelas validadas e a malha do IBGE ao mapa do painel.
 
-O planejamento e a pesquisa de apoio ficam nos [relatórios](docs/relatorios/). O uso de IA fica registrado em [USO_DE_IA.md](USO_DE_IA.md).
+O planejamento e a pesquisa de apoio ficam nos [relatórios](docs/relatorios/). O uso de IA fica registrado em [USO_DE_IA.md](USO_DE_IA.md). Os papéis dos agentes do canal e as propostas de automação estão em [IDEAS.md](IDEAS.md).
 
 ## Como operar em produção
 
