@@ -131,7 +131,19 @@ def instalada(nome):
     return nome == "urllib" or importlib.util.find_spec(nome) is not None
 
 
-def baixar(url, destino):
+def baixar(url, destino, tentativas=3):
+    """Tenta cada biblioteca; se todas falharem (site fora do ar), espera e repete a rodada."""
+    import time
+    for rodada in range(1, tentativas + 1):
+        try:
+            return baixar_uma_vez(url, destino)
+        except IOError:
+            if rodada == tentativas:
+                raise
+            time.sleep(30 * rodada)  # 30 s, depois 60 s
+
+
+def baixar_uma_vez(url, destino):
     """Tenta cada biblioteca instalada até uma funcionar; devolve o nome dela."""
     destino.parent.mkdir(parents=True, exist_ok=True)
     tmp = destino.with_name(destino.name + ".part")

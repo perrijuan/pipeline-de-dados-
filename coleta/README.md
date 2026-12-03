@@ -5,8 +5,8 @@ que o case aceita como igualmente válidas:
 
 | `--fonte` | De onde | Formato | Precisa de |
 |---|---|---|---|
-| `original` (padrão) | Banco Central, INPE e IBGE, por HTTP | arquivos brutos (`dados/bronze/`) | nada |
-| `bigquery` | Base dos Dados no BigQuery, por SQL | Parquet (`dados/bronze_bq/`) | login GCP + projeto |
+| `original` (padrão) | Banco Central, INPE e IBGE, por HTTP | arquivos brutos (`datalake/bronze/original/`) | nada |
+| `bigquery` | Base dos Dados no BigQuery, por SQL | Parquet (`datalake/bronze/bigquery/`) | login GCP + projeto |
 
 Na fonte BigQuery, toda consulta filtra por ano (coluna de partição `ano_emissao` no Sicor) e pela
 Amazônia Legal quando a tabela permite (`sigla_uf` na operação, `id_municipio` no complemento, Prodes e Estban).
@@ -21,8 +21,21 @@ python3 baixar_bronze.py --fonte bigquery --check     # GB estimados por consult
 python3 baixar_bronze.py --fonte bigquery             # menu com [✓]
 ```
 
-## Fonte original
+## Data lake
 
+```
+datalake/
+  bronze/
+    original/    dados como vêm do Banco Central, INPE e IBGE (fonte 1)
+    bigquery/    dados da Base dos Dados, já filtrados por ano e Amazônia Legal (fonte 2)
+  silver/        limpo, tipado e padronizado (próxima etapa)
+  gold/          base município-ano da Amazônia Legal para o painel (próxima etapa)
+```
+Cada pasta bronze tem um `_manifesto.csv` com arquivo, origem (URL ou SQL), biblioteca usada, data da coleta,
+tamanho e SHA-256. Com duas entradas, o lake não depende de um site estar no ar: se o Banco Central
+cair, a camada silver pode ser montada pela fonte BigQuery, e o contrário também vale. As duas também servem para validar uma à outra.
+
+## Fonte original
 Bibliotecas, com fallback nesta ordem: **httpx → scrapy → playwright → urllib** (padrão do Python).
 Se uma falhar ou não estiver instalada, tenta a próxima. Nenhuma é obrigatória.
 
@@ -44,10 +57,10 @@ Para adicionar outra biblioteca: crie uma função `(url, destino)` e inclua em 
 
 ## Proagro
 
-Grupo de contexto, marcado no menu como os demais (desmarque se não quiser). Em `dados/bronze/proagro/` ficam os oito
+Grupo de contexto, marcado no menu como os demais (desmarque se não quiser). Em `datalake/bronze/original/proagro/` ficam os oito
 arquivos brutos do Banco Central: COP e seu complemento, RCP e seu complemento,
 glebas do RCP (2015–2020 e 2021 em diante), parcelas e súmulas de julgamento.
-Em `dados/bronze/sicor/` ficam as tabelas de apoio `SICOR_LISTA_IFS.csv` (instituições
+Em `datalake/bronze/original/sicor/` ficam as tabelas de apoio `SICOR_LISTA_IFS.csv` (instituições
 financeiras) e `FonteRecursos.csv` (fontes de recurso).
 
 O Proagro serve de contexto para a aplicação. Os arquivos brutos têm cobertura
