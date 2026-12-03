@@ -4,24 +4,18 @@
 inserção (arquivos como chegaram)  →  bronze (Delta)  →  prata  →  ouro
 ```
 
-Coleta os dados brutos por dois caminhos, com fallback:
+Um arquivo só, `insercao.py`. Cada item tenta o **GCP** (Base dos Dados, Parquet em `bigquery/`) e, se falhar, baixa do **site oficial** (BCB, INPE, IBGE, em `original/`) com httpx e, de reserva, a biblioteca padrão do Python.
 
-| Caminho | Arquivo | De onde | Grava em |
-|---|---|---|---|
-| GCP (1º) | `gcp.py` | Base dos Dados no BigQuery, uma consulta por tabela e ano, com teto de GB | `bigquery/*.parquet` |
-| Método normal (reserva) | `oficial.py` | sites do Banco Central, INPE e IBGE; tenta httpx → playwright → urllib e repete se o site cair | `original/...` |
-
-- **Fallback:** o que falhar no GCP (sem login, sem projeto, erro na consulta) é baixado do site oficial equivalente. `estban` e `dicionario` só existem no GCP.
-- **Sempre do site oficial:** os CSVs de códigos do BCB (empreendimento, categoria do emitente, instituições), que a bronze usa.
-- **Sem arquivo pela metade:** grava em `.part` e só renomeia no fim.
-- **Idempotente:** o que já existe (e, no site, tem o mesmo tamanho) não é baixado de novo; `--forcar` refaz.
-- **Linhagem:** `_manifesto.csv` guarda origem, método, data, bytes e SHA-256 de cada arquivo.
+- Baixa só o que a bronze usa: operação e complemento do Sicor (2013–2023), Prodes, IBGE e 3 tabelas de códigos do BCB (estas só existem no site oficial).
+- Grava em `.part` e só renomeia no fim: nunca fica arquivo pela metade.
+- O que já existe não é baixado de novo.
+- A bronze lê o Parquet do GCP. Se um item vier do site oficial, ele fica em `original/` (outro formato) e a bronze ainda não lê.
 
 ```bash
-gcloud auth login                     # só para o GCP
-python insercao/insercao.py --check   # estima GB e confere links, sem baixar
-python insercao/insercao.py           # auto: GCP com fallback (--modo gcp | oficial; --so prodes)
-pytest insercao/                      # fallback GCP→oficial, entre bibliotecas, idempotência (sem rede)
+gcloud auth login && gcloud config set project SEU_PROJETO   # só para o GCP
+python insercao/insercao.py --so prodes      # um item; sem --so baixa tudo
+python insercao/insercao.py --oficial        # pula o GCP
+pytest insercao/                             # sem rede nem GCP
 ```
 
-Saída: `PS_IMPACTA_INSERCAO` (padrão `data/insercao`). A bronze lê o mesmo layout (`bigquery/` e `original/`).
+Saída: `PS_IMPACTA_INSERCAO` (padrão `data/insercao`).

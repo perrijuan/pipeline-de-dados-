@@ -1,102 +1,87 @@
-"""Camada de inserção: os dados como chegaram, antes da bronze Delta.
-Tenta o GCP (Base dos Dados) primeiro; o que falhar cai no método normal (download dos sites oficiais).
-  python insercao/insercao.py                    # auto: GCP com fallback para o oficial
-  python insercao/insercao.py --modo oficial     # só sites oficiais (sem conta Google)
-  python insercao/insercao.py --modo gcp         # só GCP, sem fallback
-  python insercao/insercao.py --so prodes        # só o que tem "prodes" no nome
-  python insercao/insercao.py --check            # estima GB no GCP e confere links, sem baixar
-Saída: PS_IMPACTA_INSERCAO (padrão data/insercao), com bigquery/ (GCP) e original/ (sites), e _manifesto.csv."""
-import argparse, csv, datetime, hashlib, os, sys
+"""Inserção: baixa os dados brutos, como chegaram. Cada item tenta o GCP (Base dos Dados, Parquet)
+e, se falhar, baixa do site oficial (BCB, INPE, IBGE). O que já existe não é baixado de novo.
+Uso:   python insercao/insercao.py [--so prodes] [--oficial]
+Saída: PS_IMPACTA_INSERCAO (padrão data/insercao), em bigquery/ (GCP) e original/ (site oficial).
+GCP:   gcloud auth login && gcloud config set project SEU_PROJETO"""
+import argparse, os, shutil, subprocess, urllib.request
 from pathlib import Path
-from tqdm import tqdm
-sys.path.insert(0, str(Path(__file__).parent))
-import oficial
+import pyarrow.parquet as pq
 
-FALLBACK = {  # começo do arquivo do GCP: grupo do site oficial com o mesmo dado
-    "sicor/operacao/": "sicor", "sicor/recurso_publico_complemento_operacao/": "complemento",
-    "sicor/saldo/": "saldos", "sicor/liberacao/": "liberacao", "sicor/operacoes_desclassificadas/": "liberacao",
-    "sicor/recurso_publico_mutuario/": "publico", "sicor/recurso_publico_propriedade/": "publico",
-    "sicor/recurso_publico_cooperado/": "publico", "sicor/recurso_publico_gleba/": "glebas", "sicor/proagro": "proagro",
-    "sicor/empreendimento": "codigos", "sicor/fonte_recurso": "codigos", "sicor/instituicao_financeira": "codigos",
-    "prodes/": "prodes", "ibge/": "ibge",
-    "estban/": None, "sicor/dicionario": None,  # só existem no GCP: sem fallback
+BD, BC = "basedosdados", "https://www.bcb.gov.br/htms/sicor"
+AML = f"(SELECT id_municipio FROM `{BD}.br_bd_diretorios_brasil.municipio` WHERE amazonia_legal = 1)"
+UFS = "('AC','AM','AP','MA','MT','PA','RO','RR','TO')"
+ANOS = range(2013, 2024)
+
+ITENS = {  # nome: (SQL no GCP, arquivo do GCP, url oficial, arquivo do site)
+    **{f"sicor_operacao_{a}": (f"SELECT * FROM `{BD}.br_bcb_sicor.operacao` WHERE ano_emissao = {a} AND sigla_uf IN {UFS}",
+        f"bigquery/sicor/operacao/{a}.parquet", f"{BC}/DadosBrutos/SICOR_OPERACAO_BASICA_ESTADO_{a}.gz",
+        f"original/sicor/operacao_{a}.gz") for a in ANOS},
+    **{f"sicor_complemento_{a}": (f"SELECT * FROM `{BD}.br_bcb_sicor.recurso_publico_complemento_operacao` "
+        f"WHERE ano_emissao = {a} AND id_municipio IN {AML}", f"bigquery/sicor/recurso_publico_complemento_operacao/{a}.parquet",
+        f"{BC}/DadosBrutos/SICOR_COMPLEMENTO_OPERACAO_BASICA.gz", "original/sicor/complemento.gz") for a in ANOS},
+    "prodes": (f"SELECT * FROM `{BD}.br_inpe_prodes.municipio_bioma` WHERE ano BETWEEN 2010 AND 2023 AND id_municipio IN {AML}",
+        "bigquery/prodes/municipio_bioma.parquet",
+        "http://www.dpi.inpe.br/prodesdigital/tabelatxt.php?ano=2023&estado=&ordem=MUNICIPIO&type=tabela&output=txt&",
+        "original/prodes/prodes_municipal.txt"),
+    "ibge": (f"SELECT * FROM `{BD}.br_bd_diretorios_brasil.municipio` WHERE amazonia_legal = 1", "bigquery/ibge/municipio.parquet",
+        "https://servicodados.ibge.gov.br/api/v1/localidades/municipios", "original/ibge/municipios.json"),
+    # tabelas de códigos do BCB: só existem no site oficial
+    **{f"codigos_{t}": (None, None, f"{BC}/{t}.csv", f"original/sicor/{t}.csv") for t in ("Empreendimento", "CategoriaEmitente")},
+    "codigos_SICOR_LISTA_IFS": (None, None, f"{BC}/DadosBrutos/SICOR_LISTA_IFS.csv", "original/sicor/SICOR_LISTA_IFS.csv"),
 }
-grupo_oficial = lambda nome: next((g for p, g in FALLBACK.items() if nome.startswith(p)), None)
 
-def conectar_gcp(projeto):  # import tardio: o modo oficial roda sem as bibliotecas do Google
-    import gcp
-    return gcp, gcp.conectar(projeto)
-
-def registrar(base, nome, origem, metodo):
-    """Uma linha por arquivo coletado: de onde veio, como, quando, tamanho e SHA-256 (linhagem para a bronze)."""
-    arq, sha = base / nome, hashlib.sha256()
-    with open(arq, "rb") as f:
-        for bloco in iter(lambda: f.read(1 << 20), b""): sha.update(bloco)
-    manifesto = base / "_manifesto.csv"
-    novo = not manifesto.exists()
-    with open(manifesto, "a", newline="") as f:
-        w = csv.writer(f)
-        if novo: w.writerow(["arquivo", "origem", "metodo", "coletado_em", "bytes", "sha256"])
-        w.writerow([nome, origem, metodo, datetime.datetime.now().isoformat(timespec="seconds"), arq.stat().st_size, sha.hexdigest()])
-
-def coletar(destino=None, modo="auto", so="", projeto=None, limite_gb=50, forcar=False):
-    destino = Path(destino or os.environ.get("PS_IMPACTA_INSERCAO", "data/insercao"))
-    log, grupos = {}, {"codigos"}  # os CSVs de códigos do BCB (usados na bronze) só vêm do site oficial
-    if modo == "oficial":
-        grupos |= {g for g in oficial.GRUPOS if so in g}
-    else:
-        try:
-            gcp, bq = conectar_gcp(projeto)
-            consultas = {n: s for n, s in gcp.CONSULTAS.items() if so in n}
-        except Exception as e:  # sem biblioteca, sem login ou sem projeto: tudo cai no oficial
-            print(f"GCP indisponível ({str(e)[:120]}); usando o método normal")
-            bq, consultas = None, {n: None for n in FALLBACK if so in n}
-        for nome, sql in tqdm(consultas.items(), desc="GCP", unit="tabela"):
-            arq = destino / "bigquery" / nome
-            if arq.exists() and not forcar: log[nome] = "já existia"; continue
-            try:
-                if bq is None: raise RuntimeError("sem GCP")
-                gcp.salvar(bq, sql, arq, limite_gb); registrar(destino / "bigquery", nome, sql, "gcp")
-                log[nome] = "gcp"
-            except Exception as e:
-                g = None if modo == "gcp" else grupo_oficial(nome)
-                if g: grupos.add(g)
-                log[nome] = f"GCP falhou -> oficial:{g}" if g else f"FALHOU: {(str(e).splitlines() or [type(e).__name__])[0][:150]}"
-    base = destino / "original"
-    itens = {n: u for g in sorted(grupos) for n, u in oficial.GRUPOS[g].items()}
-    for nome, url in tqdm(itens.items(), desc="oficial", unit="arq"):
-        arq = base / nome
-        try:
-            if not forcar and oficial.completo(arq, url): log[nome] = "já existia"; continue
-            log[nome] = "oficial/" + oficial.baixar(url, arq); registrar(base, nome, url, log[nome])
-        except Exception as e:
-            log[nome] = f"FALHOU: {str(e)[:150]}"
-    for nome, msg in log.items(): print(f"{'[ ]' if msg.startswith('FALHOU') else '[✓]'} {nome}: {msg}")
-    return destino, log
-
-def checar(so="", projeto=None, limite_gb=50):
-    """Sem baixar: quantos GB cada consulta leria no GCP e se cada link oficial está no ar."""
+def gravar(arq, escrever):
+    """Escreve num .part e só renomeia no fim: nunca fica arquivo pela metade."""
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    tmp = arq.with_name(arq.name + ".part")
     try:
-        gcp, bq = conectar_gcp(projeto)
-        gb = {n: gcp.estimar_gb(bq, s) for n, s in gcp.CONSULTAS.items() if so in n}
-        for n, v in gb.items(): print(f"{'[!]' if v > limite_gb else '[✓]'} gcp {n}: até {v:.2f} GB")
-        print(f"GCP total (teto): {sum(gb.values()):.1f} GB (cota gratuita: 1 TB/mês)")
-    except Exception as e:
-        print(f"[ ] GCP indisponível: {str(e)[:150]}")
-    for g, itens in oficial.GRUPOS.items():
-        if so in g or any(so in n for n in itens):
-            for n, u in itens.items(): print(f"{'[ ]' if oficial.tamanho_no_site(u) is None else '[✓]'} oficial {n}")
+        escrever(tmp)
+        if tmp.stat().st_size == 0: raise IOError("arquivo vazio")
+        tmp.replace(arq)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+def via_gcp(sql, arq):
+    from google.cloud import bigquery
+    from google.oauth2.credentials import Credentials
+    gcloud = lambda *a: subprocess.run(["gcloud", *a], capture_output=True, text=True, check=True).stdout.strip()
+    bq = bigquery.Client(project=gcloud("config", "get-value", "project"), credentials=Credentials(gcloud("auth", "print-access-token")))
+    teto = bigquery.QueryJobConfig(maximum_bytes_billed=50 * 10**9)  # acima de 50 GB o BigQuery recusa e não cobra
+    gravar(arq, lambda tmp: pq.write_table(bq.query(sql, job_config=teto).to_arrow(), tmp))
+
+def via_site(url, arq):
+    def baixar(tmp):
+        try:  # 1ª tentativa: httpx
+            import httpx
+            with httpx.stream("GET", url, timeout=300, follow_redirects=True) as r, open(tmp, "wb") as f:
+                r.raise_for_status()
+                for bloco in r.iter_bytes(1 << 20): f.write(bloco)
+        except Exception:  # reserva: biblioteca padrão do Python
+            req = urllib.request.Request(url, headers={"User-Agent": "ps-impacta"})
+            with urllib.request.urlopen(req, timeout=300) as r, open(tmp, "wb") as f: shutil.copyfileobj(r, f)
+    gravar(arq, baixar)
+
+def coletar(saida=None, so="", oficial=False):
+    saida, log = Path(saida or os.environ.get("PS_IMPACTA_INSERCAO", "data/insercao")), {}
+    for nome, (sql, arq_gcp, url, arq_site) in ITENS.items():
+        if so not in nome: continue
+        if (arq_gcp and (saida / arq_gcp).exists()) or (saida / arq_site).exists():
+            log[nome] = "já existia"; continue
+        try:
+            if oficial or not sql: raise RuntimeError("GCP pulado")
+            via_gcp(sql, saida / arq_gcp); log[nome] = "gcp"
+        except Exception as erro_gcp:
+            try:
+                via_site(url, saida / arq_site); log[nome] = "site oficial"
+            except Exception as erro_site:
+                log[nome] = f"FALHOU (gcp: {str(erro_gcp)[:80]} | site: {str(erro_site)[:80]})"
+        print(f"{nome}: {log[nome]}")
+    return log
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
-    a.add_argument("--modo", choices=["auto", "gcp", "oficial"], default="auto")
-    a.add_argument("--so", default="", help="filtra pelo nome (ex.: prodes, operacao)")
-    a.add_argument("--projeto", help="projeto GCP que paga a consulta (padrão: o do gcloud)")
-    a.add_argument("--limite-gb", type=float, default=50, help="teto de GB por consulta no GCP")
-    a.add_argument("--forcar", action="store_true", help="coleta de novo o que já existe")
-    a.add_argument("--check", action="store_true", help="só estima e confere, sem baixar")
-    a.add_argument("--destino")
+    a.add_argument("--so", default="", help="só itens com esse texto no nome (ex.: prodes, operacao_2023)")
+    a.add_argument("--oficial", action="store_true", help="pula o GCP e baixa só dos sites oficiais")
     a = a.parse_args()
-    if a.check: checar(a.so, a.projeto, a.limite_gb); sys.exit()
-    _, log = coletar(a.destino, a.modo, a.so, a.projeto, a.limite_gb, a.forcar)
-    sys.exit(any(m.startswith("FALHOU") for m in log.values()))  # código 1 se algo não veio por nenhum caminho
+    log = coletar(so=a.so, oficial=a.oficial)
+    raise SystemExit(any(m.startswith("FALHOU") for m in log.values()))

@@ -1,6 +1,6 @@
 # Camada prata
 
-Lê a bronze (Parquet da Base dos Dados), limpa, tipa e grava três tabelas em `data/prata/` (fora do Git). DuckDB para o SQL, Polars para o perfil de nulos.
+Lê a bronze Delta (`delta_scan` do DuckDB), limpa, tipa e grava três tabelas em `data/prata/` (fora do Git). DuckDB para o SQL, Polars para o perfil de nulos.
 
 | Tabela | Grão (chave) | O que a prata faz |
 |---|---|---|
@@ -9,7 +9,7 @@ Lê a bronze (Parquet da Base dos Dados), limpa, tipa e grava três tabelas em `
 | `credito` | `id_referencia_bacen`, `numero_ordem`, `ano` | 2013–2023, sem o instrumento 99 (Proagro), município do complemento, valor em `DECIMAL`, texto vazio vira `NULL` |
 
 ```bash
-export PS_IMPACTA_BRONZE=".../Coleta bronze/datalake/bronze"
+export PS_IMPACTA_DELTA=data/bronze   # padrão
 python prata/prata.py      # sai com código 1 se alguma checagem falhar
 jupyter lab "prata/2 - prata.ipynb"   # mesmo roteiro, tabela por tabela
 pytest prata/              # idempotência, nulos e checagens

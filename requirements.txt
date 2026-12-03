@@ -1,11 +1,9 @@
 # PS Impacta (versões testadas no Fedora): pip install -r requirements.txt
 # inserção
-tqdm==4.70.1
-httpx==0.29.0                # método normal (sites oficiais)
+httpx==0.29.0                # site oficial
 google-cloud-bigquery==3.47.0  # GCP (Base dos Dados)
 google-auth==2.63.2
 pyarrow==26.0.1
-# playwright                 # opcional: entra no fallback do download se instalado
 # bronze, prata e testes
 duckdb
 polars

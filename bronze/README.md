@@ -4,7 +4,7 @@
 inserção (arquivos como chegaram)  →  bronze (Delta, versionada)  →  prata  →  ouro
 ```
 
-- **Inserção** é a antiga pasta bronze (`.../Coleta bronze/datalake/bronze`): Parquet da Base dos Dados e CSV/TXT oficiais, do jeito que o coletor baixou. Os arquivos não foram movidos; só o papel mudou.
+- **Inserção** é a saída de `insercao/insercao.py` (padrão `data/insercao`). A antiga pasta `.../Coleta bronze/datalake/bronze` tem o mesmo formato e serve de entrada com `PS_IMPACTA_INSERCAO`.
 - **Bronze** copia a inserção para tabelas **Delta Lake** em `data/bronze/` (fora do Git), sem limpar nada. Só acrescenta `_arquivo`, o arquivo de origem de cada linha.
 
 | Tabela Delta | Origem na inserção | Partição |
@@ -21,6 +21,6 @@ inserção (arquivos como chegaram)  →  bronze (Delta, versionada)  →  prata
 - **Idempotência:** cada versão guarda o `lote`, uma impressão digital dos arquivos de origem. Se a inserção não mudou, a carga não cria versão nova.
 
 ```bash
-python bronze/bronze.py   # PS_IMPACTA_INSERCAO = pasta da inserção; PS_IMPACTA_DELTA = saída (padrão data/bronze)
+python bronze/bronze.py   # PS_IMPACTA_INSERCAO = pasta da inserção (padrão data/insercao); PS_IMPACTA_DELTA = saída (padrão data/bronze)
 pytest bronze/            # cópia fiel (mesmas linhas da inserção), idempotência, versão e time travel
 ```
