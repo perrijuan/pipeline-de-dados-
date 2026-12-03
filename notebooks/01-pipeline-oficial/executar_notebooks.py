@@ -19,7 +19,7 @@ def main():
     for arquivo in sorted(PASTA.glob("0[1-3]_*.ipynb")):
         notebook = nbformat.read(arquivo, as_version=4)
         cliente = NotebookClient(notebook, kernel_name="python3", timeout=120)
-        resultado = cliente.execute(cwd=PASTA.parent)
+        resultado = cliente.execute(cwd=PASTA.parents[1])
         figuras = [
             item for celula in resultado.cells if celula.cell_type == "code"
             for item in celula.outputs if "image/png" in item.get("data", {})

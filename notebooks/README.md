@@ -1,31 +1,37 @@
-# Notebooks para a wiki do PS Impacta
+# Notebooks do PS Impacta
 
-Os três notebooks usam DuckDB para ler as saídas oficiais e já incluem os gráficos e as tabelas agregadas.
+Notebooks DuckDB sobre o crédito rural e o desmatamento na Amazônia Legal (2013–2023). Todos trazem apenas saídas agregadas, sem microdados nem credenciais. Valores nominais; leitura descritiva. A conferência dos totais com a MDCR (Banco Central) segue pendente.
 
-Para reexecutar, disponibilize `auditoria.json`, `municipio_ano.csv`, `credito_recortes.csv` e `exposicao.csv` em uma pasta com a série de 2013 a 2023. O JSON deve identificar a origem como `bronze_oficial`. Os quatro arquivos são saídas locais do pipeline e ficam fora do Git.
-
-No Fedora, a partir da raiz do repositório:
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install duckdb==2.0.1 pandas==2.2.3 matplotlib==3.10.1 nbformat==5.10.4 nbclient==0.10.2 ipykernel==6.29.5
-IMPACTA_OUTPUT=/caminho/para/saidas .venv/bin/python notebooks/executar_notebooks.py
-```
-
-O comando atualiza os três notebooks e o [resumo para a wiki](resumo-wiki.md).
-
-
-## Outros notebooks e documentos desta branch
-
-Todos trazem apenas saídas agregadas, sem microdados nem credenciais. Valores nominais; leitura descritiva. A conferência dos totais com a MDCR (Banco Central) segue pendente.
+## Ordem das pastas
 
 | Pasta | Conteúdo |
 |---|---|
-| `notebooks/duckdb-rapido/` | 3 notebooks didáticos de análise rápida com DuckDB (primeiros passos, Sicor, exposição ao Prodes) |
-| `notebooks/analise-sicor-prodes/` | Cobertura do Sicor e exposição ao desmatamento, com `contexto_wiki.md` |
-| `notebooks/auditoria-duckdb/` | Auditoria das fontes do Sicor e concentração municipal |
-| `notebooks/estudo-duckdb/` | Dois notebooks de estudo com SQL à vista |
-| `notebooks/pratica-duckdb/` | Dois notebooks curtos de prática com exercícios |
-| `docs/guia-estudos-eng-dados/` | Guia de estudos de engenharia de dados com exemplos Python, R e SQL |
-| `docs/guia-eng-dados/` | Guia completo de pesquisa e engenharia de dados (`GUIA_COMPLETO_ENG_DADOS_PS_IMPACTA.pdf`), guia anterior em PDF, exemplos e fontes LuaLaTeX |
-| `docs/relatorio-analitico/` | Relatório analítico em LuaLaTeX (PDF e fontes) |
+| `01-pipeline-oficial/` | 3 notebooks sobre as saídas do pipeline (cobertura e integração, perfil do crédito, exposição), `executar_notebooks.py` e o `resumo-wiki.md` gerado por ele |
+| `02-analise-sicor-prodes/` | Cobertura do Sicor e exposição ao Prodes direto da camada bronze (01–02), mais as versões de análise rápida (03–04); `preparar_analise.py` traz as leituras compartilhadas |
+| `03-auditoria-duckdb/` | 01 auditoria dos totais do Sicor entre a coleta do BCB e a Base dos Dados; 02 concentração municipal do valor exposto |
+| `04-estudo-duckdb/` | Trilha de estudo: 01 primeiros passos, 02–03 prática com exercícios, 04–05 versões com SQL à vista |
+
+`contexto-wiki.md` concatena o contexto das pastas 02 e 03 para a wiki e os bots.
+
+## Ambiente
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r notebooks/requirements.txt
+.venv/bin/python -m ipykernel install --user --name ps-impacta --display-name 'Python (PS Impacta)'
+```
+
+Abra o Jupyter na pasta do notebook e use o kernel **Python (PS Impacta)**. As saídas já vêm gravadas; use *Run All* para refazer.
+
+## Entradas
+
+- **Pastas 02, 03 e 04** leem a camada bronze (Parquets, CSVs e TXT do Sicor, Prodes e IBGE), que fica fora do Git. Defina `PS_IMPACTA_BRONZE` com o caminho de `.../Coleta bronze/datalake/bronze`. Sem a variável, os notebooks procuram `Coleta bronze` na pasta acima da pasta atual.
+- **Pasta 01** lê `auditoria.json`, `municipio_ano.csv`, `credito_recortes.csv` e `exposicao.csv`, saídas locais do pipeline (série 2013–2023, com `bronze_oficial` como origem no JSON), também fora do Git. Defina `IMPACTA_OUTPUT` com a pasta delas.
+
+Para reexecutar os notebooks da pasta 01 e atualizar o resumo, a partir da raiz do repositório:
+
+```bash
+IMPACTA_OUTPUT=/caminho/para/saidas .venv/bin/python notebooks/01-pipeline-oficial/executar_notebooks.py
+```
+
+Fora do Git: `data/raw`, `data/interim`, `data/processed`, `data/output`.
