@@ -14,7 +14,7 @@ Guia para estudar engenharia de dados **usando o próprio case** (crédito rural
 | 6 | `05_dicionario_chaves.md` | Colunas, chaves e códigos mais usados |
 | 7 | `exemplos/` | Código executável (ver abaixo) |
 
-Os notebooks que acompanham o guia estão em [`../../notebooks/`](../../notebooks/README.md), principalmente `04-estudo-duckdb/`.
+Os notebooks que acompanham o guia estão em [`../../notebooks/`](../../notebooks/README.md), principalmente `05-guia-completo/`, onde também está o PDF completo.
 
 ## Exemplos
 

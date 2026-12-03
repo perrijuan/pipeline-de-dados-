@@ -7,12 +7,10 @@ Notebooks e documentos sobre o crédito rural e o desmatamento na Amazônia Lega
 ```
 notebooks/
   01-pipeline-oficial/       cobertura e integração, perfil do crédito, exposição
-  02-analise-sicor-prodes/   análise direta da camada bronze (Sicor × Prodes)
-  03-auditoria-duckdb/       auditoria das fontes e concentração municipal
-  04-estudo-duckdb/          trilha de estudo com DuckDB e SQL
+  05-guia-completo/          guia completo (PDF) + notebooks de acompanhamento em Python e R
   contexto-wiki.md · requirements.txt · README.md
 docs/
-  01-guia-eng-dados/         guia completo (PDF), textos de estudo e exemplos
+  01-guia-eng-dados/         textos de estudo e exemplos de código (o PDF completo está em notebooks/05-guia-completo)
   02-relatorio-analitico/    relatório analítico em LuaLaTeX (PDF e fontes)
 ```
 
