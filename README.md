@@ -12,7 +12,7 @@ Cada tipo de trabalho fica na sua branch. Não misturar.
 |---|---|---|
 | `wiki-data` (antiga `planejamento`) | Relatórios, calendário, base de conhecimento, decisões, plano de entregas e a lógica da camada bronze (`coleta/`: baixa da fonte original ou do GCP, à escolha) | Transformação, análise e painel |
 | `data-etl-elt` | Código do fluxo Sicor → Prodes → IBGE → base município-ano (extração, transformação, carga), testes, ambiente declarado e dicionário de dados | Relatórios e prompts |
-| `agent-ai-and-eng-ai` | Uso de IA e dos bots: prompts, ideias de automação, estrutura de cada agente e `USO_DE_IA.md` | Código do pipeline |
+| [`IDEAS.md` na `main`](https://github.com/perrijuan/pipeline-de-dados-/blob/main/IDEAS.md) | Papéis dos agentes e propostas de automação | Código do pipeline |
 | `main` | Espelho do estado estável. Recebe merge das demais quando algo está conferido | Trabalho em andamento |
 
 Regras:
