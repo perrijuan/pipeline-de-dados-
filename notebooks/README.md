@@ -9,7 +9,7 @@ Notebooks DuckDB sobre o crédito rural e o desmatamento na Amazônia Legal (201
 | `01_cobertura_e_integracao.ipynb` | Pipeline oficial: cobertura e integração Sicor × IBGE × Prodes |
 | `02_perfil_do_credito.ipynb` | Pipeline oficial: perfil do crédito por finalidade, porte e instituição |
 | `03_exposicao_ao_desmatamento.ipynb` | Pipeline oficial: exposição ao desmatamento recente |
-| `04_guia_completo_python.ipynb` | Acompanha o guia completo (`../docs/`), seções 1–11, só DuckDB: chave, cobertura, Prodes, limiar, esquema estrela, OLAP, CSV latin-1 e UNPIVOT, recortes, concentração e auditoria BCB × Base dos Dados |
+| `04_guia_completo_python.ipynb` | Acompanha o guia completo (`../docs/GUIA_COMPLETO_ENG_DADOS_PS_IMPACTA.pdf`), seções 1–11, só DuckDB: chave, cobertura, Prodes, limiar, esquema estrela, OLAP, CSV latin-1 e UNPIVOT, recortes, concentração e auditoria BCB × Base dos Dados |
 | `05_guia_completo_r.ipynb` | A mesma lógica em R (DBI + duckdb + dplyr/dbplyr), kernel R |
 | `06_duckdb_vs_pyspark.ipynb` | Mesma consulta (exposição 2013–2023) em DuckDB e PySpark: resultado idêntico, DuckDB de 12 a 76 vezes mais rápido, e numa sessão de 50 consultas o Spark faz esperar 5 minutos a mais; por isso as próximas camadas usam DuckDB. Único notebook com PySpark |
 
