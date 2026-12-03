@@ -38,6 +38,12 @@ def rodar(saida=None):
         for col in obrigatorias:
             checar(con, arq, f"{col} não nulo", f"{col} IS NOT NULL")
     checar(con, f"'{saida}/credito.parquet'", "valor >= 0", "valor >= 0")
+    # grão: o complemento entra só depois de reduzido à chave da parcela, então a junção não multiplica linhas
+    checar(con, f"(SELECT count(DISTINCT id_municipio) n FROM {ler('sicor/recurso_publico_complemento_operacao/*.parquet')} "
+                "GROUP BY id_referencia_bacen, numero_ordem, ano_emissao)", "1 município por parcela", "n <= 1")
+    checar(con, f"""(SELECT (SELECT count(*) FROM '{saida}/credito.parquet') = count(*) ok FROM {ler('sicor/operacao/*.parquet')}
+                WHERE ano_emissao BETWEEN 2013 AND 2023 AND try_cast(id_instrumento_credito AS INT) IS DISTINCT FROM 99)""",
+           "credito: mesmas linhas da operação (sem multiplicar)", "ok")
     nulos = {n: pl.read_parquet(saida / f"{n}.parquet").null_count() for n in TABELAS}  # perfil de nulos permitidos
     for n, t in nulos.items():
         print(n, {c: v for c, v in t.row(0, named=True).items() if v})
