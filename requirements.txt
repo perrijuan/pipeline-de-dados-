@@ -1,22 +1,12 @@
-# Camada bronze do PS Impacta (versões testadas no Fedora)
-# pip install -r requirements.txt
-
-# barra de tempo (os dois scripts)
+# PS Impacta (versões testadas no Fedora): pip install -r requirements.txt
+# inserção
 tqdm==4.70.1
-
-# http_bronze.py: download dos sites oficiais
-httpx==0.29.0
-
-# bronze_gcp.py: Base dos Dados no BigQuery, em Parquet
-google-cloud-bigquery==3.47.0
+httpx==0.29.0                # método normal (sites oficiais)
+google-cloud-bigquery==3.47.0  # GCP (Base dos Dados)
 google-auth==2.63.2
-pandas==3.1.2
 pyarrow==26.0.1
-db-dtypes==1.9.0
-
-# opcionais, entram no fallback do http_bronze.py se instaladas
-# scrapy
-# playwright
+# playwright                 # opcional: entra no fallback do download se instalado
+# bronze, prata e testes
 duckdb
 polars
 pytest

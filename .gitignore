@@ -20,3 +20,4 @@ application_default_credentials.json
 # camadas geradas (Delta Lake e prata)
 data/bronze/
 data/prata/
+data/insercao/

@@ -40,4 +40,4 @@ load     → data/processed  base município-ano, pronta para exposição, recor
 
 ## Camadas
 
-inserção (arquivos do coletor) → [bronze em Delta Lake](bronze/README.md) → [prata](prata/README.md) → ouro
+[inserção](insercao/README.md) (GCP com fallback para os sites oficiais) → [bronze em Delta Lake](bronze/README.md) → [prata](prata/README.md) → ouro
