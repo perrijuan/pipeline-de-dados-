@@ -4,7 +4,7 @@ Uso: python prata/prata.py   (PS_IMPACTA_BRONZE aponta para .../bronze; PS_IMPAC
 import os, sys, duckdb, polars as pl
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-from check import checar, unico, resultados
+from check import checar, unico, um_valor_por_chave, juncao_sem_multiplicar, resultados
 
 BQ = os.environ.get("PS_IMPACTA_BRONZE", "/home/luar/Desktop/datalake/Coleta bronze/datalake/bronze") + "/bigquery"
 ler = lambda p: f"read_parquet('{BQ}/{p}', union_by_name=true)"
@@ -32,18 +32,19 @@ def rodar(saida=None):
     saida = Path(saida or os.environ.get("PS_IMPACTA_PRATA", "data/prata")); saida.mkdir(parents=True, exist_ok=True)
     con, resultados[:] = duckdb.connect(), []
     for nome, (sql, chave, obrigatorias) in TABELAS.items():
-        arq = f"'{saida}/{nome}.parquet'"
-        con.execute(f"COPY ({sql}\nORDER BY ALL) TO {arq} (FORMAT parquet)")  # sobrescreve: idempotente
+        arq = f"{saida}/{nome}.parquet"
+        con.execute(f"COPY ({sql}\nORDER BY ALL) TO '{arq}' (FORMAT parquet)")  # sobrescreve: idempotente
         unico(con, arq, chave)
         for col in obrigatorias:
             checar(con, arq, f"{col} não nulo", f"{col} IS NOT NULL")
-    checar(con, f"'{saida}/credito.parquet'", "valor >= 0", "valor >= 0")
-    # grão: o complemento entra só depois de reduzido à chave da parcela, então a junção não multiplica linhas
-    checar(con, f"(SELECT count(DISTINCT id_municipio) n FROM {ler('sicor/recurso_publico_complemento_operacao/*.parquet')} "
-                "GROUP BY id_referencia_bacen, numero_ordem, ano_emissao)", "1 município por parcela", "n <= 1")
-    checar(con, f"""(SELECT (SELECT count(*) FROM '{saida}/credito.parquet') = count(*) ok FROM {ler('sicor/operacao/*.parquet')}
-                WHERE ano_emissao BETWEEN 2013 AND 2023 AND try_cast(id_instrumento_credito AS INT) IS DISTINCT FROM 99)""",
-           "credito: mesmas linhas da operação (sem multiplicar)", "ok")
+    checar(con, f"{saida}/credito.parquet", "valor >= 0", "valor >= 0")
+    # grão: cada tabela tem um grão só; o que vem de grão diferente é reduzido antes (checagens no check.py)
+    um_valor_por_chave(con, "complemento (bronze)", ler("sicor/recurso_publico_complemento_operacao/*.parquet"),
+                       ["id_referencia_bacen", "numero_ordem", "ano_emissao"], "id_municipio")
+    juncao_sem_multiplicar(con, f"{saida}/credito.parquet", ler("sicor/operacao/*.parquet"),
+                           "ano_emissao BETWEEN 2013 AND 2023 AND try_cast(id_instrumento_credito AS INT) IS DISTINCT FROM 99")
+    juncao_sem_multiplicar(con, f"{saida}/desmatamento.parquet",  # município × bioma × ano → município × ano
+                           f"(SELECT DISTINCT id_municipio, ano FROM {ler('prodes/municipio_bioma.parquet')})")
     nulos = {n: pl.read_parquet(saida / f"{n}.parquet").null_count() for n in TABELAS}  # perfil de nulos permitidos
     for n, t in nulos.items():
         print(n, {c: v for c, v in t.row(0, named=True).items() if v})

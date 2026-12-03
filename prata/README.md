@@ -17,6 +17,8 @@ pytest prata/              # idempotência, nulos e checagens
 
 **Checagens** (`check.py`): chave única e colunas obrigatórias sem `NULL` em cada tabela, e `valor >= 0`.
 
+**Grão** (`check.py`): cada tabela tem um grão só. `um_valor_por_chave` garante 1 município por parcela no complemento antes da junção; `juncao_sem_multiplicar` garante que `credito` tem as mesmas linhas da operação e que `desmatamento` tem uma linha por município × ano do Prodes.
+
 **Nulos permitidos**, que a prata mantém e mostra no final:
 - `credito.id_municipio`: parcela sem município no complemento (25,3% das linhas). A linha fica, não é descartada.
 - `desmatamento.incremento_km2`: o primeiro ano de cada município não tem ano anterior.
