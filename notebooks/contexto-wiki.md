@@ -1,6 +1,6 @@
 # PS Impacta · Contexto para a wiki e para os bots
 
-Reúne o contexto das antigas pastas `02-analise-sicor-prodes` e `03-auditoria-duckdb`, hoje centralizadas em `05-guia-completo/` (Parte VI do PDF, seções 8–12 do notebook). Os resultados gerados pelo pipeline oficial ficam em [`01-pipeline-oficial/resumo-wiki.md`](01-pipeline-oficial/resumo-wiki.md).
+Reúne o contexto das antigas pastas `02-analise-sicor-prodes` e `03-auditoria-duckdb`, hoje centralizadas no guia completo (`docs/`) e no notebook 04 (Parte VI do PDF, seções 8–12 do notebook). Os resultados gerados pelo pipeline oficial ficam em [`resumo-wiki.md`](resumo-wiki.md).
 
 ---
 
@@ -34,7 +34,7 @@ A janela maior marca mais municípios por construção, com o mesmo limiar. Em 2
 
 ### Rastreabilidade
 
-As seções 2–4 e 8–9 de `05-guia-completo/guia_completo_ps_impacta.ipynb` mostram denominadores, valor localizável, controles de junção, conferência do Prodes e recortes. Ambos foram executados com DuckDB para leitura das cópias locais da camada bronze. A comparação integral de totais com a MDCR e uma validação histórica da classificação institucional permanecem pendentes.
+As seções 2–4 e 8–9 de `04_guia_completo_python.ipynb` mostram denominadores, valor localizável, controles de junção, conferência do Prodes e recortes. Ambos foram executados com DuckDB para leitura das cópias locais da camada bronze. A comparação integral de totais com a MDCR e uma validação histórica da classificação institucional permanecem pendentes.
 
 ---
 
@@ -69,4 +69,4 @@ Entre 2013 e 2023, **59 das 99 combinações UF–ano** tiveram os mesmos totais
 - Identifique o nível municipal, o período, a janela do Prodes e a unidade do valor em cada resposta. Use **valor classificável** como denominador da taxa de exposição.
 - Para concentração, use **valor exposto** como denominador. O grupo dos dez maiores é recalculado para cada ano e janela.
 - A comparação com os 36% da CPI requer ressalvar as diferenças de unidade, universo e período. A referência da CPI usa imóveis do CAR associados a crédito subsidiado em 2020–2024. O resultado deste case usa municípios da Amazônia Legal em 2013–2023. [CPI · CAR a CAR](https://www.climatepolicyinitiative.org/wp-content/uploads/2024/12/CAR-a-CAR-As-Instituicoes-Financeiras-e-o-Credito-para-Propriedades-com-Desmatamento.pdf#page=3)
-- Consulte as seções 10–11 de `05-guia-completo/guia_completo_ps_impacta.ipynb` e as Partes VI.3, VI.4 e VI.7 do PDF para concentração e auditoria. `01-pipeline-oficial` traz cobertura geográfica, contratos e recortes por finalidade, porte e instituição.
+- Consulte as seções 10–11 de `04_guia_completo_python.ipynb` e as Partes VI.3, VI.4 e VI.7 do PDF para concentração e auditoria. Os notebooks 01–03 trazem cobertura geográfica, contratos e recortes por finalidade, porte e instituição.
