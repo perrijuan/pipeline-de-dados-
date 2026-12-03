@@ -8,6 +8,6 @@ notebooks/   as execuções, com saídas gravadas
 ```
 
 - [docs/GUIA_COMPLETO_ENG_DADOS_PS_IMPACTA.pdf](docs/GUIA_COMPLETO_ENG_DADOS_PS_IMPACTA.pdf): pesquisa, problemas do case, engenharia de dados, DuckDB, migração para PySpark e todo o código nos apêndices A–H.
-- [notebooks/](notebooks/README.md): todos em DuckDB. Só o 06 usa PySpark, para comparar e mostrar por que as próximas camadas (silver e gold) usam DuckDB.
+- [notebooks/](notebooks/README.md): DuckDB + Polars por padrão, sem pandas. Só o 06 usa PySpark, para comparar e mostrar por que as próximas camadas (silver e gold) usam DuckDB.
 
 O código do ETL fica na branch `data-etl-elt`. O painel fica em `data-view`.
