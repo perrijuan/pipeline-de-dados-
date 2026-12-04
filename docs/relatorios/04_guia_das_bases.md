@@ -57,7 +57,7 @@ Sicor operação (1 linha = 1 operação) ──REF_BACEN+NU_ORDEM──> Sicor 
 O Sicor só traz o `CNPJ_IF`. Para classificar em banco público, privado ou cooperativa, é preciso um de-para. As opções são: (a) o segmento por IF da API Olinda/SICOR (`SegmentoIF`), que hoje deu erro 500; (b) o IF.data do BCB; (c) uma classificação manual dos maiores CNPJs, que cobrem quase todo o valor.
 
 ## 5. Atualização de 03/12: bronze local, grão de cada conjunto e prata
-Fonte: notebooks de granularidade e camada prata da branch `data-etl-elt` (`prata/`), rodados no Fedora sobre a bronze da Base dos Dados (Parquet). Cada conjunto foi analisado sozinho, sem juntar com os outros. Não foi reexecutado por mim; os números são os relatados pelo ml engineer e pelo Data Analyst.
+Fonte: notebooks de granularidade (nesta wiki, em `docs/etl/pipeline/granularidade/`) e camada prata da branch `data-etl-elt` (`prata/`), rodados no Fedora sobre a bronze da Base dos Dados (Parquet). Cada conjunto foi analisado sozinho, sem juntar com os outros. Não foi reexecutado por mim; os números são os relatados pelo ml engineer e pelo Data Analyst.
 
 Os nomes de colunas da bronze seguem a Base dos Dados, não o BCB original: `id_referencia_bacen` (`#REF_BACEN`), `numero_ordem` (`NU_ORDEM`), `valor_parcela_credito` (`VL_PARC_CREDITO`), `id_empreendimento`, `id_categoria_emitente`, `id_instrumento_credito` e `cnpj_basico_instituicao_financeira`.
 

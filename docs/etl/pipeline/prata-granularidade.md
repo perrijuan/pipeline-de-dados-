@@ -1,4 +1,4 @@
-> Os notebooks descritos aqui continuam na branch [`data-etl-elt`](https://github.com/perrijuan/pipeline-de-dados-/tree/data-etl-elt/prata/granularidade), em `prata/granularidade/`.
+> Os 5 notebooks descritos aqui estão em [`granularidade/`](granularidade/), nesta wiki. Foram movidos da branch `data-etl-elt` (`prata/granularidade/`), que agora guarda só o código.
 
 # Granularidade de cada conjunto de dados
 
