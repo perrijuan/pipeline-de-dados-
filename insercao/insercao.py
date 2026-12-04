@@ -9,8 +9,8 @@ import pyarrow.parquet as pq
 
 RAIZ = Path(__file__).resolve().parents[1]  # raiz do repositório: a saída não depende de onde você roda
 BD, BC ="basedosdados", "https://www.bcb.gov.br/htms/sicor"
-AML = f"(SELECT id_municipio FROM `{BD}.br_bd_diretorios_brasil.municipio` WHERE amazonia_legal = 1)"
-UFS = "('AC','AM','AP','MA','MT','PA','RO','RR','TO')"
+UFS = "('AC','AM','AP','MA','MT','PA','RO','RR','TO')"  # os 9 estados com território na Amazônia Legal
+MUN = f"(SELECT id_municipio FROM `{BD}.br_bd_diretorios_brasil.municipio` WHERE sigla_uf IN {UFS})"  # todas as cidades deles
 ANOS = range(2013, 2024)
 
 ITENS = {  # nome: (SQL no GCP, arquivo do GCP, url oficial, arquivo do site)
@@ -18,16 +18,16 @@ ITENS = {  # nome: (SQL no GCP, arquivo do GCP, url oficial, arquivo do site)
         f"bigquery/sicor/operacao/{a}.parquet", f"{BC}/DadosBrutos/SICOR_OPERACAO_BASICA_ESTADO_{a}.gz",
         f"original/sicor/operacao_{a}.gz") for a in ANOS},
     **{f"sicor_complemento_{a}": (f"SELECT * FROM `{BD}.br_bcb_sicor.recurso_publico_complemento_operacao` "
-        f"WHERE ano_emissao = {a} AND id_municipio IN {AML}", f"bigquery/sicor/recurso_publico_complemento_operacao/{a}.parquet",
+        f"WHERE ano_emissao = {a} AND id_municipio IN {MUN}", f"bigquery/sicor/recurso_publico_complemento_operacao/{a}.parquet",
         f"{BC}/DadosBrutos/SICOR_COMPLEMENTO_OPERACAO_BASICA.gz", "original/sicor/complemento.gz") for a in ANOS},
-    "prodes": (f"SELECT * FROM `{BD}.br_inpe_prodes.municipio_bioma` WHERE ano BETWEEN 2010 AND 2023 AND id_municipio IN {AML}",
+    "prodes": (f"SELECT * FROM `{BD}.br_inpe_prodes.municipio_bioma` WHERE ano BETWEEN 2009 AND 2023 AND id_municipio IN {MUN}",
         "bigquery/prodes/municipio_bioma.parquet",
         "http://www.dpi.inpe.br/prodesdigital/tabelatxt.php?ano=2023&estado=&ordem=MUNICIPIO&type=tabela&output=txt&",
         "original/prodes/prodes_municipal.txt"),
-    "ibge": (f"SELECT * FROM `{BD}.br_bd_diretorios_brasil.municipio` WHERE amazonia_legal = 1", "bigquery/ibge/municipio.parquet",
+    "ibge": (f"SELECT * FROM `{BD}.br_bd_diretorios_brasil.municipio` WHERE sigla_uf IN {UFS}", "bigquery/ibge/municipio.parquet",
         "https://servicodados.ibge.gov.br/api/v1/localidades/municipios", "original/ibge/municipios.json"),
     # tabelas de códigos do BCB: só existem no site oficial
-    **{f"codigos_{t}": (None, None, f"{BC}/{t}.csv", f"original/sicor/{t}.csv") for t in ("Empreendimento", "CategoriaEmitente")},
+    **{f"codigos_{t}": (None, None, f"{BC}/{t}.csv", f"original/sicor/{t}.csv") for t in ("Empreendimento", "CategoriaEmitente", "FonteRecursos", "Programa")},
     "codigos_SICOR_LISTA_IFS": (None, None, f"{BC}/DadosBrutos/SICOR_LISTA_IFS.csv", "original/sicor/SICOR_LISTA_IFS.csv"),
 }
 
