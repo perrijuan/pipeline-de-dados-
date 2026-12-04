@@ -6,7 +6,8 @@ import os, hashlib, duckdb
 from pathlib import Path
 from deltalake import DeltaTable, write_deltalake, CommitProperties
 
-INSERCAO = os.environ.get("PS_IMPACTA_INSERCAO", "data/insercao")
+RAIZ = Path(__file__).resolve().parents[1]  # raiz do repositório
+INSERCAO = os.environ.get("PS_IMPACTA_INSERCAO", str(RAIZ / "data/insercao"))
 pq = "read_parquet('{}', union_by_name=true, filename=true)"
 csv = "read_csv('{}', delim=';', encoding='latin-1', all_varchar=true, strict_mode=false, filename=true)"
 
@@ -27,7 +28,7 @@ def impressao(padrao):  # muda só se algum arquivo de origem mudar (nome, taman
 ultimo_lote = lambda d: next(iter(DeltaTable(d).history(1))).get("lote")
 
 def carregar(saida=None):
-    saida, con, log = Path(saida or os.environ.get("PS_IMPACTA_DELTA", "data/bronze")), duckdb.connect(), {}
+    saida, con, log = Path(saida or os.environ.get("PS_IMPACTA_DELTA", RAIZ / "data/bronze")), duckdb.connect(), {}
     for nome, (leitor, padrao, particao) in FONTES.items():
         destino, lote = saida / nome, impressao(padrao)
         if (destino / "_delta_log").exists() and ultimo_lote(destino) == lote:

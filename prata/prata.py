@@ -6,7 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from check import checar, unico, um_valor_por_chave, juncao_sem_multiplicar, resultados
 
-BRONZE = os.environ.get("PS_IMPACTA_DELTA", "data/bronze")
+RAIZ = Path(__file__).resolve().parents[1]  # raiz do repositório
+BRONZE = os.environ.get("PS_IMPACTA_DELTA", str(RAIZ / "data/bronze"))
 ler = lambda t: f"delta_scan('{BRONZE}/{t}')"
 txt = lambda c: f"nullif(trim({c}), '')"  # vazio ou só espaço vira NULL
 PERIODO = "ano_emissao BETWEEN 2013 AND 2023 AND try_cast(id_instrumento_credito AS INT) IS DISTINCT FROM 99"  # 99 = Proagro, não é crédito
@@ -29,7 +30,7 @@ TABELAS = {  # nome: (SQL, chave, colunas que não podem ser nulas)
 }
 
 def rodar(saida=None):
-    saida = Path(saida or os.environ.get("PS_IMPACTA_PRATA", "data/prata")); saida.mkdir(parents=True, exist_ok=True)
+    saida = Path(saida or os.environ.get("PS_IMPACTA_PRATA", RAIZ / "data/prata")); saida.mkdir(parents=True, exist_ok=True)
     con, resultados[:] = duckdb.connect(), []
     for nome, (sql, chave, obrigatorias) in TABELAS.items():
         arq = f"{saida}/{nome}.parquet"

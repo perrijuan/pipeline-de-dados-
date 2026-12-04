@@ -7,7 +7,8 @@ import argparse, os, shutil, subprocess, urllib.request
 from pathlib import Path
 import pyarrow.parquet as pq
 
-BD, BC = "basedosdados", "https://www.bcb.gov.br/htms/sicor"
+RAIZ = Path(__file__).resolve().parents[1]  # raiz do repositório: a saída não depende de onde você roda
+BD, BC ="basedosdados", "https://www.bcb.gov.br/htms/sicor"
 AML = f"(SELECT id_municipio FROM `{BD}.br_bd_diretorios_brasil.municipio` WHERE amazonia_legal = 1)"
 UFS = "('AC','AM','AP','MA','MT','PA','RO','RR','TO')"
 ANOS = range(2013, 2024)
@@ -62,11 +63,14 @@ def via_site(url, arq):
     gravar(arq, baixar)
 
 def coletar(saida=None, so="", oficial=False):
-    saida, log = Path(saida or os.environ.get("PS_IMPACTA_INSERCAO", "data/insercao")), {}
-    for nome, (sql, arq_gcp, url, arq_site) in ITENS.items():
-        if so not in nome: continue
+    saida = Path(saida or os.environ.get("PS_IMPACTA_INSERCAO", RAIZ / "data/insercao"))
+    log, itens = {}, [n for n in ITENS if so in n]
+    print(f"{len(itens)} itens -> {saida}", flush=True)
+    for nome in itens:
+        sql, arq_gcp, url, arq_site = ITENS[nome]
+        print(f"{nome}: baixando...", flush=True)  # o GCP pode levar minutos por item
         if (arq_gcp and (saida / arq_gcp).exists()) or (saida / arq_site).exists():
-            log[nome] = "já existia"; continue
+            log[nome] = "já existia"; print(f"{nome}: já existia"); continue
         try:
             if oficial or not sql: raise RuntimeError("GCP pulado")
             via_gcp(sql, saida / arq_gcp); log[nome] = "gcp"
