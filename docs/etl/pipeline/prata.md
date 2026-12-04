@@ -7,7 +7,7 @@ python prata/prata.py                # sai com código 1 se alguma checagem falh
 python prata/prata.py --dicionario   # imprime o dicionário de dados (gerado do contrato)
 pytest prata/                        # bronze sintética pequena: roda num clone limpo e no CI
 ```
-Entrada `PS_IMPACTA_DELTA` (padrão `data/bronze`), saída `PS_IMPACTA_PRATA` (padrão `data/prata`).
+Entrada `PS_IMPACTA_DELTA` (padrão `data/bronze`), saída `PS_IMPACTA_PRATA` (padrão `data/prata`). Uma barra `tqdm` pelas 9 tabelas mostra o tempo; as linhas `[PASS]`/`[INFO]` saem acima dela. A camada seguinte, a [ouro](ouro.md), lê só estes Parquets.
 
 ## Como está organizado (`prata.py`)
 - **Contrato** (`TABELAS`): para cada tabela, o SQL, a chave (grão) e cada coluna com tipo, política de nulos (`nunca`, teto em fração ou `esperado`) e regra. O mesmo contrato gera o dicionário abaixo.

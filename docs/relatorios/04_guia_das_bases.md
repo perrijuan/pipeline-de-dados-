@@ -1,4 +1,4 @@
-# Guia das bases: formato e cuidados (conferido em 01/12/2026, atualizado em 03/12/2026)
+# Guia das bases: formato e cuidados (conferido em 01/12/2026, atualizado em 04/12/2026)
 
 Amostras reais nesta pasta. Os números das seções 1 a 4 foram medidos em 01/12 nos arquivos originais baixados, exceto onde aparece "a confirmar". A seção **5** traz o que mudou até 03/12: a bronze local, o grão de cada conjunto medido nos notebooks e a camada prata.
 
@@ -85,6 +85,15 @@ Os nomes de colunas da bronze seguem a Base dos Dados, não o BCB original: `id_
 - **Instrumento 99:** o notebook de granularidade relata que ele não aparece na operação desta fonte; o filtro continua na prata. A confirmar.
 - **Padrão de ferramentas:** DuckDB para o SQL e Polars para os DataFrames; sem pandas.
 
+## 6. Atualização de 04/12: prata de 9 tabelas e ouro
+
+A seção 5 descreve a prata de 03/12 (3 tabelas). Desde então ela cresceu e ganhou a ouro; detalhes em [docs/etl/pipeline/](../etl/pipeline/README.md).
+
+- **Prata (9 tabelas):** `credito`, `municipio` (as 9 UFs inteiras, com `eh_amazonia_legal`), `desmatamento_bioma`, `desmatamento` (soma dos incrementos por bioma) e 5 dimensões do BCB (`empreendimento`, `categoria_emitente`, `instituicao`, `fonte_recurso`, `programa`). O instrumento 99 (Proagro) passou a ser **marcado** (`eh_termo_adesao_proagro`), não filtrado. Linhas inválidas vão para a quarentena, e a conta fecha: bronze = prata + quarentena (linhas e valor).
+- **Códigos com zeros à esquerda:** a operação traz `id_programa` e `id_fonte_recurso` sem os zeros (`1`, `300`) e as tabelas do BCB com eles (`0001`, `0300`); a prata leva os dois a 4 dígitos para a descrição casar.
+- **Ouro (relatada pelo Data Analyst; reexecutei só a ouro e as seis checagens):** 76,2% do valor analisável (R$ 146,8 bi de R$ 192,6 bi) em municípios com desmatamento recente pela regra principal (≥ 1 km² por 1.000 km² de área no último ciclo Prodes encerrado), 92,2% pela regra de 1 km² absoluto. O universo cobre 43,3% do valor das nove UFs, e 56% do valor não tem município (LCA direcionada, MCR 6.2 e recursos livres quase sem complemento). Relatório completo: [08_resultados_ouro.md](08_resultados_ouro.md).
+- **Ainda em aberto:** conciliar os totais com a MDCR; confirmar no dicionário do BCB o sumiço do instrumento 99; rodar o pipeline duas vezes com dados reais para ver a idempotência; o complemento de todas as cidades das 9 UFs ainda não foi baixado de novo, então `fora_amazonia_legal` ainda não aparece.
+
 ## Arquivos nesta pasta
 - `sicor_op_2023.gz`: operações de 2023 completas, 65 MB.
 - `sicor_op_2023_amostra_AML.csv`: 200 primeiras operações da AML, para abrir no Excel.
@@ -98,6 +107,6 @@ Os nomes de colunas da bronze seguem a Base dos Dados, não o BCB original: `id_
 2. ~~Lista oficial da Amazônia Legal~~ resolvida pela bronze (773 municípios). Falta conferir os 772 × 773 entre IBGE e Prodes.
 3. Validar os totais por UF e por ano contra a Matriz de Dados do Crédito Rural (MDCR) do BCB. **Segue pendente.**
 4. Confirmar os códigos de porte (`id_categoria_emitente`) e de programa (Pronamp) no dicionário do Sicor.
-5. Colocar finalidade, porte e instituição na prata (as tabelas de apoio já têm grão 1 para 1).
+5. ~~Colocar finalidade, porte e instituição na prata~~ feito em 04/12 (dimensões `empreendimento`, `categoria_emitente`, `instituicao`).
 6. Decidir o tratamento das datas inválidas (viram `NULL`) e das parcelas sem município na ouro.
-7. Ouro: crédito somado por município e ano, cruzado com o desmatamento do ano anterior.
+7. ~~Ouro: crédito por município e ano cruzado com o desmatamento do ciclo anterior~~ feito em 04/12; resultados em [08_resultados_ouro.md](08_resultados_ouro.md).

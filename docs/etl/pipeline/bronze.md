@@ -13,7 +13,9 @@ inserção (arquivos como chegaram)  →  bronze (Delta, versionada)  →  prata
 | `sicor_complemento` | `bigquery/sicor/recurso_publico_complemento_operacao/*.parquet` | `ano_emissao` |
 | `prodes_municipio_bioma` | `bigquery/prodes/municipio_bioma.parquet` | — |
 | `ibge_municipio` | `bigquery/ibge/municipio.parquet` | — |
-| `bcb_empreendimento`, `bcb_categoria_emitente`, `bcb_instituicao` | CSVs do BCB em `original/sicor/` | — |
+| `bcb_empreendimento`, `bcb_categoria_emitente`, `bcb_instituicao`, `bcb_fonte_recurso`, `bcb_programa` | CSVs do BCB em `original/sicor/` | — |
+
+**9 tabelas.** Os CSVs do BCB são lidos como Windows-1252 (`CP1252`), porque `FonteRecursos.csv` tem um travessão que o latin-1 recusa; na primeira vez o DuckDB baixa a extensão `encodings`. A bronze mostra uma barra `tqdm` pelas 9 tabelas, com o tempo.
 
 **Por que Delta**
 - **ACID:** cada carga é um commit atômico no `_delta_log`. Se falhar no meio, a tabela continua na versão anterior.

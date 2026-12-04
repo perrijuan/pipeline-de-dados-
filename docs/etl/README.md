@@ -14,10 +14,12 @@ O código fica na branch `data-etl-elt`; a documentação dele está em [pipelin
 
 | Arquivo | Conteúdo |
 |---|---|
-| [pipeline/README.md](pipeline/README.md) | Visão geral do fluxo e das camadas |
+| [pipeline/README.md](pipeline/README.md) | Visão geral do fluxo, das camadas e do `make run` (atualizado em 04/12) |
 | [pipeline/insercao.md](pipeline/insercao.md) | Inserção: GCP primeiro, site oficial de reserva |
 | [pipeline/bronze.md](pipeline/bronze.md) | Bronze em Delta Lake |
 | [pipeline/prata.md](pipeline/prata.md) | Prata: contrato, quarentena, checagens e dicionário de dados |
+| [pipeline/ouro.md](pipeline/ouro.md) | Ouro: dicionário das tabelas e como reproduzir os números |
+| [pipeline/integracao_etl_ouro.md](pipeline/integracao_etl_ouro.md) | Como a ouro se liga ao ETL, a automação (`Makefile`) e a organização da `main` |
 | [pipeline/prata-granularidade.md](pipeline/prata-granularidade.md) | Estudo do grão de cada fonte |
 | [pipeline/README_ETL.md](pipeline/README_ETL.md), [pipeline/FONTES_COBERTURA_DECISOES.md](pipeline/FONTES_COBERTURA_DECISOES.md), [pipeline/MAPEAMENTO_DEMANDA.md](pipeline/MAPEAMENTO_DEMANDA.md) | Como rodar, fontes e cobertura, mapeamento dos itens do enunciado |
 

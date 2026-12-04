@@ -1,45 +1,41 @@
-> Documentação da branch [`data-etl-elt`](https://github.com/perrijuan/pipeline-de-dados-/tree/data-etl-elt), movida para a wiki. Na `data-etl-elt` ficam só as pastas com código (`insercao/`, `bronze/`, `prata/`); os caminhos e comandos abaixo valem dentro dessa branch.
+> Documentação da branch [`data-etl-elt`](https://github.com/perrijuan/pipeline-de-dados-/tree/data-etl-elt), mantida nesta wiki. Na `data-etl-elt` ficam só as pastas com código; os caminhos e comandos abaixo valem dentro dessa branch. Atualizado em 04/12/2026.
 
-# data-etl-elt — Pipeline de dados
+# Pipeline de dados: inserção → bronze → prata → ouro
 
-Branch do **código do pipeline**: Sicor (BCB) + Prodes (INPE) + IBGE → base município × ano da Amazônia Legal, 2013–2023.
-Planejamento, relatórios e calendário ficam em `planejamento`. Papéis dos agentes e propostas de automação ficam no [IDEAS.md da `main`](https://github.com/perrijuan/pipeline-de-dados-/blob/main/IDEAS.md).
-
-## Fluxo
+Sicor (BCB) + Prodes (INPE) + IBGE → crédito rural e desmatamento recente por município, Amazônia Legal, 2013–2023. Cada camada tem uma pasta de código na `data-etl-elt`, um relatório nesta pasta e uma saída em `data/` (fora do Git).
 
 ```
-extract  → data/raw        baixar Sicor (operação + complemento municipal), Prodes e lista IBGE; registrar data da extração
-transform→ data/interim    ligar operação ao município (REF_BACEN + NU_ORDEM), somar biomas do Prodes, alinhar ano
-load     → data/processed  base município-ano, pronta para exposição, recortes e painel
+insercao/  → data/insercao   arquivos como chegaram (GCP primeiro, site oficial de reserva)
+bronze/    → data/bronze     cópia em Delta Lake, versionada por lote
+prata/     → data/prata      9 tabelas tipadas, contrato, quarentena e checagens
+ouro/      → data/ouro       base município-ano, exposição, cobertura, recortes e comparação com a CPI (lê só a prata)
 ```
 
-## Estrutura
+| Camada | Código na `data-etl-elt` | Relatório | O que entrega |
+|---|---|---|---|
+| Inserção | `insercao/insercao.py` | [insercao.md](insercao.md) | 29 itens: operação e complemento do Sicor (2013–2023), Prodes (desde 2009), IBGE e tabelas de códigos do BCB |
+| Bronze | `bronze/bronze.py` | [bronze.md](bronze.md) | 9 tabelas Delta, sem limpar nada |
+| Prata | `prata/prata.py`, `prata/check.py` | [prata.md](prata.md) | 9 tabelas, quarentena, reconciliação bronze = prata + quarentena |
+| Ouro | `ouro/ouro.py`, `ouro.sql`, `conferir.py`, `grafico.py` | [ouro.md](ouro.md) e [resultados](../../relatorios/08_resultados_ouro.md) | as seis respostas do case |
+| Automação | `Makefile`, `automacao/validar_insercao.py`, `requirements.txt` | [integracao_etl_ouro.md](integracao_etl_ouro.md) | `make run` encadeia as quatro camadas |
 
-| Pasta | Função |
-|---|---|
-| `src/extract/` | Download reproduzível das fontes |
-| `src/transform/` | Limpeza, chaves, junções e regras de exposição |
-| `src/load/` | Geração da base final e das tabelas do painel |
-| `tests/` | Testes de duplicidade, cobertura e validação de totais (BCB/MDCR) |
-| `data/` | Dados locais. **Não vão para o Git** (ver `.gitignore`) |
+## Como rodar (Fedora)
 
-## Coleta bronze
+```bash
+make install            # cria o .venv e instala o requirements.txt
+make run                # inserção -> validar-insercao -> bronze -> prata -> ouro
+make test               # pytest da inserção e da prata (dados sintéticos, sem rede)
+make conferir-ouro      # as seis checagens da ouro, para execução manual
+make grafico            # figura de exposição e cobertura
+```
 
-`http_bronze.py` coleta dos sites oficiais e `bronze_gcp.py` consulta a Base dos Dados no BigQuery. As dependências ficam em `requirements.txt`. Siga os [comandos da coleta bronze](README_ETL.md#coleta-bronze).
+Toda camada mostra uma barra de progresso `tqdm` com o tempo gasto e a estimativa. A inserção precisa de `gcloud auth login` e de um projeto do BigQuery; a coleta completa leva horas. Os dados ficam em `data/` e `local/` não vai para o Git.
 
-## A documentar neste branch
+## Regras comuns
+- **Idempotência:** cada camada sobrescreve a sua saída (nunca append); rodar duas vezes dá o mesmo resultado.
+- **Grão primeiro:** cada tabela declara o que uma linha representa; tabelas de grãos diferentes só se encontram na ouro.
+- **Nada some em silêncio:** a prata põe em `_quarentena/` o que quebra uma regra dura, com o motivo.
+- **Ambiente declarado:** `requirements.txt` com versões fixas, testadas no Fedora.
 
-- Universo de crédito escolhido e justificativa.
-- Chaves de junção (código IBGE de 7 dígitos), duplicidades e perdas de cobertura.
-- Alinhamento do ano Prodes (agosto a julho) com o ano civil do crédito.
-- Dicionário de dados e ambiente declarado (`requirements` ou equivalente).
-
-> Estado (02/12): extração e transformação de Sicor e Prodes escritas. Como rodar, decisões e pendências: [docs/etl/README_ETL.md](README_ETL.md). Mapeamento dos 6 itens do enunciado: [docs/etl/MAPEAMENTO_DEMANDA.md](MAPEAMENTO_DEMANDA.md).
-
-## Camada prata
-
-[`prata/`](prata.md): bronze → prata em DuckDB + Polars, com checagens e testes (`pytest prata/`).
-
-## Camadas
-
-[inserção](insercao.md) (GCP com fallback para os sites oficiais) → [bronze em Delta Lake](bronze.md) → [prata](prata.md) → ouro
+## Outros documentos
+[README_ETL.md](README_ETL.md) (como rodar a coleta antiga e decisões), [FONTES_COBERTURA_DECISOES.md](FONTES_COBERTURA_DECISOES.md), [MAPEAMENTO_DEMANDA.md](MAPEAMENTO_DEMANDA.md) (os 6 itens do enunciado) e [prata-granularidade.md](prata-granularidade.md) (estudo do grão de cada fonte).
