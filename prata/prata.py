@@ -6,6 +6,7 @@ Uso: python prata/prata.py [--dicionario]   (PS_IMPACTA_DELTA = bronze, padrão 
 import os, re, sys, unicodedata, duckdb
 from pathlib import Path
 from deltalake import DeltaTable
+from tqdm import tqdm  # barra de progresso com tempo
 sys.path.insert(0, str(Path(__file__).parent))
 from check import checar, unico, checar_nulos, checar_tipos, um_valor_por_chave, reconciliar, parar_se_falhou, resultados
 
@@ -145,7 +146,8 @@ def rodar(saida=None, bronze=None):
     # grão: o complemento precisa ter 1 município por parcela, senão a junção multiplica o valor
     um_valor_por_chave(con, "sicor_complemento", "sicor_complemento", ["id_referencia_bacen", "numero_ordem", "ano_emissao"], "id_municipio")
     parar_se_falhou()
-    for nome, (sql, chave, colunas, origem) in TABELAS.items():
+    for nome, (sql, chave, colunas, origem) in (barra := tqdm(TABELAS.items(), unit="tabela")):
+        barra.set_description(nome)
         arq, q = saida / f"{nome}.parquet", saida / "_quarentena" / f"{nome}.parquet"
         con.execute(f"CREATE OR REPLACE TEMP TABLE t AS {sql}")
         if "motivo_quarentena" not in [c for c, *_ in con.execute("DESCRIBE t").fetchall()]:
@@ -169,7 +171,7 @@ def rodar(saida=None, bronze=None):
 
 def relatorio(con, saida):
     """O que a prata mantém mas conta: nada disso para a carga."""
-    info = lambda rotulo, sql: print(f"[INFO] {rotulo}: {con.execute(sql).fetchall()}")
+    info = lambda rotulo, sql: tqdm.write(f"[INFO] {rotulo}: {con.execute(sql).fetchall()}")
     info("crédito fora de 2013-2023 (filtro)", f"SELECT count(*) FROM sicor_operacao WHERE NOT ({PERIODO})")
     info("quarentena por tabela e motivo", f"SELECT tabela, motivo, count(*) FROM '{saida}/_quarentena/*.parquet' GROUP BY ALL ORDER BY ALL")
     info("plantio e colheita antes de 1900 (viraram NULL)", f"""SELECT count(*) FILTER (WHERE year(data_inicio_plantio::DATE) < 1900),

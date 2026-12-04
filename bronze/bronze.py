@@ -5,6 +5,7 @@ Uso: python bronze/bronze.py   (PS_IMPACTA_INSERCAO = entrada, padrão data/inse
 import os, hashlib, duckdb
 from pathlib import Path
 from deltalake import DeltaTable, write_deltalake, CommitProperties
+from tqdm import tqdm  # barra de progresso com tempo
 
 RAIZ = Path(__file__).resolve().parents[1]  # raiz do repositório
 INSERCAO = os.environ.get("PS_IMPACTA_INSERCAO", str(RAIZ / "data/insercao"))
@@ -31,7 +32,8 @@ ultimo_lote = lambda d: next(iter(DeltaTable(d).history(1))).get("lote")
 
 def carregar(saida=None):
     saida, con, log = Path(saida or os.environ.get("PS_IMPACTA_DELTA", RAIZ / "data/bronze")), duckdb.connect(), {}
-    for nome, (leitor, padrao, particao) in FONTES.items():
+    for nome, (leitor, padrao, particao) in (barra := tqdm(FONTES.items(), unit="tabela")):
+        barra.set_description(nome)
         destino, lote = saida / nome, impressao(padrao)
         if (destino / "_delta_log").exists() and ultimo_lote(destino) == lote:
             log[nome] = "sem mudança"
@@ -40,7 +42,7 @@ def carregar(saida=None):
             write_deltalake(destino, dados, mode="overwrite", schema_mode="overwrite", partition_by=particao,
                             commit_properties=CommitProperties(custom_metadata={"lote": lote}))
             log[nome] = f"versão {DeltaTable(destino).version()} ({dados.num_rows} linhas)"
-        print(f"{nome}: {log[nome]}")
+        tqdm.write(f"{nome}: {log[nome]}")
     return saida, log
 
 if __name__ == "__main__":

@@ -1,9 +1,10 @@
 """Checagens de qualidade da prata (mesma ideia do check.py do curso, em DuckDB)."""
+from tqdm import tqdm  # tqdm.write não quebra a barra da prata
 resultados = []  # (tabela, checagem, linhas, falhas)
 
 def _registrar(tabela, nome, linhas, falhas):
     resultados.append((tabela, nome, linhas, falhas))
-    print(f"[{'PASS' if falhas == 0 else 'FAIL'}] {tabela} | {nome} | {falhas}/{linhas} falharam")
+    tqdm.write(f"[{'PASS' if falhas == 0 else 'FAIL'}] {tabela} | {nome} | {falhas}/{linhas} falharam")
 
 def parar_se_falhou():
     """Para a carga quando a última checagem falhou: grão quebrado não pode seguir para a ouro."""
@@ -26,7 +27,7 @@ def checar_nulos(con, tabela, colunas):
         linhas, n = con.execute(f"SELECT count(*), count(*) FILTER (WHERE {col} IS NULL) FROM '{tabela}'").fetchone()
         if nulos == "nunca": _registrar(tabela, f"{col} sem nulo", linhas, n)
         elif isinstance(nulos, float): _registrar(tabela, f"{col} nulo até {nulos:.0%}", linhas, max(0, n - int(nulos * linhas)))
-        elif n: print(f"[INFO] {tabela} | {col} | {n}/{linhas} nulos (esperado)")
+        elif n: tqdm.write(f"[INFO] {tabela} | {col} | {n}/{linhas} nulos (esperado)")
 
 def checar_tipos(con, tabela, colunas):
     """As colunas gravadas são exatamente as do contrato, com o tipo do contrato."""
