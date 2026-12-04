@@ -8,6 +8,19 @@ Contexto da parte de ETL do fluxo Sicor → Prodes → IBGE → base município-
 | [contexto-wiki.md](contexto-wiki.md) | Contexto das análises DuckDB (cobertura do Sicor, exposição, auditoria BCB × Base dos Dados, concentração municipal), para a wiki e os bots |
 | [executar_notebooks.md](executar_notebooks.md) | Código (em formato de documento) que reexecuta os notebooks 01–03 da branch `analise-de-dados` e regrava `resumo-wiki.md` |
 
+## Documentação do pipeline (branch `data-etl-elt`)
+
+O código fica na branch `data-etl-elt`; a documentação dele está em [pipeline/](pipeline/README.md):
+
+| Arquivo | Conteúdo |
+|---|---|
+| [pipeline/README.md](pipeline/README.md) | Visão geral do fluxo e das camadas |
+| [pipeline/insercao.md](pipeline/insercao.md) | Inserção: GCP primeiro, site oficial de reserva |
+| [pipeline/bronze.md](pipeline/bronze.md) | Bronze em Delta Lake |
+| [pipeline/prata.md](pipeline/prata.md) | Prata: contrato, quarentena, checagens e dicionário de dados |
+| [pipeline/prata-granularidade.md](pipeline/prata-granularidade.md) | Estudo do grão de cada fonte |
+| [pipeline/README_ETL.md](pipeline/README_ETL.md), [pipeline/FONTES_COBERTURA_DECISOES.md](pipeline/FONTES_COBERTURA_DECISOES.md), [pipeline/MAPEAMENTO_DEMANDA.md](pipeline/MAPEAMENTO_DEMANDA.md) | Como rodar, fontes e cobertura, mapeamento dos itens do enunciado |
+
 ## Reexecutar
 
 Salve o bloco de código de `executar_notebooks.md` como `executar_notebooks.py`. Precisa do ambiente `notebooks/requirements.txt` (na branch `analise-de-dados`) e das saídas locais do pipeline (`auditoria.json`, `municipio_ano.csv`, `credito_recortes.csv`, `exposicao.csv`, fora do Git).
