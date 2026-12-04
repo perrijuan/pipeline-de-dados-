@@ -5,7 +5,7 @@ Recebe a bronze Delta como chegou e entrega tabelas tipadas, com nomes padroniza
 ```bash
 python prata/prata.py                # sai com código 1 se alguma checagem falhar; grão quebrado para a carga
 python prata/prata.py --dicionario   # imprime o dicionário de dados (gerado do contrato)
-pytest prata/                        # bronze sintética pequena: roda num clone limpo e no CI
+pytest testes/test_prata.py            # bronze sintética pequena: roda num clone limpo e no CI
 ```
 Entrada `PS_IMPACTA_DELTA` (padrão `data/bronze`), saída `PS_IMPACTA_PRATA` (padrão `data/prata`). Uma barra `tqdm` pelas 9 tabelas mostra o tempo; as linhas `[PASS]`/`[INFO]` saem acima dela. A camada seguinte, a [ouro](ouro.md), lê só estes Parquets.
 

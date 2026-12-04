@@ -24,5 +24,5 @@ inserção (arquivos como chegaram)  →  bronze (Delta, versionada)  →  prata
 
 ```bash
 python bronze/bronze.py   # PS_IMPACTA_INSERCAO = pasta da inserção (padrão data/insercao); PS_IMPACTA_DELTA = saída (padrão data/bronze)
-pytest bronze/            # cópia fiel (mesmas linhas da inserção), idempotência, versão e time travel
+pytest testes/test_bronze.py # cópia fiel (mesmas linhas da inserção), idempotência, versão e time travel
 ```

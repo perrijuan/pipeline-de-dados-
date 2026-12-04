@@ -1,4 +1,4 @@
-> **Atualização de 04/12/2026:** `ouro/`, `automacao/`, `Makefile` e `requirements.txt` já estão na [`data-etl-elt`](https://github.com/perrijuan/pipeline-de-dados-/tree/data-etl-elt) (commit 118c08a). O que resta é juntar as branches na `main` e organizar `notebooks/` e `docs/`, que ficam com quem faz o merge. Não há `test_ouro.py` ainda: `make test` cobre só inserção e prata.
+> **Atualização de 04/12/2026:** `ouro/`, `automacao/`, `Makefile` e `requirements.txt` já estão na [`data-etl-elt`](https://github.com/perrijuan/pipeline-de-dados-/tree/data-etl-elt) (commit 118c08a). O que resta é juntar as branches na `main` e organizar `notebooks/` e `docs/`, que ficam com quem faz o merge. Os testes ficam em `testes/` ([testes.md](testes.md)): `make test` cobre inserção, bronze, prata e ouro.
 
 # Integração da camada ouro | PS Impacta
 
@@ -38,7 +38,7 @@ make install
 make run
 ```
 
-Para um ambiente temporário, passe `VENV=/tmp/ps-impacta-integracao-venv` aos dois comandos. `make run` encadeia inserção, validação de arquivos de entrada, bronze, prata e ouro, com parada na primeira etapa que falhar. As etapas mantêm as barras tqdm. Se a prata pronta estiver disponível, use `make ouro`. Para exportar a figura, use `make grafico`. As checagens da ouro ficam em `make conferir-ouro`, executado à parte conforme combinado. `make test` roda os testes de inserção e prata.
+Para um ambiente temporário, passe `VENV=/tmp/ps-impacta-integracao-venv` aos dois comandos. `make run` encadeia inserção, validação de arquivos de entrada, bronze, prata e ouro, com parada na primeira etapa que falhar. As etapas mantêm as barras tqdm. Se a prata pronta estiver disponível, use `make ouro`. Para exportar a figura, use `make grafico`. As checagens da ouro ficam em `make conferir-ouro`, executado à parte conforme combinado. `make test` roda os testes de `testes/` (inserção, bronze, prata e ouro).
 
 A bronze atual consome 24 Parquets da Base dos Dados (Sicor anual, Prodes e IBGE) e cinco CSVs de domínio do BCB. A inserção pode recorrer a arquivos oficiais brutos, mas a transformação desses arquivos em entradas equivalentes ainda precisa ser implementada. Por isso `make validar-insercao` lista os arquivos incompatíveis, ausentes ou vazios antes de rodar a bronze. A inserção reaproveita os arquivos existentes, o que inclui o arquivo oficial de reserva quando ele foi baixado. Para tentar uma coleta nova preservando os arquivos da execução original, use outro diretório via `PS_IMPACTA_INSERCAO`. O restante do fluxo aceita `PS_IMPACTA_DELTA`, `PS_IMPACTA_PRATA` e `PS_IMPACTA_OURO`.
 

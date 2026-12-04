@@ -18,7 +18,7 @@ Um arquivo só, `insercao.py`. Cada item tenta o **GCP** (Base dos Dados, Parque
 gcloud auth login && gcloud config set project SEU_PROJETO   # só para o GCP
 python insercao/insercao.py --so prodes      # um item; sem --so baixa tudo
 python insercao/insercao.py --oficial        # pula o GCP
-pytest insercao/                             # sem rede nem GCP
+pytest testes/test_insercao.py                # sem rede nem GCP
 ```
 
 Saída: `PS_IMPACTA_INSERCAO` (padrão `data/insercao`).
