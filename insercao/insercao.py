@@ -3,9 +3,12 @@ e, se falhar, baixa do site oficial (BCB, INPE, IBGE). O que já existe não é 
 Uso:   python insercao/insercao.py [--so prodes] [--oficial]
 Saída: PS_IMPACTA_INSERCAO (padrão data/insercao), em bigquery/ (GCP) e original/ (site oficial).
 GCP:   gcloud auth login && gcloud config set project SEU_PROJETO"""
-import argparse, os, shutil, subprocess, urllib.request
+import argparse, os, shutil, subprocess, urllib.request, warnings
 from pathlib import Path
 import pyarrow.parquet as pq
+from tqdm import tqdm  # barra de progresso: itens e, no GCP, linhas baixadas
+
+warnings.filterwarnings("ignore", message="BigQuery Storage module not found")  # só avisa que usa a API REST
 
 RAIZ = Path(__file__).resolve().parents[1]  # raiz do repositório: a saída não depende de onde você roda
 BD, BC ="basedosdados", "https://www.bcb.gov.br/htms/sicor"
@@ -48,7 +51,7 @@ def via_gcp(sql, arq):
     gcloud = lambda *a: subprocess.run(["gcloud", *a], capture_output=True, text=True, check=True).stdout.strip()
     bq = bigquery.Client(project=gcloud("config", "get-value", "project"), credentials=Credentials(gcloud("auth", "print-access-token")))
     teto = bigquery.QueryJobConfig(maximum_bytes_billed=50 * 10**9)  # acima de 50 GB o BigQuery recusa e não cobra
-    gravar(arq, lambda tmp: pq.write_table(bq.query(sql, job_config=teto).to_arrow(), tmp))
+    gravar(arq, lambda tmp: pq.write_table(bq.query(sql, job_config=teto).to_arrow(progress_bar_type="tqdm"), tmp))
 
 def via_site(url, arq):
     def baixar(tmp):
@@ -65,12 +68,12 @@ def via_site(url, arq):
 def coletar(saida=None, so="", oficial=False):
     saida = Path(saida or os.environ.get("PS_IMPACTA_INSERCAO", RAIZ / "data/insercao"))
     log, itens = {}, [n for n in ITENS if so in n]
-    print(f"{len(itens)} itens -> {saida}", flush=True)
-    for nome in itens:
+    tqdm.write(f"{len(itens)} itens -> {saida}")
+    for nome in (barra := tqdm(itens, unit="item")):
         sql, arq_gcp, url, arq_site = ITENS[nome]
-        print(f"{nome}: baixando...", flush=True)  # o GCP pode levar minutos por item
+        barra.set_description(nome)  # o GCP pode levar minutos por item
         if (arq_gcp and (saida / arq_gcp).exists()) or (saida / arq_site).exists():
-            log[nome] = "já existia"; print(f"{nome}: já existia"); continue
+            log[nome] = "já existia"; tqdm.write(f"{nome}: já existia"); continue
         try:
             if oficial or not sql: raise RuntimeError("GCP pulado")
             via_gcp(sql, saida / arq_gcp); log[nome] = "gcp"
@@ -79,7 +82,7 @@ def coletar(saida=None, so="", oficial=False):
                 via_site(url, saida / arq_site); log[nome] = "site oficial"
             except Exception as erro_site:
                 log[nome] = f"FALHOU (gcp: {str(erro_gcp)[:80]} | site: {str(erro_site)[:80]})"
-        print(f"{nome}: {log[nome]}")
+        tqdm.write(f"{nome}: {log[nome]}")
     return log
 
 if __name__ == "__main__":
