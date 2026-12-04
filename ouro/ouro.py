@@ -4,6 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 import json
 import os
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
@@ -16,6 +17,9 @@ PASTA = Path(__file__).resolve().parent
 RAIZ = PASTA.parent
 PRATA = RAIZ / "data" / "prata"
 OURO = RAIZ / "data" / "ouro"
+sys.path.insert(0, str(RAIZ / "prata"))
+from check import checar, checar_nulos, resultados, unico  # mesmas checagens da prata
+
 FONTES = (
     "credito", "municipio", "desmatamento", "desmatamento_bioma",
     "empreendimento", "categoria_emitente", "instituicao", "fonte_recurso",
@@ -33,6 +37,43 @@ SAIDAS = {
     "comparacao_cpi": "definicao",
     "ipca": "ano, mes",
 }
+# Contrato de cada saída: chave (grão) e colunas que podem ter nulo.
+# Coluna fora da lista: nulo proibido. "esperado": o nulo tem significado e só é contado.
+SEM_DADO = "esperado"  # Prodes sem o ano de referência: a exposição vira "sem_dado"
+CONTRATO = {
+    "definicao": (["definicao"], {}),
+    "dim_municipio": (["id_municipio"], {}),
+    "desmatamento_mun_ano": (["id_municipio", "ano_prodes"], dict.fromkeys(
+        ["area_municipio_km2", "incremento_1", "incremento_3", "incremento_amazonia", "incremento_desde_2010"], SEM_DADO)),
+    "credito_mun_ano": (["id_municipio", "ano", "total_finalidades", "finalidade"], {
+        "finalidade": "esperado",  # NULL só na linha de total (conferido abaixo)
+        "desmatamento_no_ano_km2": SEM_DADO, "desmatamento_amazonia_no_ano_km2": SEM_DADO}),
+    "credito_ref": (["id_municipio", "ano", "ano_prodes_ref", "finalidade", "porte", "tipo_instituicao"], dict.fromkeys(
+        ["area_municipio_km2", "incremento_1", "incremento_3", "incremento_amazonia", "incremento_desde_2010"], SEM_DADO)),
+    "exposicao": (["definicao", "id_municipio", "ano", "ano_prodes_ref", "finalidade", "porte", "tipo_instituicao"],
+                  {"medida": SEM_DADO}),
+    "cobertura": (["ano", "dimensao", "categoria"], {"ano": "esperado"}),  # ano NULL = período inteiro
+    "recortes": (["definicao", "ano", "dimensao", "categoria"],
+                 {"ano": "esperado", "exposto_entre_classificaveis_pct": "esperado"}),  # pct NULL: nada classificável
+    "sensibilidade": (["definicao", "limiar"], {}),
+    "comparacao_cpi": (["definicao"], {}),
+    "ipca": (["ano", "mes"], {}),
+}
+assert CONTRATO.keys() == SAIDAS.keys()
+
+
+def checar_saida(saida):
+    """Chave única e política de nulos de cada saída, como na prata. Falha = código 1 no fim."""
+    with duckdb.connect() as con:
+        for nome, (chave, nulos) in CONTRATO.items():
+            arq = saida / f"{nome}.parquet"
+            unico(con, arq, chave)
+            colunas = [c for c, *_ in con.execute(f"DESCRIBE SELECT * FROM '{arq}'").fetchall()]
+            checar_nulos(con, arq, {c: (None, nulos.get(c, "nunca"), "") for c in colunas})
+        checar(con, saida / "credito_mun_ano.parquet", "finalidade nula só na linha de total",
+               "(finalidade IS NULL) = total_finalidades")
+
+
 SGS = (
     "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados"
     "?formato=json&dataInicial=01/01/2013&dataFinal=31/07/2024"
@@ -113,6 +154,9 @@ def rodar(prata, saida, ipca, atualizar_ipca):
             for arquivo in sorted(temporaria.iterdir()):
                 arquivo.replace(saida / arquivo.name)
     tqdm.write(f"Camada ouro gravada em {saida}")
+    resultados[:] = []
+    checar_saida(saida)
+    return saida
 
 
 def main():
@@ -123,6 +167,7 @@ def main():
     parser.add_argument("--atualizar-ipca", action="store_true")
     args = parser.parse_args()
     rodar(args.prata.resolve(), args.saida.resolve(), args.ipca.resolve(), args.atualizar_ipca)
+    sys.exit(any(falhas for *_, falhas in resultados))
 
 
 if __name__ == "__main__":

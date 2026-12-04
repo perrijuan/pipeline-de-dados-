@@ -33,7 +33,7 @@ grafico:
 	$(PY) ouro/grafico.py
 
 test:
-	$(PY) -m pytest -q insercao/ prata/
+	$(PY) -m pytest -q insercao/ prata/ ouro/
 
 conferir-ouro:
 	$(PY) ouro/conferir.py
