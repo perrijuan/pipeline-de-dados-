@@ -4,9 +4,12 @@ httpx==0.29.0                # site oficial
 google-cloud-bigquery==3.47.0  # GCP (Base dos Dados)
 google-auth==2.63.2
 pyarrow==26.0.1
-tqdm                         # barra de progresso
+tqdm==4.70.1
 # bronze, prata e testes
-duckdb
-polars
+duckdb==2.0.1
+polars==2.2.0
 pytest
-deltalake
+deltalake==1.7.0
+
+# gráfico da camada ouro
+matplotlib==3.11.2
