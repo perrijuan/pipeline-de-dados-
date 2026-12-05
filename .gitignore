@@ -35,3 +35,4 @@ testes/sinteticos/
 
 # buscas diárias do Airflow (cópia completa de cada busca)
 data/coletas/
+.ipynb_checkpoints/
