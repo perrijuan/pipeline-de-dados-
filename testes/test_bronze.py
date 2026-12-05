@@ -1,13 +1,20 @@
-"""Testes da bronze Delta com a inserção real (data/insercao): pytest testes/test_bronze.py. Pulados se a inserção não existir."""
+"""Testes da bronze Delta com a inserção real (data/insercao): pytest testes/test_bronze.py. Pulados se a inserção estiver ausente ou vazia."""
 from pathlib import Path
 import duckdb, polars as pl, pytest
 from deltalake import DeltaTable
 from bronze import carregar, ultimo_lote, FONTES, INSERCAO
 
-pytestmark = pytest.mark.skipif(not Path(INSERCAO).exists(), reason=f"{INSERCAO} não existe: rode `make insercao` antes")
-
 @pytest.fixture(scope="module")
 def pasta(tmp_path_factory):
+    origem = Path(INSERCAO)
+    faltantes = [
+        padrao for _, padrao, _ in FONTES.values()
+        if not any(arquivo.is_file() for arquivo in origem.glob(padrao))
+    ]
+    if len(faltantes) == len(FONTES) and (not origem.is_dir() or not any(origem.iterdir())):
+        pytest.skip(f"{origem} sem dados: rode `make insercao` antes")
+    if faltantes:
+        pytest.fail(f"Inserção incompleta em {origem}: {', '.join(faltantes)}")
     saida, _ = carregar(tmp_path_factory.mktemp("bronze"))
     return saida
 

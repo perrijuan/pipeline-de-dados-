@@ -1,4 +1,4 @@
-# PS Impacta (versões testadas no Fedora): pip install -r requirements.txt
+# PS Impacta: Python 3.15 (Fedora 45); sudo dnf install python3-devel && pip install -r requirements.txt
 # inserção
 httpx==0.29.0                # site oficial
 google-cloud-bigquery==3.47.0  # GCP (Base dos Dados)
@@ -8,8 +8,12 @@ tqdm==4.70.1
 # bronze, prata e testes
 duckdb==2.0.1
 polars==2.2.0
-pytest
+pytest==9.2.0
 deltalake==1.7.0
+
+# ouro em Apache Iceberg (no Python 3.15 compila na instalação: antes, sudo dnf install python3-devel)
+pyiceberg[sql-sqlite]==0.12.0
+SQLAlchemy==2.1.10
 
 # gráfico da camada ouro
 matplotlib==3.11.2

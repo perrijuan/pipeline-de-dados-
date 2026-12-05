@@ -29,7 +29,9 @@ def test_contrato_chave_unica_e_nulos(ouro_real):  # a mesma checagem que a ouro
 
 
 def test_cinco_definicoes_de_exposicao(ouro_real):
-    assert {d for d, in consultar(f"SELECT definicao FROM '{p(ouro_real)}/definicao.parquet'")} == DEFINICOES
+    definicoes = consultar(f"SELECT definicao, principal FROM '{p(ouro_real)}/definicao.parquet'")
+    assert {nome for nome, _ in definicoes} == DEFINICOES
+    assert [nome for nome, principal in definicoes if principal] == ["A-área"]
     assert {d for d, in consultar(f"SELECT DISTINCT definicao FROM '{p(ouro_real)}/exposicao.parquet'")} == DEFINICOES
 
 
@@ -72,3 +74,21 @@ def test_idempotente_rodar_de_novo_da_o_mesmo(prata_real, tmp_path):
     a = ouro.rodar(prata_real, tmp_path / "a", ouro.PASTA / "ipca_sgs_433.json", False)
     b = ouro.rodar(prata_real, tmp_path / "b", ouro.PASTA / "ipca_sgs_433.json", False)
     assert {s: impressao(a, s) for s in SAIDAS} == {s: impressao(b, s) for s in SAIDAS}
+
+
+def test_iceberg_grava_le_igual_e_nao_repete_snapshot(ouro_real, tmp_path):
+    import pyarrow.parquet as pq
+    from iceberg import catalogo, publicar
+    chaves = {nome: chave for nome, (chave, _) in ouro.CONTRATO.items()}
+    assert all(oque.startswith("snapshot") for oque in publicar(ouro_real, tmp_path, chaves).values())
+    assert set(publicar(ouro_real, tmp_path, chaves).values()) == {"sem mudança"}  # 2ª rodada: nenhum snapshot novo
+    cat = catalogo(tmp_path)
+    for nome in SAIDAS:
+        tabela = cat.load_table(f"ouro.{nome}")
+        assert len(tabela.history()) == 1, nome
+        lido, original = tabela.scan().to_arrow(), pq.read_table(ouro_real / f"{nome}.parquet")
+        assert lido.num_rows == original.num_rows, nome
+        assert sorted(map(str, lido.to_pylist())) == sorted(map(str, original.to_pylist())), nome
+    recortes = cat.load_table("ouro.recortes")
+    assert recortes.properties["ps_impacta.chave"] == "definicao, ano, dimensao, categoria"
+    assert recortes.schema().find_field("cobertura_pct").doc

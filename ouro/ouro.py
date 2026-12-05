@@ -19,6 +19,7 @@ PRATA = RAIZ / "data" / "prata"
 OURO = RAIZ / "data" / "ouro"
 sys.path.insert(0, str(RAIZ / "prata"))
 from check import checar, checar_nulos, resultados, unico  # mesmas checagens da prata
+from iceberg import publicar  # ouro checada -> Apache Iceberg
 
 FONTES = (
     "credito", "municipio", "desmatamento", "desmatamento_bioma",
@@ -109,7 +110,8 @@ def carregar_ipca(con, arquivo):
     con.executemany("INSERT INTO ipca VALUES (?, ?, ?, ?)", linhas)
 
 
-def rodar(prata, saida, ipca, atualizar_ipca):
+def rodar(prata, saida, ipca, atualizar_ipca, iceberg=None):
+    """iceberg: pasta do catálogo Iceberg (padrão <saida>/iceberg). Só recebe a ouro que passou nas checagens."""
     if saida == prata or saida.is_relative_to(prata):
         raise ValueError("A saída da ouro precisa ficar fora da pasta da prata.")
     destino_temporario = saida.parent
@@ -150,12 +152,18 @@ def rodar(prata, saida, ipca, atualizar_ipca):
                 if nome in ("cobertura", "recortes", "comparacao_cpi", "sensibilidade"):
                     relacao.write_csv(str(temporaria / f"{nome}.csv"), header=True)
                 barra.update()
+            resultados[:] = []
+            checar_saida(temporaria)
+            if any(falhas for *_, falhas in resultados):
+                tqdm.write("Falha nas checagens da camada ouro.")
+                return saida
+
             saida.mkdir(exist_ok=True)
             for arquivo in sorted(temporaria.iterdir()):
                 arquivo.replace(saida / arquivo.name)
     tqdm.write(f"Camada ouro gravada em {saida}")
-    resultados[:] = []
-    checar_saida(saida)
+    publicar(saida, Path(iceberg or os.getenv("PS_IMPACTA_ICEBERG", saida / "iceberg")),
+             {nome: chave for nome, (chave, _) in CONTRATO.items()})
     return saida
 
 

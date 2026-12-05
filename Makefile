@@ -13,6 +13,7 @@ run:
 	$(MAKE) bronze
 	$(MAKE) prata
 	$(MAKE) ouro
+	$(MAKE) conferir-ouro
 
 insercao:
 	$(PY) insercao/insercao.py

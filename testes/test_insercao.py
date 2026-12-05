@@ -1,4 +1,4 @@
-"""Testes da inserção sem rede nem GCP: pytest insercao/"""
+"""Testes da inserção sem rede nem GCP: pytest testes/test_insercao.py"""
 import insercao
 
 def falso_site(url, arq):

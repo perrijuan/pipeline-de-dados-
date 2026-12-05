@@ -1,12 +1,12 @@
 -- t é o ano Prodes mais recente cujo ciclo terminou antes da emissão.
 CREATE TEMP TABLE definicao AS
 SELECT * FROM (VALUES
-  ('A-área',       1, 'km2_por_1000', 'todos',    1.0, true),
-  ('A',            1, 'km2',          'todos',    1.0, true),
-  ('B',            3, 'km2',          'todos',    1.0, true),
-  ('A-Amz',        1, 'km2',          'Amazonia', 1.0, true),
-  ('CPI-municipal',0, 'km2',          'todos',    1.0, false)
-) AS t(definicao, janela_anos, unidade, bioma, limiar, recente);
+  ('A-área',       1, 'km2_por_1000', 'todos',    1.0, true, true),
+  ('A',            1, 'km2',          'todos',    1.0, true, false),
+  ('B',            3, 'km2',          'todos',    1.0, true, false),
+  ('A-Amz',        1, 'km2',          'Amazonia', 1.0, true, false),
+  ('CPI-municipal',0, 'km2',          'todos',    1.0, false, false)
+) AS t(definicao, janela_anos, unidade, bioma, limiar, recente, principal);
 
 CREATE TEMP TABLE dim_municipio AS
 SELECT m.id_municipio, m.nome_municipio, m.sigla_uf,
