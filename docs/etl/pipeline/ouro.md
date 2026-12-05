@@ -37,6 +37,35 @@ para esse intervalo.
 
 Campos comuns de crédito: `valor_nominal` soma `valor_parcela_brl` da prata. `valor_real_jul2024` corrige cada parcela pelo fator do seu mês de emissão e arredonda ao centavo antes de somar. `parcelas` conta linhas. `contratos` conta referências Bacen distintas na própria célula e exige nova contagem para totais de outras dimensões.
 
+## Ouro em Apache Iceberg
+
+Depois das checagens (`checar_saida`), `ouro/iceberg.py` publica cada saída numa tabela Iceberg. Se uma checagem falha, nada é publicado. O DuckDB faz as contas; o PyIceberg só grava.
+
+| Peça | Valor |
+|---|---|
+| Catálogo | `SqlCatalog` `ps_impacta`, SQLite em `data/ouro/iceberg/catalogo.db` (outra pasta: `PS_IMPACTA_ICEBERG`) |
+| Dados | `data/ouro/iceberg/warehouse/` (fora do Git; o metadado guarda caminhos absolutos, e `make ouro` regenera) |
+| Tabelas | namespace `ouro`, uma por saída, com o mesmo nome (`ouro.recortes`, `ouro.exposicao`, ...) |
+| Propriedades da tabela | `comment`, `ps_impacta.chave` (o grão), `ps_impacta.fonte` = `prata`, `ps_impacta.definicao_principal` = `A-área`, `ps_impacta.impressao` |
+| Propriedades do snapshot | commit do Git, impressão, data da execução, `ps_impacta.ipca_base` = `2024-07` |
+| Doc das colunas | `ouro/dicionario.json`, a mesma fonte dos comentários das tabelas |
+
+**Sem mudança, sem snapshot.** A impressão é `count(*)` e `sum(hash(linha))` do Parquet. Se for igual à `ps_impacta.impressao` da tabela, ela é pulada, como o "sem mudança" da bronze Delta. Os dados e a impressão nova entram na mesma transação.
+
+```python
+# histórico e versão antiga
+import sys; sys.path.insert(0, "ouro")
+from pathlib import Path
+from iceberg import catalogo
+t = catalogo(Path("data/ouro/iceberg")).load_table("ouro.recortes")
+t.inspect.snapshots()                          # uma linha por rodada que mudou a tabela
+t.scan(snapshot_id=t.history()[0].snapshot_id).to_arrow()
+```
+
+Pelo Polars: `pl.scan_iceberg(t)`. Pelo DuckDB: `INSTALL iceberg; LOAD iceberg;` e `SELECT * FROM iceberg_scan('<t.metadata_location>')`.
+
+**Por que Delta na bronze e Iceberg na ouro.** A bronze guarda o histórico das cargas e precisa de idempotência e time travel, o que o Delta já faz. A ouro é o produto de consumo: o Iceberg dá um catálogo com schema documentado e propriedades por snapshot, que DuckDB, Polars, Spark e Trino leem. O custo é uma dependência a mais (`pyiceberg[sql-sqlite]`, que no Python 3.15 compila na instalação e precisa do `python3-devel`).
+
 ## Consultas para reproduzir os números do relatório
 
 Execute a partir da raiz do repositório em DuckDB. Os CSVs de mesmo nome contêm os resultados completos.

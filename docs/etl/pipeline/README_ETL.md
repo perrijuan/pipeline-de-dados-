@@ -1,47 +1,30 @@
 # ETL: Sicor + Prodes + IBGE → base município-ano da Amazônia Legal (2013–2023)
 
-O fluxo em `src/` (extract → transform) descrito na próxima seção usa a biblioteca padrão do Python (3.10+).
+> **Atualizado em 05/12/2026.** Os scripts `src/extract/http_bronze.py`, `bronze_gcp.py`, `download.py` e `src/transform/` não existem mais. A coleta é a camada de inserção (`insercao/insercao.py`) da branch `data-etl-elt`; o fluxo completo está no [README do pipeline](README.md).
 
-## Como rodar do zero
+## Como rodar do zero (Fedora, Python 3.15)
 ```bash
-# a partir da raiz do repositório
-python -m src.extract.download            # baixa os dados brutos para data/raw (cerca de 1,1 GB; o complemento do Sicor sozinho tem 454 MB)
-python -m src.transform.build_prodes        # data/interim/prodes_municipio_ano.csv
-python -m src.transform.build_sicor         # data/interim/sicor_municipio_ano_detalhe.csv + sicor_cobertura_municipio.csv
-```
-Para rodar só alguns anos: `python -m src.extract.download 2022 2023` e `python -m src.transform.build_sicor 2022 2023`.
-
-## Coleta bronze
-
-Há dois coletores independentes. Rode os comandos a partir da raiz do repositório. As versões do `requirements.txt` foram verificadas no Fedora com Python 3.15.
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+sudo dnf install python3-devel   # o pyiceberg compila na instalação no Python 3.15
+make install                     # .venv + requirements.txt (versões fixas)
+gcloud auth login                # a inserção usa o seu login do gcloud; nenhuma credencial vai para o código
+make run                         # inserção -> bronze (Delta) -> prata -> ouro (Parquet + Iceberg) -> conferir-ouro
+make test
 ```
 
-### Sites oficiais
+## Inserção (coleta)
 
-`http_bronze.py` baixa arquivos do Banco Central, INPE e IBGE em `datalake/bronze/original/`. A coleta gera um `_manifesto.csv` com a origem e o tamanho dos arquivos baixados e usa `tqdm` para mostrar o progresso.
-
-```bash
-.venv/bin/python src/extract/http_bronze.py --check
-.venv/bin/python src/extract/http_bronze.py          # menu de grupos
-.venv/bin/python src/extract/http_bronze.py --tudo
-```
-
-### Base dos Dados no BigQuery
-
-`bronze_gcp.py` grava os resultados das consultas em Parquet em `datalake/bronze/bigquery/`. Use seu login do `gcloud` e informe o projeto na linha de comando ou na configuração local do `gcloud`.
+`insercao/insercao.py` (`make insercao`) baixa cada item primeiro do GCP (Base dos Dados no BigQuery, Parquet em `data/insercao/bigquery/`). Se o GCP falhar, baixa do site oficial (BCB, INPE, IBGE) em `data/insercao/original/`. Não baixa de novo o que já existe e nunca deixa arquivo pela metade.
 
 ```bash
-gcloud auth login
-.venv/bin/python src/extract/bronze_gcp.py --check   # estima o volume das consultas
-.venv/bin/python src/extract/bronze_gcp.py --so prodes
-.venv/bin/python src/extract/bronze_gcp.py
+.venv/bin/python insercao/insercao.py --so prodes     # só itens com "prodes" no nome
+.venv/bin/python insercao/insercao.py --oficial       # pula o GCP, só sites oficiais
 ```
 
-O tempo varia conforme o volume e a conexão. As transformações documentadas acima leem `data/raw/`. A saída desses dois coletores fica em `datalake/bronze/`.
+**Caminho reproduzível = GCP.** A bronze lê os Parquets da Base dos Dados (`make validar-insercao` confere antes). Os arquivos do site oficial são a reserva do download: ficam guardados como chegaram, mas ainda não são convertidos para a bronze. Outra pasta: `PS_IMPACTA_INSERCAO`.
+
+## Coleta exploratória antiga (02/12)
+
+Os notebooks de granularidade e por conjunto leram a coleta exploratória de 02/12 (`datalake/bronze/`), que já vinha filtrada para os 773 municípios da Amazônia Legal. A inserção atual traz as 9 UFs inteiras (809 municípios no IBGE; complemento com 2.052.277 linhas, contra 1.878.718); a ouro filtra para os 773. Nos resultados, valem os números da ouro.
 
 ## Fontes
 | Arquivo | Origem | Unidade |
