@@ -1,7 +1,10 @@
-"""Testes da bronze Delta: pytest bronze/"""
+"""Testes da bronze Delta com a inserção real (data/insercao): pytest testes/test_bronze.py. Pulados se a inserção não existir."""
+from pathlib import Path
 import duckdb, polars as pl, pytest
 from deltalake import DeltaTable
 from bronze import carregar, ultimo_lote, FONTES, INSERCAO
+
+pytestmark = pytest.mark.skipif(not Path(INSERCAO).exists(), reason=f"{INSERCAO} não existe: rode `make insercao` antes")
 
 @pytest.fixture(scope="module")
 def pasta(tmp_path_factory):

@@ -25,3 +25,6 @@ data/insercao/
 # camada ouro e arquivos locais
 data/ouro/
 local/
+
+# testes com dados de exemplo (inventados): ficam só na máquina de quem roda, não vão para o GitHub
+testes/sinteticos/
