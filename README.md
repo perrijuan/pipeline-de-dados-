@@ -16,6 +16,17 @@ insercao ──► bronze (Delta) ──► prata (Parquet, contrato, quarentena
 | Ouro | `ouro/` | gera as tabelas de exposição, recortes e sensibilidade |
 | Automação | `automacao/` | valida a inserção |
 
+## Automação e cronograma
+
+![Do dado bruto ao painel: fluxo da automação](wiki-data/docs/diagramas/automacao-previa.png)
+
+Diagramas interativos feitos com o [Archify](https://github.com/tt-a1i/archify). O GitHub não abre HTML na página: baixe o arquivo e abra no navegador (funciona offline).
+
+- [Fluxo da automação](wiki-data/docs/diagramas/automacao.html): fontes → buscar → bronze → prata → ouro → conferir → painel, com o Airflow das 02h.
+- [Cronograma dia a dia](wiki-data/docs/diagramas/cronograma.html): D1 a D8, fechamento em 08/12 e envio previsto em 09/12 até 12h de Brasília (data a confirmar pelo e-mail da trilha).
+
+O Airflow foi testado só com dados já baixados. A coleta completa pela rede e a atualização do painel público ainda não foram validadas.
+
 ## Como rodar
 
 Fedora ou Linux, Python 3.12 a 3.15, Git e GNU Make:
@@ -51,6 +62,7 @@ Comece pelo [wiki-data/README.md](wiki-data/README.md). Atalhos:
 - [Documentação do pipeline](wiki-data/docs/etl/pipeline/README.md)
 - [Testes](wiki-data/docs/etl/pipeline/testes.md)
 - [Guia visual do Airflow](wiki-data/docs/etl/pipeline/airflow-guia-visual.md)
+- [Diagramas da automação e cronograma](wiki-data/docs/diagramas/)
 - [Relatórios](wiki-data/docs/relatorios/)
 - [Uso de IA](USO_DE_IA.md)
 
