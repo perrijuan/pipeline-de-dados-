@@ -5,19 +5,19 @@
 Todos os testes ficam em `testes/`, um arquivo por camada, e rodam com pytest. Os de bronze, prata e ouro leem as **camadas reais** geradas no computador (`data/insercao`, `data/bronze`, `data/prata`, `data/ouro`): **não há dado inventado no GitHub**. Se uma camada ainda não existe, o teste dela é pulado e a mensagem diz o comando para gerá-la (`make insercao`, `make bronze`, `make prata` ou `make ouro`).
 
 ```bash
-make test                                         # tudo (~1 min 20 s com as camadas geradas)
+make test                                         # tudo (~2 min 30 s com as camadas geradas)
 .venv/bin/python -m pytest -q testes/test_ouro.py # uma camada só
 .venv/bin/python -m pytest -q testes/ -k idempotente
 ```
 
-Resultado de referência (04/12/2026, no Fedora, com as camadas reais): 24 testes, todos passando.
+Resultado de referência (05/12/2026, no Fedora, com as camadas reais, commit 4c2cb79): 25 testes, todos passando, em ~2 min 30 s. O teste do Iceberg precisa do `pyiceberg` do `requirements.txt`.
 
 | Arquivo | Camada | Usa | O que garante |
 |---|---|---|---|
 | `test_insercao.py` | inserção | nada (rede simulada) | GCP falha → cai no site oficial; não baixa de novo o que já existe; nunca deixa arquivo pela metade |
 | `test_bronze.py` | bronze (Delta) | `data/insercao` | cópia fiel (mesmas linhas da inserção); guarda o arquivo de origem; idempotente (mesma origem não cria versão); versão e lote registrados, versão antiga legível (time travel) |
 | `test_prata.py` | prata (Parquet) | `data/bronze`, `data/prata` | contrato (chave única, nulos, tipos) conferido no que está em disco; nada some (bronze = prata + quarentena, em linhas e em R$); domínios do crédito (UF das 9, 2013-2023, CNPJ de 8 e município de 7 dígitos, valor ≥ 0); quarentena só com motivos conhecidos; Proagro e situação do município são marcas, não filtros; município só das 9 UFs; desmatamento do município = soma dos biomas; idempotente (roda a prata duas vezes) |
-| `test_ouro.py` | ouro (Parquet) | `data/prata`, `data/ouro` | 11 saídas e 4 CSV; chave única e nulos pelo contrato; 5 definições de exposição; universo fecha com a prata (Amazônia Legal, 2013-2023, sem Proagro); cada real cai em um só estado (exposto, não exposto, sem dado, fora do bioma); percentuais de 0 a 100; sensibilidade só diminui quando o limiar sobe; IPCA de jan/2013 a jul/2024; idempotente (roda a ouro duas vezes) |
+| `test_ouro.py` | ouro (Parquet) | `data/prata`, `data/ouro` | 11 saídas e 4 CSV; chave única e nulos pelo contrato; 5 definições de exposição; universo fecha com a prata (Amazônia Legal, 2013-2023, sem Proagro); cada real cai em um só estado (exposto, não exposto, sem dado, fora do bioma); percentuais de 0 a 100; sensibilidade só diminui quando o limiar sobe; IPCA de jan/2013 a jul/2024; idempotente (roda a ouro duas vezes); **Iceberg:** grava todas as saídas num catálogo temporário, lê de volta igual ao Parquet, a 2ª rodada não cria snapshot, chave e doc das colunas gravadas |
 
 ## Como funciona
 - **`conftest.py`:** põe as pastas das camadas no `sys.path` e entrega as camadas reais (`bronze_real`, `prata_real`, `ouro_real`). Outra pasta de dados: `PS_IMPACTA_INSERCAO`, `PS_IMPACTA_DELTA`, `PS_IMPACTA_PRATA`, `PS_IMPACTA_OURO`.
