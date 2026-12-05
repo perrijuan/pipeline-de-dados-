@@ -18,7 +18,9 @@ ouro/      → data/ouro       base município-ano, exposição, cobertura, reco
 | Prata | `prata/prata.py`, `prata/check.py` | [prata.md](prata.md) | 9 tabelas, quarentena, reconciliação bronze = prata + quarentena |
 | Ouro | `ouro/ouro.py`, `ouro.sql`, `conferir.py`, `grafico.py` | [ouro.md](ouro.md) e [resultados](../../relatorios/08_resultados_ouro.md) | as seis respostas do case |
 | Automação | `Makefile`, `automacao/validar_insercao.py`, `requirements.txt` | [integracao_etl_ouro.md](integracao_etl_ouro.md) | `make run` encadeia as quatro camadas |
-| Testes | `testes/` (pytest) | [testes.md](testes.md) | testes de inserção, bronze, prata e ouro sobre as camadas reais (24 testes; sem dado de exemplo no GitHub) |
+| Testes | `testes/` (pytest) | [testes.md](testes.md) | testes de inserção, bronze, prata e ouro sobre as camadas reais (25 testes; sem dado de exemplo no GitHub) |
+| Docker | `Dockerfile`, `compose.yaml` | [docker.md](docker.md) | contêiner do Airflow, credencial só leitura, porta local |
+| Airflow | `dags/etl_diario.py` | [airflow.md](airflow.md) | DAG diária às 02h, com execução real e telas do painel |
 
 ## Como rodar (Fedora)
 
