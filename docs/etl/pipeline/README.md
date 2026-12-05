@@ -21,6 +21,7 @@ ouro/      → data/ouro       base município-ano, exposição, cobertura, reco
 | Testes | `testes/` (pytest) | [testes.md](testes.md) | testes de inserção, bronze, prata e ouro sobre as camadas reais (25 testes; sem dado de exemplo no GitHub) |
 | Docker | `Dockerfile`, `compose.yaml` | [docker.md](docker.md) | contêiner do Airflow, credencial só leitura, porta local |
 | Airflow | `dags/etl_diario.py` | [airflow.md](airflow.md) | DAG diária às 02h, com execução real e telas do painel |
+| Guia visual | (sem código) | [airflow-guia-visual.md](airflow-guia-visual.md) | Docker e Airflow em imagens: telas com marcações numeradas e execuções reais |
 
 ## Como rodar (Fedora)
 

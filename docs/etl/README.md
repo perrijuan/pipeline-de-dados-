@@ -20,6 +20,10 @@ O código fica na branch `data-etl-elt`; a documentação dele está em [pipelin
 | [pipeline/prata.md](pipeline/prata.md) | Prata: contrato, quarentena, checagens e dicionário de dados |
 | [pipeline/ouro.md](pipeline/ouro.md) | Ouro: dicionário das tabelas e como reproduzir os números |
 | [pipeline/integracao_etl_ouro.md](pipeline/integracao_etl_ouro.md) | Como a ouro se liga ao ETL, a automação (`Makefile`) e a organização da `main` |
+| [pipeline/testes.md](pipeline/testes.md) | Testes (pytest) da inserção, bronze, prata e ouro |
+| [pipeline/docker.md](pipeline/docker.md) | Docker: o contêiner que roda o Airflow |
+| [pipeline/airflow.md](pipeline/airflow.md) | Airflow: a job diária das 02h que busca os dados e recarrega o ETL |
+| [pipeline/airflow-guia-visual.md](pipeline/airflow-guia-visual.md) | Guia visual do Docker e do Airflow: telas com marcações e execuções reais |
 | [pipeline/prata-granularidade.md](pipeline/prata-granularidade.md) | Estudo do grão de cada fonte |
 | [pipeline/README_ETL.md](pipeline/README_ETL.md), [pipeline/FONTES_COBERTURA_DECISOES.md](pipeline/FONTES_COBERTURA_DECISOES.md), [pipeline/MAPEAMENTO_DEMANDA.md](pipeline/MAPEAMENTO_DEMANDA.md) | Como rodar, fontes e cobertura, mapeamento dos itens do enunciado |
 
