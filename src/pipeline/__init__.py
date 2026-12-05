@@ -1,1 +1,0 @@
-"""Pipeline do PS Impacta."""

@@ -18,7 +18,7 @@ Os dois caminhos de coleta são independentes. Os adaptadores previstos vão reg
 
 ## Contrato de dados
 
-A entrada JSON tem três listas e segue o esquema em [sample.json](../data/input/sample.json).
+A entrada JSON tem três listas e segue o esquema em [sample.json](sample.json).
 
 | Lista ou saída | Campo | Definição |
 | --- | --- | --- |

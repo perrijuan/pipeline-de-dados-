@@ -1,6 +1,6 @@
 # Ideias para os agentes do PS Impacta
 
-Este documento reúne os papéis dos agentes do canal e as ideias de automação do projeto sobre crédito rural e desmatamento na Amazônia Legal. O [registro de uso de IA](USO_DE_IA.md) descreve como as ferramentas foram usadas e como as entregas foram conferidas.
+Este documento reúne os papéis dos agentes do canal e as ideias de automação do projeto sobre crédito rural e desmatamento na Amazônia Legal. O [registro de uso de IA](../USO_DE_IA.md) descreve como as ferramentas foram usadas e como as entregas foram conferidas.
 
 ## Agentes do canal
 

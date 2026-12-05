@@ -1,56 +1,62 @@
 # PS Impacta · Crédito rural e desmatamento na Amazônia Legal
 
-## Início rápido
+Análise descritiva da exposição do crédito rural (Sicor/BCB) ao desmatamento recente (Prodes/INPE) nos municípios da Amazônia Legal, de 2013 a 2023. Trilha de Engenharia de Dados.
 
-No Fedora ou Linux, com Python 3.12–3.15, Git e GNU Make, clone o repositório e execute:
+## Pipeline
+
+```text
+insercao ──► bronze (Delta) ──► prata (Parquet, contrato, quarentena) ──► ouro (Parquet + Iceberg, 13 tabelas)
+```
+
+| Etapa | Pasta | O que faz |
+|---|---|---|
+| Inserção | `insercao/` | baixa as fontes (site do BCB e Base dos Dados no BigQuery) |
+| Bronze | `bronze/` | copia a inserção para tabelas Delta, sem limpar nada |
+| Prata | `prata/` | limpa, tipa e confere o contrato; linhas rejeitadas vão para quarentena |
+| Ouro | `ouro/` | gera as tabelas de exposição, recortes e sensibilidade |
+| Automação | `automacao/` | valida a inserção |
+
+## Como rodar
+
+Fedora ou Linux, Python 3.12 a 3.15, Git e GNU Make:
 
 ```bash
-git clone --branch main https://github.com/perrijuan/pipeline-de-dados-.git
+git clone https://github.com/perrijuan/pipeline-de-dados-.git
 cd pipeline-de-dados-
-make install
-make run
-make test
+make install     # cria .venv e instala requirements.txt
+make run         # insercao → bronze → prata → ouro → conferência
+make test        # pytest em testes/
 ```
 
-A instalação usa a internet. Com o ambiente instalado, `make run` roda em menos de 60 segundos, sem rede ou credenciais. A [amostra sintética](data/input/sample.json) gera quatro operações elegíveis de cinco registros de entrada. Em `data/output/gold/exposicao.csv`, a linha `total` de 2023 mostra 300.000 centavos expostos nas duas janelas, sobre 700.000 centavos classificáveis na janela de um ano e 400.000 na de três anos. Esses valores servem para conferir a execução.
+A inserção precisa de rede e, para o BigQuery, de login no Google Cloud (nunca versione credenciais). Os dados ficam em `data/` e **não vão para o Git**. Os caminhos podem ser trocados por `PS_IMPACTA_INSERCAO`, `PS_IMPACTA_DELTA`, `PS_IMPACTA_PRATA` e `PS_IMPACTA_OURO`.
 
-Para rodar outro lote com o mesmo esquema, use `.venv/bin/impacta --entrada caminho.json --saida data/output`. A descrição das entradas e saídas fica no [dicionário](docs/design.md#contrato-de-dados).
+Cada etapa também roda sozinha: `make insercao`, `make bronze`, `make prata`, `make ouro`.
 
-## O que foi implementado
+## Pastas
 
-Dois coletores independentes baixam os arquivos oficiais por HTTP ou os Parquets da Base dos Dados pelo BigQuery. A demonstração usa um recorte sintético de Sicor, Prodes e IBGE em um contrato JSON normalizado e gera `bronze/entrada.json`, `silver/operacoes.csv`, `gold/municipio_ano.csv` e `gold/exposicao.csv`. O código de demonstração, os testes e a documentação ficam em `src/pipeline/`, `tests/` e `docs/`.
+| Pasta | Conteúdo |
+|---|---|
+| `insercao/ bronze/ prata/ ouro/` | uma pasta por etapa do pipeline |
+| `automacao/` | validação da inserção |
+| `notebooks/` | 14 notebooks, um por conjunto de dados, para estudar o grão e as chaves |
+| `testes/` | pytest sobre os dados reais ([como rodar](testes/README.md)) |
+| `data/` | dados locais, fora do Git |
+| `wiki-data/` | **toda a documentação**: pipeline, Docker, Airflow, relatórios, coleta, estudos |
 
-Os coletores são opcionais. Instale e confira as interfaces conforme a fonte:
+## Documentação
 
-```bash
-.venv/bin/python -m pip install -e '.[http,gcp]'
-.venv/bin/impacta-http --help
-.venv/bin/impacta-gcp --help
-```
+Comece pelo [wiki-data/README.md](wiki-data/README.md). Atalhos:
 
-O HTTP grava em `datalake/bronze/original/` e o BigQuery em `datalake/bronze/bigquery/`. O coletor BigQuery usa o projeto e o login configurados no ambiente. O modo `--check --so prodes` simula somente a consulta do Prodes. Para rodar sem `--check`, confira a cota e informe o projeto localmente com `--projeto` se necessário.
+- [Boas práticas de estrutura de pipeline](wiki-data/docs/boas-praticas-estrutura-pipeline.md)
+- [Documentação do pipeline](wiki-data/docs/etl/pipeline/README.md)
+- [Testes](wiki-data/docs/etl/pipeline/testes.md)
+- [Guia visual do Airflow](wiki-data/docs/etl/pipeline/airflow-guia-visual.md)
+- [Relatórios](wiki-data/docs/relatorios/)
+- [Uso de IA](USO_DE_IA.md)
 
-## Decisões de implementação
+## Regras do repositório
 
-- A amostra é sintética, versionada e pequena. A cópia bronze preserva os bytes de entrada.
-- Pandas deixa as junções fáceis de inspecionar e roda localmente. A decisão e os critérios de escala estão no [ADR](docs/adr-001-pandas.md).
-- O identificador municipal tem sete dígitos. O IBGE define o recorte e as operações sem município correspondente ficam fora da demonstração.
-- A chave de operação evita contagem dupla. Registros idênticos são deduplicados e conflitos de chave interrompem o processamento.
-- O valor contratado fica em centavos inteiros. Os arquivos de consumo apresentam o denominador e a cobertura de cada janela.
-- As janelas de um e três anos usam apenas os anos Prodes anteriores à contratação. Uma observação ausente deixa a classificação em branco.
-
-## Próximos passos
-
-- Implementar os adaptadores dos leiautes oficiais e da Base dos Dados para o contrato de entrada.
-- Medir a cobertura municipal e fechar o universo de crédito do recorte real.
-- Validar chaves históricas, classificações de instituição e totais do Sicor contra a MDCR em recorte comparável.
-- Particionar o processamento por ano e guardar contagens, totais e versões por lote.
-- Ligar as tabelas validadas e a malha do IBGE ao mapa do painel.
-
-O planejamento e a pesquisa de apoio ficam nos [relatórios](docs/relatorios/). O uso de IA fica registrado em [USO_DE_IA.md](USO_DE_IA.md). Os papéis dos agentes do canal e as propostas de automação estão em [IDEAS.md](IDEAS.md).
-
-## Como operar em produção
-
-Executar um lote versionado por fonte e ano ao chegar uma nova edição, com reprocessamento das partições impactadas pela janela de três anos. Registrar origem, versão, checksum, contagens e totais em um manifesto por lote. A publicação consulta um ponteiro para o último lote validado, atualizado somente depois de conferir as chaves, a cobertura e a reconciliação. A proposta de armazenamento, alertas e recuperação está no [desenho técnico](docs/design.md).
-
-Estrutura e roteiro de revisão adaptados do [guia DataDriven](https://datadriven.io/data-engineer-interview-prep/take-home-assignment).
+- Código fora de `wiki-data/`, documentação dentro.
+- Nenhum dado, credencial ou arquivo sintético de teste sobe ao Git (veja `.gitignore`).
+- Todo script do pipeline tem barra de progresso `tqdm`, com mensagens por `tqdm.write`.
+- Mudança por branch e `merge --no-ff`; nunca `push --force` na `main`.
