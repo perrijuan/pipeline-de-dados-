@@ -1,16 +1,37 @@
+# dados baixados e gerados não vão para o Git
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
 __pycache__/
 .venv/
-.pytest_cache/
-*.egg-info/
+*.gz
+*.parquet
+
+# Saídas da coleta bronze e configurações locais
+datalake/
+dados/
+*.part
 .env
 .env.*
 application_default_credentials.json
 *service-account*.json
-*.parquet
-*.part
-/datalake/
-/dados/
-/data/*
-!/data/input/
-/data/input/*
-!/data/input/sample.json
+
+# camadas geradas (Delta Lake e prata)
+data/bronze/
+data/prata/
+data/insercao/
+
+# camada ouro e arquivos locais
+data/ouro/
+local/
+
+# testes com dados de exemplo (inventados): ficam só na máquina de quem roda, não vão para o GitHub
+testes/sinteticos/
+
+# ambiente e caches
+.pytest_cache/
+*.egg-info/
+
+# buscas diárias do Airflow (cópia completa de cada busca)
+data/coletas/
