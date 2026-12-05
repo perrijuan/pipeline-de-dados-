@@ -18,14 +18,14 @@ ouro/      → data/ouro       base município-ano, exposição, cobertura, reco
 | Prata | `prata/prata.py`, `prata/check.py` | [prata.md](prata.md) | 9 tabelas, quarentena, reconciliação bronze = prata + quarentena |
 | Ouro | `ouro/ouro.py`, `ouro.sql`, `conferir.py`, `grafico.py` | [ouro.md](ouro.md) e [resultados](../../relatorios/08_resultados_ouro.md) | as seis respostas do case |
 | Automação | `Makefile`, `automacao/validar_insercao.py`, `requirements.txt` | [integracao_etl_ouro.md](integracao_etl_ouro.md) | `make run` encadeia as quatro camadas |
-| Testes | `testes/` (pytest) | [testes.md](testes.md) | 18 testes de inserção, bronze, prata e ouro, com dados sintéticos |
+| Testes | `testes/` (pytest) | [testes.md](testes.md) | testes de inserção, bronze, prata e ouro sobre as camadas reais (24 testes; sem dado de exemplo no GitHub) |
 
 ## Como rodar (Fedora)
 
 ```bash
 make install            # cria o .venv e instala o requirements.txt
 make run                # inserção -> validar-insercao -> bronze -> prata -> ouro
-make test               # pytest testes/: inserção, bronze, prata e ouro (dados sintéticos, sem rede, ~10 s)
+make test               # pytest testes/: inserção, bronze, prata e ouro (camadas reais; pula a que não foi gerada; ~1 min 20 s)
 make conferir-ouro      # as seis checagens da ouro, para execução manual
 make grafico            # figura de exposição e cobertura
 ```
