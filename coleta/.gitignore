@@ -1,0 +1,5 @@
+dados/
+datalake/
+.venv/
+__pycache__/
+*.part

@@ -37,3 +37,9 @@ testes/sinteticos/
 data/coletas/
 .ipynb_checkpoints/
 node_modules/
+
+# credenciais (sempre fora do Git)
+*credentials*.json
+client_secret*.json
+.config/gcloud/
+gcloud/
