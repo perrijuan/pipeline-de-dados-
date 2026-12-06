@@ -1,31 +1,32 @@
-# data-view — Camada de visualização (painel com mapa)
+# data-view — Painel interativo (Plotly Dash + GeoPandas + H3)
 
-Branch do **painel público com mapa** da trilha de Engenharia. Consome a base município × ano gerada na branch `data-etl-elt` e mostra a exposição do crédito rural ao desmatamento recente na Amazônia Legal.
-Planejamento fica em `planejamento` e o código do pipeline em `data-etl-elt`. Os papéis dos agentes e as propostas de automação ficam no [IDEAS.md da `main`](https://github.com/perrijuan/pipeline-de-dados-/blob/main/IDEAS.md).
+Branch da camada de visualização do case **Impacta Finanças Sustentáveis (PS Estagiário de Pesquisa e Tecnologia — trilha Engenharia)**.
 
-## O que o painel deve mostrar
+## O que está no painel (`app/`)
 
-- Mapa por município com a exposição, nas **duas definições** de desmatamento recente, para comparar.
-- Série anual 2013–2023 da parcela do crédito exposta.
-- Recortes por finalidade, porte e tipo de instituição.
-- Referência da CPI (36%) ao lado do resultado, com as diferenças explicadas.
-- Nota de leitura: a exposição é **descritiva**, não causal.
+- **Aba 1 (Mapa Municipal e Grade H3)**: dois mapas separados lado a lado — Mapa 1 com o crédito rural por município (Sicor, unidade principal) e Mapa 2 com a grade H3 da Uber para desmatamento do Prodes (não crédito, pois o Sicor não tem coordenada) — ao lado da leitura analítica auditável por regra e do módulo experimental de IA recolhido por padrão.
+- **Aba 2 (Evolução Espaço-Temporal)**: comparação 2013–2017 contra 2018–2023 na mesma escala, destacando municípios que entraram, saíram ou permaneceram expostos.
+- **Aba 3 (Composição e Série Anual)**: série 2013–2023 nas três definições de exposição (`> 0,1% da área`, `> 1 km² no ano` e sensibilidade `> 0,5% da área`) e gráficos de finalidade, porte e instituição separando taxa interna de participação no total exposto.
+- **Aba 4 (Confronto CPI)**: comparação restrita ao agregado 2020–2023 com as 5 diferenças metodológicas frente aos 17% (desmate recente) e 36% (acumulado desde 2009) da CPI.
+- **Aba 5 (Nota de Leitura)**: regras, cobertura de referência na ouro real (43,8% em R$ frente à MDCR e 43,3% das parcelas do Sicor), robustez na MDCR completa (73,8% vs 76,2% na ouro) e aviso de medida descritiva (não causal).
 
-## Estrutura
+## Estado dos dados
 
-| Pasta | Função |
-|---|---|
-| `app/` | Código do painel |
-| `assets/` | Imagens, estilos, malha geográfica leve |
-| `data/sample/` | Pequena amostra para desenvolver sem depender do pipeline completo |
+Por padrão, o aplicativo roda com **dados mock no esquema da camada ouro** (gerados automaticamente em `app/mock_ouro/` na inicialização, sem alterar dados reais). Para apontar para a camada ouro real em modo somente leitura quando autorizado, defina a variável de ambiente `PS_OURO=/caminho/para/data/ouro`.
 
-## Contrato com o pipeline
+## Rodar localmente
 
-O painel lê apenas a base final (município-ano) e as tabelas de recorte geradas em `data-etl-elt`. Nenhuma regra de cálculo fica aqui: a conta é feita no pipeline e o painel só exibe.
+```bash
+pip install -r app/requirements.txt
+python app/app.py
+# Acesse http://localhost:8050
+```
 
-## Em aberto
+## Gerar link público (deploy)
 
-- Ferramenta do painel e do mapa (decisão do dia 06/12 no calendário).
-- Onde publicar e o link público: decisão do usuário.
+- **Plotly Cloud** (https://cloud.plotly.com/): conecte este repositório na branch `data-view`, aponte o entrypoint para `app/app.py` e as dependências para `app/requirements.txt`.
+- **Render** (https://render.com/): importe este repositório na branch `data-view` usando o Blueprint `render.yaml` na raiz (`gunicorn --chdir app app:server --bind 0.0.0.0:$PORT`).
 
-> Estado: apenas o esqueleto. Nenhum painel foi construído ainda.
+## Uso de IA
+
+Veja [`app/USO_DE_IA.md`](app/USO_DE_IA.md) para detalhes sobre o bloco experimental de RAG (desligado por padrão, separado da leitura auditável e sem chaves versionadas).
