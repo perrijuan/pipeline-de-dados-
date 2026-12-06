@@ -14,6 +14,8 @@ Branch da camada de visualização do case **Impacta Finanças Sustentáveis (PS
 
 Por padrão, o aplicativo roda com **dados mock no esquema da camada ouro** (gerados automaticamente em `app/mock_ouro/` na inicialização, sem alterar dados reais). Para apontar para a camada ouro real em modo somente leitura quando autorizado, defina a variável de ambiente `PS_OURO=/caminho/para/data/ouro`.
 
+Sem `PS_OURO` definida, o painel inicia automaticamente em modo mock; `GEMINI_API_KEY` é opcional (sem ela, o bloco experimental de IA usa fallback determinístico).
+
 ## Rodar localmente
 
 ```bash

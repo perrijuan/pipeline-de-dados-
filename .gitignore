@@ -4,3 +4,4 @@ node_modules/
 .env
 *.gz
 data/processed/
+app/mock_ouro/
