@@ -1,8 +1,8 @@
-# wiki-data: documentação e base de conhecimento
+# wiki-conhecimento: documentação e base de conhecimento
 
 Crédito rural e desmatamento na Amazônia Legal (2013–2023). Trilha escolhida: **Engenharia** (painel público com mapa + repositório auditável).
 
-Esta pasta guarda **toda a documentação** do projeto: relatórios, calendário, base de conhecimento, documentação de cada camada do pipeline, testes, Docker e Airflow. O código fica nas pastas da raiz do repositório; aqui só há texto, imagens e PDFs. Ela veio da antiga branch `wiki-data` (antes, `planejamento`) na centralização de 04/12/2026.
+Esta pasta guarda **toda a documentação** do projeto: relatórios, calendário, base de conhecimento, documentação de cada camada do pipeline, testes, Docker e Airflow. O código fica nas pastas da raiz do repositório; aqui só há texto, imagens e PDFs. Ela veio da antiga branch `wiki-data` (antes, `planejamento`) na centralização de 04/12/2026 e se chamava `wiki-data/` até 07/12/2026, quando passou a se chamar `wiki-conhecimento/`.
 
 ## Onde fica cada coisa
 
@@ -13,9 +13,9 @@ Esta pasta guarda **toda a documentação** do projeto: relatórios, calendário
 | `notebooks/` | estudos exploratórios por conjunto de dados (não fazem parte do `make run`) |
 | `app/`, `assets/` | painel com mapa (em construção) |
 | `data/` | dados gerados, **fora do Git** |
-| **`wiki-data/docs/`** | **esta documentação** (índice abaixo) |
-| `wiki-data/coleta/` | coletor antigo, documentado (a referência atual é `insercao/insercao.py`) |
-| `wiki-data/docs/legado/` | desenho e decisão da demonstração inicial (pandas), mantidos como histórico |
+| **`wiki-conhecimento/docs/`** | **esta documentação** (índice abaixo) |
+| `wiki-conhecimento/coleta/` | coletor antigo, documentado (a referência atual é `insercao/insercao.py`) |
+| `wiki-conhecimento/docs/legado/` | desenho e decisão da demonstração inicial (pandas), mantidos como histórico |
 
 Como organizar o repositório e por quê: [docs/boas-praticas-estrutura-pipeline.md](docs/boas-praticas-estrutura-pipeline.md).
 

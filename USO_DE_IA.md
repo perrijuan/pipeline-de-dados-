@@ -22,11 +22,11 @@ Cada perfil tem um objetivo, entradas, ferramentas e uma entrega esperada. No PS
 | Slack Orchestrator | Cronograma e canal indicados pelo candidato. Prepara a comunicação e confirma o destino. | Publicou no Slack o calendário de Engenharia depois da aprovação do candidato. |
 | github e gitlab | Arquivos revisados, repositório e branch de destino. Versiona documentação e verifica o que foi publicado. | Publicou e conferiu a branch `planejamento`, com relatórios e calendário. |
 
-A supervisão geral do time cabe ao perfil `hermes agent`. As evidências de trabalho documentado estão no [relatório de atividades](wiki-data/docs/relatorios/00_relatorio_de_atividades.md), no [plano de Engenharia](wiki-data/docs/relatorios/01_plano_trilha_engenharia.md), na [base de pesquisa](wiki-data/docs/relatorios/02_base_conhecimento_pesquisa.md) e no [guia das bases](wiki-data/docs/relatorios/04_guia_das_bases.md).
+A supervisão geral do time cabe ao perfil `hermes agent`. As evidências de trabalho documentado estão no [relatório de atividades](wiki-conhecimento/docs/relatorios/00_relatorio_de_atividades.md), no [plano de Engenharia](wiki-conhecimento/docs/relatorios/01_plano_trilha_engenharia.md), na [base de pesquisa](wiki-conhecimento/docs/relatorios/02_base_conhecimento_pesquisa.md) e no [guia das bases](wiki-conhecimento/docs/relatorios/04_guia_das_bases.md).
 
 ## Base de conhecimento
 
-**O que já existe.** O GitHub guarda os documentos versionados, incluindo o [mapa dos datasets](wiki-data/docs/relatorios/03_estrutura_datasets.md). O Notion organiza a leitura, o planejamento e o calendário. O Slack comunica entregas e decisões. O NotebookLM é o espaço indicado para estudar e consultar as fontes do projeto. Resumos, mídias e respostas geradas devem registrar quais fontes foram usadas para que suas afirmações sejam conferíveis.[3][5]
+**O que já existe.** O GitHub guarda os documentos versionados, incluindo o [mapa dos datasets](wiki-conhecimento/docs/relatorios/03_estrutura_datasets.md). O Notion organiza a leitura, o planejamento e o calendário. O Slack comunica entregas e decisões. O NotebookLM é o espaço indicado para estudar e consultar as fontes do projeto. Resumos, mídias e respostas geradas devem registrar quais fontes foram usadas para que suas afirmações sejam conferíveis.[3][5]
 
 **Como manter.**
 
