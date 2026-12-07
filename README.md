@@ -48,6 +48,8 @@ A pasta [`wiki-conhecimento/`](wiki-conhecimento/README.md) é a memória do pro
 | Como o pipeline funciona | [docs/etl/pipeline/](wiki-conhecimento/docs/etl/pipeline/README.md) | inserção, bronze, prata, ouro, testes, Docker e Airflow |
 | Planejamento | [calendário](wiki-conhecimento/docs/calendario_tarefas.md), [relatório de atividades](wiki-conhecimento/docs/relatorios/00_relatorio_de_atividades.md) | o que foi feito e o que falta |
 
+Como a wiki vira contexto para os agentes, o loop de julgamento e o que cada agente entregou estão na [wiki dos agentes](wiki-conhecimento/docs/agentes/README.md).
+
 Fora do GitHub, o Notion organiza leitura e calendário, o Slack (canal ps impacta) registra pedidos e decisões, e o NotebookLM é o espaço de estudo das fontes. A regra é a mesma em todos: cada afirmação aponta para a fonte, e o que não foi confirmado em fonte primária fica marcado como **não verificado**.
 
 ## Agentes

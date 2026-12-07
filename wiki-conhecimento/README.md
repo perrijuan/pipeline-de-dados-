@@ -31,6 +31,7 @@ Como organizar o repositório e por quê: [docs/boas-praticas-estrutura-pipeline
 
 | Arquivo | Conteúdo |
 |---|---|
+| [docs/agentes/README.md](docs/agentes/README.md) | Wiki dos agentes: como a wiki dá contexto, o loop de julgamento e o que cada agente entregou em planilhas e texto |
 | [docs/calendario_tarefas.md](docs/calendario_tarefas.md) | Calendário de tarefas por dia, 01/12 a 08/12 (também em [.ics](docs/calendario_tarefas.ics) para importar) |
 | [docs/coleta/README.md](docs/coleta/README.md) | Lógica de coleta (web scraping + GCP/BigQuery), com o código em [`coleta/`](coleta/) |
 | [docs/etl/README.md](docs/etl/README.md) | Arquivos de apoio da parte de ETL: resumo e contexto para a wiki e código que reexecuta os notebooks (vindos da branch `analise-de-dados`); documentação do pipeline da `data-etl-elt` (inserção, bronze, prata, ouro e automação) em `docs/etl/pipeline/` |
