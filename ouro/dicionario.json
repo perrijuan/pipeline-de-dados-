@@ -51,5 +51,43 @@
     "cobertura_pct": "Valor do grupo no universo / valor nas 9 UFs, %.",
     "ipca_pct": "Variação mensal do IPCA, %.",
     "fator_jul2024": "Produto de (1 + IPCA/100) dos meses seguintes até jul/2024."
+  },
+  "conciliacao_mdcr": {
+    "_sobre": "Saídas de ouro/conciliar.py em data/ouro/conciliacao/*.csv: a ouro contra a MDCR do BCB (Olinda, SICOR v2), 9 UFs, 2013–2023, R$ nominais. A MDCR entra pela inserção (insercao/baixar_mdcr.py) e é tipada na prata (mdcr.parquet, grão UF × município × ano × mês × programa × subprograma × fonte × atividade).",
+    "tabelas": {
+      "uf_ano": "UF × ano: MDCR da UF inteira e só dos municípios da Amazônia Legal contra a prata (9 UFs) e a ouro.",
+      "ano": "Ano (nulo = 2013–2023): os totais de uf_ano somados.",
+      "uf": "UF (nula = 9 UFs): os totais de uf_ano somados.",
+      "mun_ano": "Município × ano nos municípios da ouro: MDCR contra a ouro.",
+      "mun_resumo": "Uma linha: células com MDCR, células com MDCR e sem ouro, células com ouro acima da MDCR e quantis da cobertura.",
+      "fonte": "Fonte de recurso: MDCR na Amazônia Legal contra a prata e a ouro.",
+      "exposicao": "Base (ouro ou mdcr_amazonia_legal) × ano (nulo = período): valor exposto pela regra principal A-área."
+    },
+    "colunas": {
+      "mdcr_uf": "Valor da MDCR em todos os municípios da UF, R$.",
+      "mdcr_amazonia_legal": "Valor da MDCR só nos municípios da Amazônia Legal (dim_municipio), R$.",
+      "mdcr_fora_amazonia_legal": "mdcr_uf − mdcr_amazonia_legal, R$.",
+      "mdcr": "Valor da MDCR no município-ano, R$ (0 se a MDCR não tem a célula).",
+      "prata_uf": "Valor do Sicor na prata para a UF (todas as operações das 9 UFs), R$.",
+      "dif_mdcr_prata": "mdcr_uf − prata_uf: diferença entre o agregado oficial e os microdados, R$.",
+      "ouro": "Valor no universo da ouro (crédito com município identificado na Amazônia Legal), R$.",
+      "perda_cobertura": "MDCR − ouro: valor que a MDCR registra e a ouro não alcança, R$.",
+      "cobertura_ouro_pct": "ouro / mdcr_amazonia_legal, %.",
+      "prata_sem_municipio": "Valor da prata sem município identificável, R$.",
+      "prata_fora_amazonia_legal": "prata_uf − prata_sem_municipio − ouro, R$.",
+      "id_fonte_recurso": "Código da fonte de recurso (BCB).",
+      "descricao": "Descrição da fonte de recurso.",
+      "prata_9_ufs": "Valor da fonte na prata, 9 UFs, R$.",
+      "base": "ouro ou mdcr_amazonia_legal.",
+      "valor": "Valor total da base no ano, R$.",
+      "valor_exposto": "Valor em municípios expostos pela regra A-área, R$.",
+      "exposto_pct": "valor_exposto / valor, %.",
+      "celulas": "Células município-ano da ouro.",
+      "celulas_com_mdcr": "Células com valor na MDCR.",
+      "celulas_mdcr_sem_ouro": "Células com MDCR e sem crédito na ouro.",
+      "celulas_ouro_acima_mdcr": "Células em que a ouro passa a MDCR em mais de R$ 1.",
+      "excesso_ouro": "Soma do excesso da ouro sobre a MDCR nessas células, R$.",
+      "quantis_cobertura_pct": "Quantis 10, 25, 50, 75 e 90% da cobertura municipal, %."
+    }
   }
 }
