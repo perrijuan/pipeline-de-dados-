@@ -1,6 +1,6 @@
 """ETL diário do PS Impacta, todo dia às 02h (horário de São Paulo).
 
-Ordem das tarefas: buscar -> bronze -> prata -> ouro -> conciliar -> conferir
+Ordem das tarefas: buscar -> bronze -> prata -> ouro -> conciliar -> marts -> conferir
 A MDCR (BCB) entra na inserção, passa por bronze e prata e é conciliada com a ouro.
 
 Para reprocessar um lote já baixado, sem consultar o BigQuery,
@@ -63,10 +63,14 @@ def etl_diario():
         rodar("ouro/conciliar.py")
 
     @task
+    def marts():
+        rodar("ouro/marts.py")
+
+    @task
     def conferir():
         rodar("ouro/conferir.py")
 
-    bronze(buscar()) >> prata() >> ouro() >> conciliar() >> conferir()
+    bronze(buscar()) >> prata() >> ouro() >> conciliar() >> marts() >> conferir()
 
 
 etl_diario()

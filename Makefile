@@ -2,21 +2,33 @@ PYTHON ?= python3
 VENV ?= .venv
 PY = "$(VENV)/bin/python"
 
-.PHONY: install run insercao validar-insercao bronze prata ouro grafico test conferir-ouro
+.PHONY: install run insercao mdcr validar-insercao bronze prata ouro conciliar marts grafico test conferir-ouro
 
 install:
 	$(PYTHON) -m venv "$(VENV)"
 	$(PY) -m pip install -r requirements.txt
 
-run:
+run:  ## a mesma ordem da DAG das 02h
 	$(MAKE) insercao
+	$(MAKE) mdcr
 	$(MAKE) bronze
 	$(MAKE) prata
 	$(MAKE) ouro
+	$(MAKE) conciliar
+	$(MAKE) marts
 	$(MAKE) conferir-ouro
 
 insercao:
 	$(PY) insercao/insercao.py
+
+mdcr:
+	$(PY) -m insercao.baixar_mdcr
+
+conciliar:
+	$(PY) ouro/conciliar.py
+
+marts:  ## views para risco, território e políticas públicas (data/ouro/marts.duckdb e marts/*.parquet)
+	$(PY) ouro/marts.py
 
 validar-insercao:
 	$(PY) -m automacao.validar_insercao
