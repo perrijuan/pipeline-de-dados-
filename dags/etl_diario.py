@@ -1,6 +1,7 @@
 """ETL diário do PS Impacta, todo dia às 02h (horário de São Paulo).
 
-Ordem das tarefas: buscar -> bronze -> prata -> ouro -> conciliar -> marts -> conferir
+Ordem das tarefas: buscar -> bronze -> prata -> ouro -> conciliar -> marts -> conferir -> painel
+O passo painel atualiza app/dados (os dados do Dash) só depois de a ouro passar na conferência.
 A MDCR (BCB) entra na inserção, passa por bronze e prata e é conciliada com a ouro.
 
 Para reprocessar um lote já baixado, sem consultar o BigQuery,
@@ -70,7 +71,11 @@ def etl_diario():
     def conferir():
         rodar("ouro/conferir.py")
 
-    bronze(buscar()) >> prata() >> ouro() >> conciliar() >> marts() >> conferir()
+    @task
+    def painel():  # só depois da conferência: atualiza app/dados, que o Dash lê
+        rodar("-m automacao.painel")
+
+    bronze(buscar()) >> prata() >> ouro() >> conciliar() >> marts() >> conferir() >> painel()
 
 
 etl_diario()
