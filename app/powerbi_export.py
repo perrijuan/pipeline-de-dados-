@@ -122,6 +122,9 @@ def _filtro_slicer(visual, valores):
     coluna = {"Column": {"Expression": {"SourceRef": {"Source": "s"}}, "Property": campo["Property"]}}
     if origem == "dim_ano":
         inicio, fim = valores
+        limites = visual["objects"]["data"][0]["properties"]
+        for propriedade, ano in (("numericStart", inicio), ("numericEnd", fim)):
+            limites[propriedade] = {"expr": {"Literal": {"Value": f"{ano}D"}}}
         # Na consulta do Power BI, 2 e 4 incluem os limites inferior e superior.
         condicao = {"And": {
             lado: {"Comparison": {

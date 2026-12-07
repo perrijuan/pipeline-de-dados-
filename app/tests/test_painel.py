@@ -97,13 +97,18 @@ class ExportacaoPowerBITest(unittest.TestCase):
         self.assertNotIn(".pbi", {parte for nome in pacote.namelist() for parte in nome.split("/")})
         self.assertNotIn(raiz + "scripts/gerar_pbip.py", pacote.namelist())
 
-        def filtro(pagina, seletor):
+        def objetos(pagina, seletor):
             local = f"{relatorio}/definition/pages/{pagina}/visuals/{seletor}/visual.json"
-            visual = json.loads(pacote.read(local))
-            return visual["visual"]["objects"]["general"][0]["properties"]["filter"]["filter"]
+            return json.loads(pacote.read(local))["visual"]["objects"]
+
+        def filtro(pagina, seletor):
+            return objetos(pagina, seletor)["general"][0]["properties"]["filter"]["filter"]
 
         paginas = json.loads(pacote.read(relatorio + "/definition/pages/pages.json"))["pageOrder"]
         for pagina in paginas:
+            limites = objetos(pagina, "f_ano")["data"][0]["properties"]
+            self.assertEqual(limites["numericStart"]["expr"]["Literal"]["Value"], "2020D")
+            self.assertEqual(limites["numericEnd"]["expr"]["Literal"]["Value"], "2022D")
             intervalo = filtro(pagina, "f_ano")["Where"][0]["Condition"]["And"]
             self.assertEqual(intervalo["Left"]["Comparison"]["Right"]["Literal"]["Value"], "2020D")
             self.assertEqual(intervalo["Right"]["Comparison"]["Right"]["Literal"]["Value"], "2022D")
