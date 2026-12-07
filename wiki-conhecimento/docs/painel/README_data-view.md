@@ -17,7 +17,6 @@ Planejamento fica em `planejamento` e o código do pipeline em `data-etl-elt`. O
 |---|---|
 | `app/` | Código do painel |
 | `assets/` | Imagens, estilos, malha geográfica leve |
-| `data/sample/` | Pequena amostra para desenvolver sem depender do pipeline completo |
 
 ## Contrato com o pipeline
 

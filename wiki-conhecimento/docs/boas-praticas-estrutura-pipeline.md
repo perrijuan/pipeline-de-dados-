@@ -55,12 +55,12 @@ Estrutura adotada na `main`:
 ├── notebooks/            um notebook por conjunto de dados (estudo do grão)
 ├── testes/               pytest sobre dados reais
 ├── data/                 dados locais (fora do Git)
-└── wiki-data/            TODA a documentação (esta pasta)
+└── wiki-conhecimento/ TODA a documentação e a base de conhecimento (esta pasta)
 ```
 
 Regras:
 
-1. Código executável fora de `wiki-data/`. Documento dentro de `wiki-data/`.
+1. Código executável fora de `wiki-conhecimento/`. Documento dentro de `wiki-conhecimento/`.
 2. Uma pasta por etapa do pipeline, com nome igual ao da camada.
 3. Todo script do pipeline tem barra de progresso `tqdm`, com mensagens por `tqdm.write`.
 4. Caminhos de dados vêm de variável de ambiente (`PS_IMPACTA_INSERCAO`, `PS_IMPACTA_DELTA`, `PS_IMPACTA_PRATA`, `PS_IMPACTA_OURO`), com padrão em `data/`.
@@ -75,7 +75,7 @@ Regras:
 
 ## 7. O que falta (próximos passos)
 
-1. Subir Docker e Airflow (existem só no clone local do Data Analyst) e a documentação já escrita em `wiki-data/docs/etl/pipeline/`.
+1. Subir Docker e Airflow (existem só no clone local do Data Analyst) e a documentação já escrita em `wiki-conhecimento/docs/etl/pipeline/`.
 2. Criar um CI simples (instalar, rodar `pytest`). O antigo `blank.yml` estava vazio e foi removido.
 3. Teste de frescor da inserção.
 4. Escolher a `main` como branch padrão do repositório (hoje é `wiki-data`).

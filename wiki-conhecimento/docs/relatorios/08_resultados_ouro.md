@@ -1,8 +1,8 @@
-> Relatório da camada ouro, gerado pelo Data Analyst com a carga local de 04/12/2026. Números nominais, exceto onde diz R$ de julho de 2024; não foram conferidos com a MDCR. Reexecutei a ouro e as seis checagens no Fedora: A-área 76,19% e A 92,18% do valor analisável, sem falhas.
+> Relatório da camada ouro, gerado pelo Data Analyst com a carga local de 04/12/2026. Números nominais, exceto onde diz R$ de julho de 2024; conciliados com a MDCR e aprovados pelo revisor em 07/12/2026 (seção 7). Reexecutei a ouro e as seis checagens no Fedora: A-área 76,19% e A 92,18% do valor analisável, sem falhas.
 
 # Crédito rural e desmatamento recente na Amazônia Legal
 
-Pelo critério principal, **76,2% do valor analisável entre 2013 e 2023**, ou **R$ 146,8 bilhões nominais**, foram contratados em municípios que haviam perdido pelo menos 1 km² de vegetação nativa por 1.000 km² de área no ciclo Prodes encerrado antes da contratação. O universo analisável soma R$ 192,6 bilhões e cobre 43,3% do valor das nove UFs na extração pública do Sicor.
+Pelo critério principal, **76,2% do valor analisável entre 2013 e 2023**, ou **R$ 146,8 bilhões nominais**, foram contratados em municípios que haviam perdido pelo menos 1 km² de vegetação nativa por 1.000 km² de área no ciclo Prodes encerrado antes da contratação. O universo analisável soma R$ 192,6 bilhões e cobre 43,8% do valor das nove UFs na extração pública do Sicor (número da conciliação com a MDCR; a carga de 04/12 dava 43,3%).
 
 ## 1. Base analítica município–ano
 
@@ -14,7 +14,7 @@ A junção usa o código municipal do IBGE da prata. Para crédito de janeiro a 
 
 O recorte exige município identificado no complemento público do Sicor e classificado pelo IBGE como integrante da Amazônia Legal. A regra exclui o instrumento 99 (Termo de Adesão ao Proagro). Nenhuma parcela com esse código apareceu na carga. Das nove UFs, R$ 445,2 bi é o total nominal na prata, R$ 249,1 bi (56,0%) não têm município e R$ 3,5 bi (0,8%) têm código fora do recorte da Amazônia Legal. O restante, R$ 192,6 bi (43,3%), é o denominador.
 
-A cobertura no universo caiu de **61,6% em 2013 para 30,5% em 2023** do valor das nove UFs. A falta de município concentra-se na LCA direcionada (mais de 99,9%), nos recursos obrigatórios do MCR 6.2 (99,4%) e nos recursos livres (mais de 99,9%). FNO, FCO, FNE e fontes equalizadas aparecem quase integralmente com município. Essa composição impede extrapolar o resultado para todo o crédito rural. O complemento público privilegia operações com equalização, recursos públicos ou Proagro. [CPI/PUC-Rio – metodologia do Sicor](https://www.climatepolicyinitiative.org/pt-br/publication/car-a-car-as-instituicoes-financeiras-e-o-credito-para-propriedades-com-desmatamento/#metodologia)
+A cobertura no universo caiu de **62,1% em 2013 para 31,1% em 2023** do valor das nove UFs. A falta de município concentra-se na LCA direcionada (mais de 99,9%), nos recursos obrigatórios do MCR 6.2 (99,4%) e nos recursos livres (mais de 99,9%). FNO, FCO, FNE e fontes equalizadas aparecem quase integralmente com município. Essa composição impede extrapolar o resultado para todo o crédito rural. O complemento público privilegia operações com equalização, recursos públicos ou Proagro. [CPI/PUC-Rio – metodologia do Sicor](https://www.climatepolicyinitiative.org/pt-br/publication/car-a-car-as-instituicoes-financeiras-e-o-credito-para-propriedades-com-desmatamento/#metodologia)
 
 ## 3. Definição de exposição
 
@@ -62,3 +62,16 @@ A medida identifica a coincidência geográfica entre crédito contratado e supr
 Assunção et al. (2020) usam a mudança de regras de crédito em 2008 para estimar efeito causal em um recorte específico. Ruggiero et al. (2026) mostram que efeitos de crédito à pecuária e à lavoura variam por contexto da fronteira agrícola. A ouro responde à pergunta de exposição municipal. Ela não estima nenhum dos mecanismos desses trabalhos. [Assunção et al. (2020)](https://doi.org/10.1093/ej/uez060) · [Ruggiero et al. (2026)](https://doi.org/10.1073/pnas.2516366123)
 
 As consultas do [dicionário da ouro](../etl/pipeline/ouro.md) reproduzem os números. As seis checagens estão em `ouro/checagens.sql` (na `data-etl-elt`), para executar com `make conferir-ouro`.
+
+## 7. Conciliação com a MDCR
+
+A Matriz de Dados do Crédito Rural (MDCR) do BCB passa pela inserção, pela bronze, pela prata e pela ouro, e `ouro/conciliar.py` compara a ouro com ela. A saída fica em `data/ouro/conciliacao` (fora do Git). A conciliação roda na DAG do Airflow e na rota `databricks/`, e foi aprovada pelo revisor.
+
+| Medida | Ouro (Sicor) | MDCR |
+|---|---|---|
+| Exposição pela regra principal (A-área) | 76,19% | 73,80% |
+| Cobertura do valor das nove UFs, 2013–2023 | 43,8% | referência |
+| Cobertura em 2013 | 62,1% | referência |
+| Cobertura em 2023 | 31,1% | referência |
+
+A diferença de 2,39 pontos percentuais na exposição fica registrada como limite da extração pública do Sicor. A leitura continua descritiva.

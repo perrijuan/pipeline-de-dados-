@@ -21,7 +21,7 @@ Na prata, a parcela já tem município e ciclo Prodes, quando identificáveis. A
 | `insercao/`, `bronze/`, `prata/` | `data-etl-elt`, com os testes de cada etapa |
 | `ouro/` e `automacao/` | Pacote local, com o código analítico, a checagem de entrada e as consultas |
 | `notebooks/por-conjunto/` | 14 notebooks de `analise-de-dados`, com seu ambiente |
-| `notebooks/granularidade/` | 5 notebooks movidos para `wiki-data`, com links atualizados em `docs/` |
+| `notebooks/granularidade/` | 5 notebooks movidos para a wiki (hoje `wiki-conhecimento/`), com links atualizados em `docs/` |
 | `notebooks/analise-por-conjunto/` | 6 estudos exploratórios locais, se selecionados para a entrega. Inclua `comum.py` e revise caminhos e saídas antes de versionar. |
 | `docs/`, `coleta/` | Documentação da wiki, estudos, decisões e resultados. A coleta bruta fica em disco. |
 | `app/` | Interface quando estiver pronta. |
