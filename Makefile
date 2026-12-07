@@ -2,7 +2,7 @@ PYTHON ?= python3
 VENV ?= .venv
 PY = "$(VENV)/bin/python"
 
-.PHONY: install run insercao mdcr validar-insercao bronze prata ouro conciliar marts grafico test conferir-ouro
+.PHONY: install run insercao mdcr validar-insercao bronze prata ouro conciliar marts grafico test conferir-ouro escolher rodada
 
 install:
 	$(PYTHON) -m venv "$(VENV)"
@@ -50,6 +50,12 @@ test:
 
 conferir-ouro:
 	$(PY) ouro/conferir.py
+
+escolher:  ## diz se a rodada deve ir por local, Airflow ou Databricks
+	$(PY) -m automacao.rodada escolher
+
+rodada:    ## rodada completa pelo modo recomendado; ex.: make rodada ARGS="--modo local --lote data/insercao --powerbi"
+	$(PY) -m automacao.rodada rodar $(ARGS)
 
 # ---------------- Airflow (ETL diário às 02h, em Docker) ----------------
 # Credencial do Google: a do `gcloud auth application-default login`.

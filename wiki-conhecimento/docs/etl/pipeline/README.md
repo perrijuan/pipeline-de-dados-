@@ -20,6 +20,7 @@ ouro/      → data/ouro       base município-ano, exposição, cobertura, reco
 | Data marts | `ouro/marts.sql`, `ouro/marts.py` | [marts.md](marts.md) | views em estrela: `dim` + marts `exposicao`, `cobertura` e `referencia`, com testes de conciliação |
 | Automação | `Makefile`, `automacao/validar_insercao.py`, `requirements.txt` | [integracao_etl_ouro.md](integracao_etl_ouro.md) | `make run` encadeia as quatro camadas |
 | Testes | `testes/` (pytest) | [testes.md](testes.md) | testes de inserção, bronze, prata e ouro sobre as camadas reais (25 testes; sem dado de exemplo no GitHub) |
+| Rodada | `automacao/rodada.py` | [rodada.md](rodada.md) | `make escolher` diz se a rodada vai por local, Airflow ou Databricks; `make rodada` roda até a conferência e, com `--powerbi`, até os dados do Power BI |
 | Docker | `Dockerfile`, `compose.yaml` | [docker.md](docker.md) | contêiner do Airflow, credencial só leitura, porta local |
 | Airflow | `dags/etl_diario.py` | [airflow.md](airflow.md) | DAG diária às 02h, com execução real e telas do painel |
 | Guia visual | (sem código) | [airflow-guia-visual.md](airflow-guia-visual.md) | Docker e Airflow em imagens: telas com marcações numeradas e execuções reais |
