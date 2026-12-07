@@ -91,8 +91,8 @@ A seção 5 descreve a prata de 03/12 (3 tabelas). Desde então ela cresceu e ga
 
 - **Prata (9 tabelas):** `credito`, `municipio` (as 9 UFs inteiras, com `eh_amazonia_legal`), `desmatamento_bioma`, `desmatamento` (soma dos incrementos por bioma) e 5 dimensões do BCB (`empreendimento`, `categoria_emitente`, `instituicao`, `fonte_recurso`, `programa`). O instrumento 99 (Proagro) passou a ser **marcado** (`eh_termo_adesao_proagro`), não filtrado. Linhas inválidas vão para a quarentena, e a conta fecha: bronze = prata + quarentena (linhas e valor).
 - **Códigos com zeros à esquerda:** a operação traz `id_programa` e `id_fonte_recurso` sem os zeros (`1`, `300`) e as tabelas do BCB com eles (`0001`, `0300`); a prata leva os dois a 4 dígitos para a descrição casar.
-- **Ouro (relatada pelo Data Analyst; reexecutei só a ouro e as seis checagens):** 76,2% do valor analisável (R$ 146,8 bi de R$ 192,6 bi) em municípios com desmatamento recente pela regra principal (≥ 1 km² por 1.000 km² de área no último ciclo Prodes encerrado), 92,2% pela regra de 1 km² absoluto. O universo cobre 43,3% do valor das nove UFs, e 56% do valor não tem município (LCA direcionada, MCR 6.2 e recursos livres quase sem complemento). Relatório completo: [08_resultados_ouro.md](08_resultados_ouro.md).
-- **Ainda em aberto:** conciliar os totais com a MDCR; confirmar no dicionário do BCB o sumiço do instrumento 99; rodar o pipeline duas vezes com dados reais para ver a idempotência; o complemento de todas as cidades das 9 UFs ainda não foi baixado de novo, então `fora_amazonia_legal` ainda não aparece.
+- **Ouro (relatada pelo Data Analyst; reexecutei só a ouro e as seis checagens):** 76,2% do valor analisável (R$ 146,8 bi de R$ 192,6 bi) em municípios com desmatamento recente pela regra principal (≥ 1 km² por 1.000 km² de área no último ciclo Prodes encerrado), 92,2% pela regra de 1 km² absoluto. O universo cobre 43,8% do valor das nove UFs (conciliação com a MDCR), e 56% do valor não tem município (LCA direcionada, MCR 6.2 e recursos livres quase sem complemento). Relatório completo: [08_resultados_ouro.md](08_resultados_ouro.md).
+- **Ainda em aberto:** confirmar no dicionário do BCB o sumiço do instrumento 99; rodar o pipeline duas vezes com dados reais para ver a idempotência; o complemento de todas as cidades das 9 UFs ainda não foi baixado de novo, então `fora_amazonia_legal` ainda não aparece.
 
 ## Arquivos nesta pasta
 - `sicor_op_2023.gz`: operações de 2023 completas, 65 MB.
@@ -105,7 +105,7 @@ A seção 5 descreve a prata de 03/12 (3 tabelas). Desde então ela cresceu e ga
 ## Próximos passos de engenharia
 1. ~~Baixar o complemento e validar o join~~ feito na prata: junção 1 para 1; 25,3% das parcelas ficam sem município.
 2. ~~Lista oficial da Amazônia Legal~~ resolvida pela bronze (773 municípios). Falta conferir os 772 × 773 entre IBGE e Prodes.
-3. Validar os totais por UF e por ano contra a Matriz de Dados do Crédito Rural (MDCR) do BCB. **Segue pendente.**
+3. Validar os totais por UF e por ano contra a Matriz de Dados do Crédito Rural (MDCR) do BCB. **Feito**: `ouro/conciliar.py` dá 76,19% de exposição na ouro contra 73,80% na MDCR, aprovado pelo revisor ([seção 7 do relatório da ouro](08_resultados_ouro.md)).
 4. Confirmar os códigos de porte (`id_categoria_emitente`) e de programa (Pronamp) no dicionário do Sicor.
 5. ~~Colocar finalidade, porte e instituição na prata~~ feito em 04/12 (dimensões `empreendimento`, `categoria_emitente`, `instituicao`).
 6. Decidir o tratamento das datas inválidas (viram `NULL`) e das parcelas sem município na ouro.

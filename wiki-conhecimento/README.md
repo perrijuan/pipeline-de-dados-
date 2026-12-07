@@ -56,4 +56,3 @@ Como organizar o repositório e por quê: [docs/boas-praticas-estrutura-pipeline
 - Lista oficial de municípios da Amazônia Legal (IBGE) ainda não baixada.
 - Fonte para o tipo de instituição (de-para de CNPJ).
 - Confirmar códigos de porte (`CD_CATEG_EMITENTE`) e de programa no dicionário do Sicor.
-- Validar totais contra a MDCR do BCB.

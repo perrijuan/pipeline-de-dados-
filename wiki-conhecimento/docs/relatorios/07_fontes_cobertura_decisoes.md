@@ -16,7 +16,7 @@ Recorte: municípios da Amazônia Legal, 2013–2023. Status: **2023 medido; 201
 | Prodes municipal | INPE (TerraBrasilis / prodesdigital) | município × bioma × ano Prodes | série até 2023 | desmatamento anual por corte raso (km²), área do município | data exata; desmatamento fora da Amazônia antes do início da série de cada bioma |
 | Municípios da Amazônia Legal | IBGE (geoftp, edição 2024) | município | atual | quais municípios entram; malha para o mapa | mudanças de fronteira ao longo de 2013–2023 |
 | Municípios do Brasil (API de localidades) | IBGE | município | atual | nome, UF, código de 7 dígitos | — |
-| MDCR (validação, não usada na base) | Banco Central | município × mês | 2013– | total de crédito por município, para conferir o Sicor | recortes por porte e instituição |
+| MDCR (validação; passa por inserção, bronze, prata e ouro) | Banco Central | município × mês | 2013– | total de crédito por município, para conferir o Sicor | recortes por porte e instituição |
 
 ## 2. De onde vem cada variável da base município-ano
 
@@ -88,6 +88,6 @@ MDCR (validar totais do Sicor), IF.data (tipo de instituição pelo CNPJ).
 
 - Medir a cobertura de 2013–2022.
 - Aplicar a lista oficial da Amazônia Legal e contar os municípios.
-- Validar totais com a MDCR em recorte compatível.
+- Validar totais com a MDCR em recorte compatível. Feito em `ouro/conciliar.py`.
 - De-para de CNPJ para tipo de instituição.
 - Regra de crédito subsidiado (fontes e programas).

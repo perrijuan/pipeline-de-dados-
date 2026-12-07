@@ -38,4 +38,4 @@ Defina `PS_IMPACTA_BRONZE` com o caminho de `.../Coleta bronze/datalake/bronze` 
 CPF/CNPJ aparecem mascarados (`***`) e nunca são impressos; só contagens e tamanhos. Nenhuma geometria é gravada. Nenhum microdado no repositório.
 
 ## Limites
-Cada notebook lê um arquivo (saldos: 1 de 13). Significados de campo não confirmados na documentação estão marcados nas conclusões. A conciliação com a MDCR continua pendente. Valores nominais; leitura descritiva.
+Cada notebook lê um arquivo (saldos: 1 de 13). Significados de campo não confirmados na documentação estão marcados nas conclusões. A conciliação com a MDCR é feita na ouro, em `ouro/conciliar.py`. Valores nominais; leitura descritiva.

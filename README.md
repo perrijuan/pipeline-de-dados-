@@ -4,13 +4,15 @@ Análise descritiva da exposição do crédito rural (Sicor/BCB) ao desmatamento
 
 ## Resultado em uma frase
 
-Pela regra principal, **76,2% do valor analisável** (R$ 146,8 bi de R$ 192,6 bi nominais, 773 municípios) foi contratado em municípios com pelo menos 1 km² de perda de vegetação por 1.000 km² de área no ciclo Prodes anterior. O universo cobre **43,3%** do crédito das nove UFs, e os totais ainda não foram conciliados com a MDCR. A medida é descritiva, não causal. Detalhes no [relatório da ouro](wiki-conhecimento/docs/relatorios/08_resultados_ouro.md).
+Pela regra principal, **76,2% do valor analisável** (R$ 146,8 bi de R$ 192,6 bi nominais, 773 municípios) foi contratado em municípios com pelo menos 1 km² de perda de vegetação por 1.000 km² de área no ciclo Prodes anterior. O universo cobre **43,8%** do crédito das nove UFs (62,1% em 2013, 31,1% em 2023). Na conciliação com a MDCR, aprovada pelo revisor, a exposição é de 76,19% na ouro e de 73,80% na MDCR. A medida é descritiva, não causal. Detalhes no [relatório da ouro](wiki-conhecimento/docs/relatorios/08_resultados_ouro.md).
 
 ## Pipeline
 
 ```text
-insercao ──► bronze (Delta) ──► prata (Parquet, contrato, quarentena) ──► ouro (Parquet + Iceberg, 13 tabelas) ──► conferir ──► painel
+insercao ──► bronze (Delta) ──► prata (Parquet, contrato, quarentena) ──► ouro (Parquet + Iceberg, 13 tabelas) ──► conciliar com a MDCR ──► conferir ──► painel
 ```
+
+O Sicor, o Prodes, o IBGE e a MDCR passam pelas mesmas quatro camadas. A MDCR entra como base de validação: a ouro é conferida contra ela a cada execução.
 
 | Etapa | Pasta | O que faz |
 |---|---|---|
@@ -18,6 +20,7 @@ insercao ──► bronze (Delta) ──► prata (Parquet, contrato, quarentena
 | Bronze | `bronze/` | copia a inserção para tabelas Delta, sem limpar nada |
 | Prata | `prata/` | limpa, tipa e confere o contrato; linhas rejeitadas vão para quarentena |
 | Ouro | `ouro/` | gera as tabelas de exposição, recortes e sensibilidade, e roda as seis checagens |
+| Conciliação | `ouro/conciliar.py` | compara cobertura e exposição da ouro com a MDCR do BCB; saída em `data/ouro/conciliacao` |
 | Automação | `automacao/` | valida a inserção antes da bronze |
 | Databricks | `databricks/` | a mesma rota em PySpark, com job diário às 02h ([guia](databricks/README.md)) |
 
@@ -27,6 +30,7 @@ insercao ──► bronze (Delta) ──► prata (Parquet, contrato, quarentena
 
 - **Airflow local** (Docker): DAG diária às 02h que busca, valida, roda bronze, prata e ouro e confere. Uma checagem que falha para a execução e preserva a ouro anterior ([airflow.md](wiki-conhecimento/docs/etl/pipeline/airflow.md), [guia visual](wiki-conhecimento/docs/etl/pipeline/airflow-guia-visual.md)).
 - **Databricks**: job `ps impacta - etl diario`, tarefas `0_validar > 1_bronze > 2_prata > 3_ouro > 4_conferir`; a execução de referência bateu com a ouro local.
+- A conciliação com a MDCR roda nas duas rotas, na DAG do Airflow e no job do Databricks.
 - Diagramas interativos feitos com o [Archify](https://github.com/tt-a1i/archify): [fluxo da automação](wiki-conhecimento/docs/diagramas/automacao.html) e [cronograma](wiki-conhecimento/docs/diagramas/cronograma.html) (baixe o HTML e abra no navegador).
 
 O Airflow foi testado com dados já baixados. A coleta completa pela rede e a atualização do painel público ainda não foram validadas.
@@ -70,7 +74,7 @@ O candidato decide trilha, envio, publicação e escreve as limitações.
 A automação vai do download à interpretação, mas cada passo passa por um filtro antes de seguir. Nada chega ao painel ou ao texto final sem atravessar todos.
 
 1. **Coleta automática**: o Airflow e o job do Databricks baixam e processam as fontes todo dia.
-2. **Filtro de dados (determinístico)**: a validação da inserção, o contrato da prata (linhas fora do contrato vão para quarentena), as seis checagens da ouro e os 25 testes em `pytest`. Uma falha para a execução e mantém a ouro anterior.
+2. **Filtro de dados (determinístico)**: a validação da inserção, o contrato da prata (linhas fora do contrato vão para quarentena), as seis checagens da ouro, a conciliação com a MDCR e os testes em `pytest`. Uma falha para a execução e mantém a ouro anterior.
 3. **Filtro de fontes (pesquisa)**: os agentes de pesquisa só citam documento primário com link; o que não foi conferido entra marcado como **não verificado** e não é usado como fato.
 4. **Filtro de interpretação**: textos e respostas são gerados a partir da ouro aprovada e da base de conhecimento, sempre com o trecho de apoio e o denominador (recuperação antes da geração, o RAG previsto). Afirmação sem apoio sai; a leitura é descritiva, nunca causal.
 5. **Filtro humano**: o revisor aprova conciliações e resultados antes do push, e o candidato aprova o que é publicado.
