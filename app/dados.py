@@ -17,7 +17,8 @@ from shapely.geometry import Polygon
 
 RAIZ = Path(__file__).resolve().parent
 OURO = Path(os.environ.get("PS_OURO", RAIZ / "mock_ouro"))
-USANDO_MOCK = not bool(os.environ.get("PS_OURO"))
+import dados_real as _real
+USANDO_MOCK = not (bool(os.environ.get("PS_OURO")) or _real.disponivel())
 
 # Caixas geográficas estritamente internas ao território brasileiro da Amazônia Legal
 # (evita qualquer centroide mock cair na Guiana, Venezuela, Colômbia, Peru ou Bolívia)
@@ -37,6 +38,13 @@ FINALIDADES = ["Custeio", "Investimento", "Comercialização", "Industrializaç�
 PORTES = ["pequeno", "medio", "grande", "outro"]
 INSTITUICOES = ["publico", "privado", "cooperativa", "financeira"]
 ANOS = list(range(2013, 2024))
+
+DEFINICOES_REAL = {
+    "area": {"nome": "A-área · desmate > 1 km² por 1.000 km²", "curto": "A-área", "regra": "desmatamento no ano superior a 1 km² por 1.000 km² de área do município (definição principal)"},
+    "limiar": {"nome": "A · desmate > 1 km² no ano", "curto": "A", "regra": "desmatamento no ano superior a 1 km² no município"},
+    "sensibilidade": {"nome": "B · desmate > 1 km² em 3 anos", "curto": "B", "regra": "desmatamento acima de 1 km² na janela dos 3 anos anteriores"},
+    "amz": {"nome": "A-Amz · só bioma Amazônia", "curto": "A-Amz", "regra": "desmatamento no ano superior a 1 km² apenas no bioma Amazônia"},
+}
 
 DEFINICOES = {
     "area": {
@@ -134,6 +142,8 @@ def garantir_mock() -> None:
 
 @lru_cache(maxsize=1)
 def base() -> pd.DataFrame:
+    if not USANDO_MOCK and _real.disponivel():
+        return _real.base_real()
     garantir_mock()
     df = pd.read_parquet(OURO / "credito_ref.parquet")
     for c in ["valor_nominal", "valor_real_jul2024", "area_municipio_km2", "incremento_1"]:
@@ -154,6 +164,16 @@ def base() -> pd.DataFrame:
 
 
 def filtrar(anos=None, finalidade=None, porte=None, instituicao=None) -> pd.DataFrame:
+    """View em cache por combinação de filtros (evita refiltrar a base a cada callback)."""
+    return _filtrar_view(tuple(anos or []), tuple(finalidade or []), tuple(porte or []), tuple(instituicao or []))
+
+
+@lru_cache(maxsize=128)
+def _filtrar_view(anos, finalidade, porte, instituicao) -> pd.DataFrame:
+    return _filtrar(list(anos), list(finalidade), list(porte), list(instituicao))
+
+
+def _filtrar(anos=None, finalidade=None, porte=None, instituicao=None) -> pd.DataFrame:
     df = base()
     if anos:
         df = df[df["ano"].between(int(anos[0]), int(anos[1]))]
@@ -170,7 +190,14 @@ def exposicao_pct(df: pd.DataFrame, definicao: str) -> float:
     total = df["valor_nominal"].sum()
     if not total:
         return 0.0
-    return float(df.loc[df[f"exp_{definicao}"], "valor_nominal"].sum() / total * 100.0)
+    return float(vexp(df, definicao).sum() / total * 100.0)
+
+
+def vexp(df: pd.DataFrame, definicao: str) -> pd.Series:
+    """Crédito exposto por linha: valor exposto da ouro real, ou valor inteiro quando a linha do mock é exposta."""
+    if f"vexp_{definicao}" in df.columns:
+        return df[f"vexp_{definicao}"]
+    return pd.Series(np.where(df[f"exp_{definicao}"], df["valor_nominal"], 0.0), index=df.index)
 
 
 def por_municipio(df: pd.DataFrame, definicao: str) -> pd.DataFrame:
@@ -182,8 +209,7 @@ def por_municipio(df: pd.DataFrame, definicao: str) -> pd.DataFrame:
                 "participacao_exp_pct", "faixa_neutra", "rank",
             ]
         )
-    col = f"exp_{definicao}"
-    tmp = df.assign(exposto=np.where(df[col], df["valor_nominal"], 0.0))
+    tmp = df.assign(exposto=vexp(df, definicao).values)
     mun = (
         tmp.groupby(["id_municipio", "nome_municipio", "sigla_uf", "lat", "lon"], as_index=False)
         .agg(
@@ -231,8 +257,9 @@ def por_dimensao(df: pd.DataFrame, col_dim: str, definicao: str) -> pd.DataFrame
     """Retorna taxa de exposição dentro da categoria e participação no total exposto."""
     if df.empty:
         return pd.DataFrame(columns=["categoria", "valor_nominal", "exposto", "taxa_exp_pct", "participacao_exp_pct"])
-    col_exp = f"exp_{definicao}"
-    tmp = df.assign(exposto=np.where(df[col_exp], df["valor_nominal"], 0.0))
+    if not USANDO_MOCK:
+        return _real.por_dimensao_real((int(df["ano"].min()), int(df["ano"].max())), col_dim, definicao)
+    tmp = df.assign(exposto=vexp(df, definicao).values)
     g = tmp.groupby(col_dim, as_index=False).agg(valor_nominal=("valor_nominal", "sum"), exposto=("exposto", "sum"))
     g = g.rename(columns={col_dim: "categoria"})
     g["taxa_exp_pct"] = np.where(g["valor_nominal"] > 0, g["exposto"] / g["valor_nominal"] * 100.0, 0.0)
@@ -304,10 +331,14 @@ def comparar_periodos(df: pd.DataFrame, definicao: str, p1=(2013, 2017), p2=(201
     resumo = {
         "taxa_p1": exposicao_pct(d1, definicao),
         "taxa_p2": exposicao_pct(d2, definicao),
-        "exp_p1": float(d1.loc[d1[f"exp_{definicao}"], "valor_nominal"].sum()) if not d1.empty else 0.0,
-        "exp_p2": float(d2.loc[d2[f"exp_{definicao}"], "valor_nominal"].sum()) if not d2.empty else 0.0,
+        "exp_p1": float(vexp(d1, definicao).sum()) if not d1.empty else 0.0,
+        "exp_p2": float(vexp(d2, definicao).sum()) if not d2.empty else 0.0,
         "n_entrou": int((comp["movimento"] == "Entrou na exposição").sum()),
         "n_saiu": int((comp["movimento"] == "Saiu da exposição").sum()),
         "n_perm": int((comp["movimento"] == "Permaneceu exposto").sum()),
     }
     return m1, m2, comp, resumo
+
+
+if not USANDO_MOCK:
+    DEFINICOES = DEFINICOES_REAL

@@ -24,7 +24,9 @@ SYSTEM_PROMPT = (
     "Você é um analista sênior de finanças sustentáveis da Impacta escrevendo para economistas e profissionais de banco agrário. "
     "Gere um mini-relatório executivo em português (4 a 6 frases curtas e diretas) usando EXCLUSIVAMENTE os números presentes no JSON de contexto. "
     "Nunca invente números, sempre distinga taxa de exposição dentro da categoria de participação no total exposto, "
-    "nunca trate a medida como causalidade e nunca diga que a CPI é diretamente comparável."
+    "nunca trate a medida como causalidade e nunca diga que a CPI é diretamente comparável. "
+    "Se o JSON trouxer noticias_externas_nao_auditadas, feche com um parágrafo 'Contexto recente (notícias, não auditado):' citando no máximo três itens com veículo e data, "
+    "sem tirar números delas, sem relacioná-las aos números do painel como causa e sem inventar notícias."
 )
 
 
@@ -43,7 +45,7 @@ def _carregar_chave_hermes() -> str:
 def montar_contexto_rag(mun_row, df, definicao: str, comp_resumo: dict | None = None) -> str:
     """Extrai os fatos exatos da tabela filtrada para grounded RAG."""
     total_credito = float(df["valor_nominal"].sum())
-    total_exposto = float(df.loc[df[f"exp_{definicao}"], "valor_nominal"].sum())
+    total_exposto = float(d.vexp(df, definicao).sum())
     taxa_geral = (total_exposto / total_credito * 100.0) if total_credito else 0.0
 
     t_fin = d.por_dimensao(df, "finalidade", definicao)
@@ -125,7 +127,7 @@ def consultar_gemini_rag(pergunta: str, contexto_json: str) -> tuple[str, str]:
             {
                 "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
                 "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-                "generationConfig": {"temperature": 0.1, "maxOutputTokens": 450},
+                "generationConfig": {"temperature": 0.1, "maxOutputTokens": 700},
             }
         ).encode("utf-8")
         req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")

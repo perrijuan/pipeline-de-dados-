@@ -15,6 +15,9 @@ from dash import Dash, Input, Output, State, dcc, html, dash_table
 import dash_bootstrap_components as dbc
 
 import dados as d
+import noticias
+import graficos_gg as gg
+from functools import lru_cache
 try:
     import rag_gemini as rag
 except Exception:
@@ -162,6 +165,8 @@ def _fig_mapa_h3(mun: pd.DataFrame, metrica: str = "desmate", res_h3: int = 3, s
             )
         )
         gdf = gdf.merge(agg, on="h3_cell", how="left").fillna(0.0)
+        if not d.USANDO_MOCK and d._real.tem_prodes_h3():
+            gdf = d._real.prodes_h3(int(res_h3))
         geojson_dict = json.loads(gdf[["h3_cell", "geometry"]].to_json())
         for i, feat in enumerate(geojson_dict["features"]):
             feat["id"] = gdf.iloc[i]["h3_cell"]
@@ -169,7 +174,7 @@ def _fig_mapa_h3(mun: pd.DataFrame, metrica: str = "desmate", res_h3: int = 3, s
         cfg = {
             "desmate": ("desmate_km2", "Desmate médio (km²)", "%{z:.1f} km²"),
             "taxa_desmate": ("desmate_por_1000", "km² / 1.000 km²", "%{z:.2f}"),
-            "n_mun": ("n_municipios", "Municípios na célula", "%{z:.0f}"),
+            "n_mun": ("n_municipios", "Municípios na célula" if d.USANDO_MOCK else "Polígonos Prodes (2013 a 2023)", "%{z:.0f}"),
         }
         col, titulo_leg, fmt = cfg.get(metrica, cfg["desmate"])
         fig.add_trace(
@@ -346,7 +351,7 @@ def _bloco_leitura_auditavel(mun: pd.DataFrame, df: pd.DataFrame, sel_id: str | 
     row = sel_rows.iloc[0] if not sel_rows.empty else mun.iloc[0]
 
     total_credito = df["valor_nominal"].sum()
-    total_exposto = df.loc[df[f"exp_{definicao}"], "valor_nominal"].sum()
+    total_exposto = d.vexp(df, definicao).sum()
     taxa_geral = (total_exposto / total_credito * 100.0) if total_credito else 0.0
 
     t_fin = d.por_dimensao(df, "finalidade", definicao)
@@ -460,16 +465,18 @@ app.layout = html.Div(
             className="px-3 py-1 border-bottom",
             style={"backgroundColor": "#E8F6F3", "fontSize": "11.5px"},
         ),
+        dcc.Interval(id="tick-noticias", interval=30 * 60 * 1000, n_intervals=0),
+        html.Div(id="barra-noticias"),
         html.Div(
             dcc.Tabs(
                 id="tabs-principais",
                 value="tab-mapa",
                 children=[
-                    dcc.Tab(label="1. Mapa Municipal e Grade H3", value="tab-mapa", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
-                    dcc.Tab(label="2. Evolução Espaço-Temporal", value="tab-espaco-temporal", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
-                    dcc.Tab(label="3. Composição e Série Anual", value="tab-scorecard", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
-                    dcc.Tab(label="4. Confronto CPI (17% e 36%)", value="tab-cpi", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
-                    dcc.Tab(label="5. Nota de Leitura", value="tab-nota", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
+                    dcc.Tab(label="1. Onde está o crédito exposto?", value="tab-mapa", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
+                    dcc.Tab(label="2. A fronteira se moveu?", value="tab-espaco-temporal", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
+                    dcc.Tab(label="3. Como evoluiu e quem financia?", value="tab-scorecard", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
+                    dcc.Tab(label="4. Como se compara ao baseline do case?", value="tab-cpi", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
+                    dcc.Tab(label="5. Até onde dá para confiar?", value="tab-nota", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
                 ],
                 colors={"border": IMP_BORDER, "primary": IMP_TEAL, "background": "#FFFFFF"},
             ),
@@ -576,17 +583,123 @@ def renderizar_aba(aba, anos, fin, porte, inst, definicao, sel_id):
     df = d.filtrar(anos, fin, porte, inst)
     mun = d.por_municipio(df, definicao)
     serie = d.por_ano(df)
+    chave = (tuple(anos or []), tuple(fin or []), tuple(porte or []), tuple(inst or []), definicao)
+    topo = _capitulo(aba, df, mun, definicao, fin, porte, inst)
 
     if aba == "tab-mapa":
-        return _view_mapa(df, mun, serie, definicao, sel_id)
+        return html.Div([topo, _view_mapa(df, mun, serie, definicao, sel_id)])
     if aba == "tab-espaco-temporal":
         df_todos_anos = d.filtrar([2013, 2023], fin, porte, inst)
-        return _view_espaco_temporal(df_todos_anos, definicao)
+        return html.Div([topo, _bloco_gg(["uf"], chave), _view_espaco_temporal(df_todos_anos, definicao)])
     if aba == "tab-scorecard":
-        return _view_scorecard(df, serie, definicao)
+        return html.Div([topo, _bloco_gg(["credito", "exposicao"], chave), _view_scorecard(df, serie, definicao)])
     if aba == "tab-cpi":
-        return _view_cpi(df, mun, definicao)
-    return _view_nota()
+        return html.Div([topo, _bloco_gg(["baseline"], chave), _view_cpi(df, mun, definicao)])
+    if not d.USANDO_MOCK:
+        return html.Div([topo, _bloco_gg(["mdcr"], chave), _bloco_gg(["fonte", "cobertura_uf"], chave), _bloco_gg(["exp_bases"], chave), _view_nota()])
+    return html.Div([topo, _view_nota()])
+
+
+@lru_cache(maxsize=64)
+def _gg_fig(tipo: str, chave: tuple):
+    anos, fin, porte, inst, definicao = chave
+    if tipo == "uf":
+        return gg.exposicao_por_uf(d.filtrar([2013, 2023], list(fin), list(porte), list(inst)), definicao)
+    if tipo == "mdcr":
+        return gg.mdcr_vs_ouro(d._real.conc_ano())
+    if tipo == "fonte":
+        return gg.perda_por_fonte(d._real.conc_fonte())
+    if tipo == "cobertura_uf":
+        return gg.cobertura_uf_mdcr(d._real.conc_uf_ano())
+    if tipo == "exp_bases":
+        return gg.exposicao_bases(d._real.conc_exposicao())
+    df = d.filtrar(list(anos), list(fin), list(porte), list(inst))
+    if tipo == "credito":
+        return gg.credito_por_ano(df)
+    if tipo == "exposicao":
+        return gg.exposicao_por_ano(d.por_ano(df))
+    return gg.baseline_case(d.exposicao_pct(df, definicao), definicao)
+
+
+def _bloco_gg(tipos: list[str], chave: tuple):
+    cols = []
+    for t in tipos:
+        try:
+            cols.append(dbc.Col(html.Div(dcc.Graph(figure=_gg_fig(t, chave), config={"displaylogo": False}), className="gg-card"),
+                                md=12 // len(tipos) if len(tipos) > 1 else 10))
+        except Exception as exc:
+            cols.append(dbc.Col(html.Div(f"Gráfico indisponível ({exc}).", className="small text-muted"), md=6))
+    return html.Div(dbc.Row(cols, className="g-3 justify-content-center"), className="px-3 mb-3")
+
+def _capitulo(aba, df, mun, definicao, fin, porte, inst):
+    """Abre cada aba com a pergunta do case que ela responde e a resposta calculada no recorte filtrado."""
+    regra = d.DEFINICOES[definicao]["curto"]
+    taxa = d.exposicao_pct(df, definicao) if not df.empty else 0.0
+    sufixo = " (dados mock)" if d.USANDO_MOCK else " (ouro real)"
+    if df.empty:
+        rot, perg, resp = "CAPÍTULO", "Sem dados neste recorte", "Ajuste os filtros para ver a resposta."
+    elif aba == "tab-mapa":
+        top10 = float(mun.head(10)["participacao_exp_pct"].sum())
+        lider = mun.iloc[0]
+        rot = "CAPÍTULO 1 · ONDE · PERGUNTAS ESPACIAIS 1 E 2"
+        perg = "Onde está o crédito e em quais municípios coincidem muito crédito e muito desmatamento recente?"
+        resp = (f"{d.pct(taxa)} do crédito do recorte ({d.brl(df['valor_nominal'].sum())}) foi para municípios com desmatamento recente ({regra}). "
+                f"Os 10 municípios com mais crédito exposto concentram {d.pct(top10)} do total exposto; o primeiro é {lider['nome_municipio']} ({lider['sigla_uf']}){sufixo}.")
+    elif aba == "tab-espaco-temporal":
+        _, _, _, r = d.comparar_periodos(d.filtrar([2013, 2023], fin, porte, inst), definicao, p2=(2018, 2023))
+        sentido = "subiu" if r["taxa_p2"] > r["taxa_p1"] else "caiu"
+        rot = "CAPÍTULO 2 · A FRONTEIRA · PERGUNTAS ESPACIAIS 1, 3 E 4"
+        perg = "Como o mapa muda entre 2013 a 2017 e 2018 a 2023, e quais municípios entraram ou saíram da exposição?"
+        resp = (f"A parcela exposta {sentido} de {d.pct(r['taxa_p1'])} para {d.pct(r['taxa_p2'])}; "
+                f"{r['n_entrou']} municípios entraram na exposição e {r['n_saiu']} saíram{sufixo}.")
+    elif aba == "tab-scorecard":
+        s = d.por_ano(df)
+        a0, a1 = s.iloc[0], s.iloc[-1]
+        t_fin = d.por_dimensao(df, "finalidade", definicao).sort_values("participacao_exp_pct", ascending=False).iloc[0]
+        rot = "CAPÍTULO 3 · O DINHEIRO E QUEM FINANCIA · PERGUNTAS TEMPORAIS 1, 2 E 3"
+        perg = "Quanto crédito foi contratado por ano, que parcela foi exposta e isso mudou por finalidade, porte e instituição?"
+        resp = (f"O crédito anual foi de {d.brl(a0['credito'])} em {int(a0['ano'])} para {d.brl(a1['credito'])} em {int(a1['ano'])} (nominal), "
+                f"e a parcela exposta foi de {d.pct(a0[definicao])} para {d.pct(a1[definicao])}. "
+                f"{t_fin['categoria']} responde por {d.pct(t_fin['participacao_exp_pct'])} do crédito exposto{sufixo}.")
+    elif aba == "tab-cpi":
+        rot = "CAPÍTULO 4 · E DAÍ · BASELINE DO CASE"
+        perg = "Como a resposta do painel se compara ao baseline do case (CPI)?"
+        resp = (f"Este recorte dá {d.pct(taxa)}{sufixo}; na ouro real a regra de área dá 76,2% (73,8% na MDCR completa), contra 36%, 17% e 7% da CPI. "
+                "A medida municipal é maior porque o município inteiro conta como exposto: é um teto territorial, não a responsabilidade do tomador, e não é diretamente comparável.")
+    else:
+        rot = "CAPÍTULO 5 · CONFIANÇA · PERGUNTA TEMPORAL 4"
+        perg = "Quanto do crédito das nove UFs a camada ouro enxerga em cada ano?"
+        resp = ("Na conciliação com a MDCR, a ouro enxerga 43,8% do crédito em R$ no período, caindo de 62,1% em 2013 para 31,1% em 2023.")
+        if not d.USANDO_MOCK:
+            a = d._real.conc_ano(); a0, a1 = a.iloc[0], a.iloc[-1]
+            tot = a["ouro"].sum() / a["mdcr_amazonia_legal"].sum() * 100
+            perg = "Quanto do crédito rural que o Banco Central registra nas nove UFs a camada ouro consegue ver, em cada ano, e por quê?"
+            resp = (f"Contra a MDCR do Banco Central, a ouro vê {d.pct(tot)} do crédito em R$ no período, de {d.pct(a0['cobertura_ouro_pct'])} em {int(a0['ano'])} "
+                    f"para {d.pct(a1['cobertura_ouro_pct'])} em {int(a1['ano'])}. A queda vem das fontes de mercado (LCA, obrigatórios, livres), que o Sicor registra sem município; "
+                    "as fontes equalizadas e os fundos constitucionais ficam perto de 100%. Mesmo assim a exposição quase não muda: 76,2% na ouro contra 73,8% no crédito completo.")
+    return html.Div(
+        html.Div([html.Div(rot, className="rotulo"), html.Div(perg, className="pergunta"), html.Div(resp, className="resposta")], className="capitulo"),
+        className="px-3 pt-3",
+    )
+
+
+@app.callback(Output("barra-noticias", "children"), Input("tick-noticias", "n_intervals"))
+def atualizar_barra_noticias(_):
+    itens = noticias.noticias_do_dia(12)
+    if not itens:
+        return html.Div([html.Span("NOTÍCIAS · CRÉDITO RURAL", className="selo"), html.Span("Sem conexão com a fonte de notícias no momento.", className="aviso")], className="barra-noticias")
+    faixa = []
+    for it in itens:
+        faixa.append(html.A(it["titulo"], href=it["link"], target="_blank", rel="noopener"))
+        faixa.append(html.Span(f"{it['fonte']} · {it['data']}", className="meta"))
+    return html.Div(
+        [
+            html.Span("NOTÍCIAS DO DIA · CRÉDITO RURAL", className="selo"),
+            html.Div(html.Div(faixa, className="faixa"), className="trilho"),
+            html.Span("Google Notícias · fonte externa, não auditada", className="aviso"),
+        ],
+        className="barra-noticias",
+    )
 
 
 def _view_mapa(df: pd.DataFrame, mun: pd.DataFrame, serie: pd.DataFrame, definicao: str, sel_id: str | None):
@@ -706,7 +819,7 @@ def _view_mapa(df: pd.DataFrame, mun: pd.DataFrame, serie: pd.DataFrame, definic
                                                     ]
                                                 ),
                                             ],
-                                            open=False,
+                                            open=True,
                                             className="p-2 px-3 rounded bg-white",
                                             style={"border": f"1px dashed {IMP_MUTED}"},
                                         ),
@@ -826,10 +939,20 @@ def atualizar_mapa_h3(metrica, anos, fin, porte, inst, definicao):
     State("f-porte", "value"),
     State("f-inst", "value"),
     State("f-def", "value"),
-    State("store-mun-sel", "data"),
-    prevent_initial_call=True,
+    Input("store-mun-sel", "data"),
+    Input("out-gemini-rag", "id"),
 )
-def gerar_mini_relatorio_gemini(_, pergunta, anos, fin, porte, inst, definicao, sel_id):
+def gerar_mini_relatorio_gemini(_, pergunta, anos, fin, porte, inst, definicao, sel_id, _id=None):
+    """View do mini-relatório em cache: a mesma combinação de recorte e pergunta não chama a IA de novo."""
+    return _rag_view(pergunta or "", tuple(anos or []), tuple(fin or []), tuple(porte or []), tuple(inst or []), definicao, sel_id)
+
+
+@lru_cache(maxsize=64)
+def _rag_view(pergunta, anos, fin, porte, inst, definicao, sel_id):
+    return _gerar_mini_relatorio(None, pergunta or None, list(anos), list(fin), list(porte), list(inst), definicao, sel_id)
+
+
+def _gerar_mini_relatorio(_, pergunta, anos, fin, porte, inst, definicao, sel_id, _id=None):
     if rag is None:
         return "Módulo RAG indisponível."
     df = d.filtrar(anos, fin, porte, inst)
@@ -840,8 +963,27 @@ def gerar_mini_relatorio_gemini(_, pergunta, anos, fin, porte, inst, definicao, 
         sel_row = s.iloc[0] if not s.empty else mun.iloc[0]
     _, _, _, comp_res = d.comparar_periodos(d.filtrar([2013, 2023], fin, porte, inst), definicao)
     ctx = rag.montar_contexto_rag(sel_row, df, definicao, comp_res)
-    texto, origem = rag.consultar_gemini_rag(pergunta or "Resuma este recorte.", ctx)
-    return html.Div([html.Span(origem, className="badge mb-1", style={"backgroundColor": IMP_TEAL, "color": IMP_DARK, "fontSize": "9.5px"}), html.Div(texto)])
+    itens, escopo = ([], "")
+    if sel_row is not None:
+        itens, escopo = noticias.noticias_do_municipio(str(sel_row["nome_municipio"]), str(sel_row["sigla_uf"]), 5)
+    if itens:
+        ctx_d = json.loads(ctx)
+        ctx_d["noticias_externas_nao_auditadas"] = {
+            "escopo": escopo,
+            "itens": [{"titulo": i["titulo"], "fonte": i["fonte"], "data": i["data"]} for i in itens],
+        }
+        ctx = json.dumps(ctx_d, ensure_ascii=False)
+    texto, origem = rag.consultar_gemini_rag(pergunta or "Resuma este recorte e o contexto recente do município.", ctx)
+    fontes = []
+    if itens:
+        fontes = [
+            html.Div(f"Notícias usadas como contexto externo · {escopo} · não auditadas", className="fw-bold mt-2", style={"fontSize": "10px", "color": IMP_MUTED}),
+            html.Ul(
+                [html.Li([html.A(i["titulo"], href=i["link"], target="_blank", rel="noopener"), f" ({i['fonte']}, {i['data']})"]) for i in itens],
+                className="mb-0 ps-3", style={"fontSize": "10.5px"},
+            ),
+        ]
+    return html.Div([html.Span(origem, className="badge mb-1", style={"backgroundColor": IMP_TEAL, "color": IMP_DARK, "fontSize": "9.5px"}), html.Div(texto, style={"whiteSpace": "pre-wrap"}), *fontes])
 
 
 def _view_espaco_temporal(df: pd.DataFrame, definicao: str):
@@ -1140,6 +1282,20 @@ def exportar_geojson(_, anos, fin, porte, inst, definicao):
     gdf = d.camada_h3_prodes(mun, res=3)
     return dict(content=gdf.to_json(), filename="ps_impacta_h3_prodes.geojson")
 
+
+def _aquecer_views():
+    """Pré-calcula as views da primeira tela (filtros padrão) ao subir o servidor."""
+    try:
+        for k in d.DEFINICOES:
+            d.por_municipio(d.filtrar([2013, 2023]), k)
+        noticias.noticias_do_dia(12)
+        _rag_view("", (2013, 2023), (), (), (), "area", None)
+    except Exception as exc:
+        print("aquecimento falhou:", exc)
+
+
+import threading
+threading.Thread(target=_aquecer_views, daemon=True).start()
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8050"))

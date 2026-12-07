@@ -13,3 +13,14 @@ Este painel separa estritamente a **leitura analítica auditável** do **mini-re
    - **Fallback determinístico** sem IA quando nenhuma chave estiver configurada.
    - Nenhuma chave de API é armazenada ou versionada neste repositório.
 5. **Natureza da saída**: qualquer texto gerado por IA é experimental, não auditado e não substitui a leitura por regra nem a nota metodológica do case.
+
+## Notícias externas (barra do dia e contexto do município)
+
+- **Fonte**: RSS público do Google Notícias (`app/noticias.py`), sem chave de API, com cache de 30 minutos. Sem rede, a barra mostra aviso e o painel segue funcionando.
+- **Barra do dia**: manchetes das últimas 24 horas sobre "crédito rural" e "Plano Safra". Cada item mostra título, veículo, data e link.
+- **Contexto do município**: ao gerar o mini-relatório, o painel busca notícias recentes do município selecionado (ou da UF, enquanto os nomes forem sintéticos do mock) e as envia ao modelo no campo `noticias_externas_nao_auditadas`, só com título, veículo e data.
+- **Limites**: notícias são informação externa não auditada. Não entram em nenhum número, KPI, gráfico ou na leitura auditável por regra. O modelo é instruído a citá-las em parágrafo separado, com veículo e data, sem tirar números delas e sem tratá-las como causa. A lista de notícias usadas aparece com link abaixo do texto gerado.
+
+## Gráficos em plotnine
+
+Os gráficos de série anual, UF e comparação com o baseline do case são gerados em `plotnine` (`app/graficos_gg.py`) como imagens estáticas, cada um com fonte e definição no rodapé. Os mapas continuam em Plotly por exigirem interação.
