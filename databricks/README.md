@@ -8,10 +8,12 @@ Os analistas podem alterar e usar estes notebooks à vontade. A única regra é 
 
 | Arquivo | O que faz |
 |---|---|
+| `colab_insercao.ipynb` | Notebook do Google Colab: baixa o lote (Sicor, Prodes, IBGE e MDCR) com o código da inserção, valida, envia ao Volume e dispara o job. |
 | `0_validar.py` | Roda `validar_insercao.py` (cópia sem alteração da validação original) sobre os arquivos do Volume. |
-| `1_bronze.py` | Lê Parquet e CSV e grava 9 tabelas `bronze_*` com o arquivo de origem e o lote. |
-| `2_prata.py` | Limpa e tipa pelo contrato, separa `quarentena_*` e reconcilia linhas e valores. |
+| `1_bronze.py` | Lê Parquet, CSV e JSON e grava 10 tabelas `bronze_*` (incluindo `bronze_bcb_mdcr`) com o arquivo de origem e o lote. |
+| `2_prata.py` | Limpa e tipa pelo contrato, separa `quarentena_*` e reconcilia linhas e valores. Inclui `prata_mdcr`, uma linha por chave, com reconciliação do valor. |
 | `3_ouro.py` | Grava as 13 tabelas `ouro_*` a partir de `ouro.sql` e `ouro_base.py`. |
+| `3b_conciliar.py` | Mesmo `ouro/conciliar.py`: compara MDCR, prata e ouro e grava 7 tabelas `ouro_conciliacao_*` (ano, uf, uf_ano, mun_ano, mun_resumo, fonte, exposicao). |
 | `4_conferir.py` | Roda as seis checagens de `checagens.sql`, confere os anos de 2013 a 2023 e o total de R$ 445,20 bi. |
 | `check.py` | Checks de unicidade, nulos, tipos, grão e reconciliação. Um `[FAIL]` para a etapa. |
 | `config.py` | Catálogo, schema e Volume. Para usar outro catálogo, troque só aqui. |
@@ -20,11 +22,13 @@ Tudo fica salvo em Delta no Unity Catalog, no schema `workspace.ps_impacta`. Os 
 
 ## Guia rápido para analistas
 
+> **Credenciais**: cada analista usa as próprias. Nenhuma credencial vem no repositório nem é compartilhada. No Colab, o login do Google é o da sua conta (o notebook pede ao rodar), e você cadastra em Secrets (ícone de chave) o `GOOGLE_CLOUD_PROJECT`, com o seu projeto do Google Cloud, e o `DATABRICKS_TOKEN`, um token pessoal gerado em Settings, Developer, Access tokens no seu workspace. Sem elas, o notebook não baixa nem envia os dados.
+
 1. **Login pelo CLI**: `databricks auth login --host https://<seu-workspace>.cloud.databricks.com` e use o perfil `impacta`.
 2. **Código no workspace**: `databricks workspace import-dir databricks "/Users/<seu-email>/ps impacta/databricks" -p impacta`, e o mesmo para `insercao`, que a validação importa.
-3. **Dados**: no Colab, baixe os arquivos da inserção e envie para o Volume. Do terminal, o equivalente é `databricks fs cp -r data/insercao dbfs:/Volumes/workspace/ps_impacta/insercao -p impacta`.
-4. **Rodar**: abra o job `ps impacta - etl diario` (todo dia às 02h, horário de São Paulo) e clique em Run now. As tarefas rodam em ordem: `0_validar > 1_bronze > 2_prata > 3_ouro > 4_conferir`.
-5. **Ver o resultado**: em Catalog, `workspace`, `ps_impacta`, ou com SQL, por exemplo `SELECT * FROM workspace.ps_impacta.ouro_recortes`.
+3. **Dados**: abra `colab_insercao.ipynb` no Colab (File, Open notebook, GitHub), cadastre os segredos `GOOGLE_CLOUD_PROJECT` e `DATABRICKS_TOKEN` e rode tudo. Ele baixa, valida, envia ao Volume e dispara o job. Do terminal, o equivalente é `databricks fs cp -r data/insercao dbfs:/Volumes/workspace/ps_impacta/insercao -p impacta`.
+4. **Rodar**: abra o job `ps impacta - etl diario` (todo dia às 02h, horário de São Paulo) e clique em Run now. As tarefas rodam em ordem: `0_validar > 1_bronze > 2_prata > 3_ouro > 3b_conciliar > 4_conferir`.
+5. **Ver o resultado**: em Catalog, `workspace`, `ps_impacta`, ou com SQL, por exemplo `SELECT * FROM workspace.ps_impacta.ouro_recortes` ou `ouro_conciliacao_ano`.
 
 ## Execução de referência (pelo CLI)
 

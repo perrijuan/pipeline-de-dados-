@@ -28,6 +28,7 @@ FONTES = {  # tabela Delta: (formato, arquivos na inserção, partição)
     "bcb_instituicao":        ("csv", "original/sicor/SICOR_LISTA_IFS.csv", None),
     "bcb_fonte_recurso":      ("csv", "original/sicor/FonteRecursos.csv", None),
     "bcb_programa":           ("csv", "original/sicor/Programa.csv", None),
+    "bcb_mdcr":               ("json", "original/mdcr/*.json", None),  # MDCR: JSON da API Olinda/BCB
 }
 
 
@@ -51,6 +52,8 @@ def ultima_versao(tabela):
 def ler(formato, caminho):
     if formato == "parquet":
         dados = spark.read.option("mergeSchema", True).parquet(caminho)
+    elif formato == "json":  # MDCR: cada arquivo é uma lista JSON
+        dados = spark.read.option("multiLine", True).json(caminho)
     else:  # BCB: separador ';', latin-1 (windows-1252) e tudo como texto
         dados = spark.read.options(sep=";", header=True, encoding="windows-1252").csv(caminho)
     dados = dados.select("*", F.col("_metadata.file_path").alias("_arquivo"))
