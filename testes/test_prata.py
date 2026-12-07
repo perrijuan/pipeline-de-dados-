@@ -22,8 +22,8 @@ def falhas():
     return [c for c in check.resultados if c[3]]
 
 
-def test_as_nove_tabelas_e_as_quarentenas_existem(prata_real):
-    assert len(TABELAS) == 9
+def test_as_dez_tabelas_e_as_quarentenas_existem(prata_real):
+    assert len(TABELAS) == 10  # 9 do case + mdcr (conciliação)
     assert [a for a in ARQUIVOS if not (prata_real / f"{a}.parquet").is_file()] == []
 
 
@@ -45,7 +45,7 @@ def test_nada_some_entre_bronze_prata_e_quarentena(bronze_real, prata_real):  # 
     for nome, (_, _, _, origem) in TABELAS.items():
         check.reconciliar(con, nome, origem, [(f"'{p(prata_real)}/{nome}.parquet'", "count(*)"),
                                               (f"'{p(prata_real)}/_quarentena/{nome}.parquet'", "count(*)")])
-    assert len(check.resultados) == 9 and falhas() == []
+    assert len(check.resultados) == 10 and falhas() == []
     valor_bronze = con.execute(f"SELECT sum(valor_parcela_credito::DECIMAL(18,2)) FROM sicor_operacao WHERE {PERIODO}").fetchone()[0]
     prata, = consultar(f"SELECT sum(valor_parcela_brl) FROM '{p(prata_real)}/credito.parquet'")[0]
     quarentena, = consultar(f"SELECT coalesce(sum((linha->>'valor_parcela_brl')::DECIMAL(18,2)), 0) FROM '{p(prata_real)}/_quarentena/credito.parquet'")[0]

@@ -2,7 +2,8 @@
 e, se falhar, baixa do site oficial (BCB, INPE, IBGE). O que já existe não é baixado de novo.
 Uso:   python insercao/insercao.py [--so prodes] [--oficial]
 Saída: PS_IMPACTA_INSERCAO (padrão data/insercao), em bigquery/ (GCP) e original/ (site oficial).
-GCP:   gcloud auth login && gcloud config set project SEU_PROJETO"""
+GCP:   gcloud auth login && gcloud config set project SEU_PROJETO
+       ou GOOGLE_CLOUD_PROJECT + credencial ADC, como no Airflow (compose.yaml)"""
 import argparse, os, shutil, subprocess, urllib.request, warnings
 from pathlib import Path
 import pyarrow.parquet as pq
@@ -47,9 +48,12 @@ def gravar(arq, escrever):
 
 def via_gcp(sql, arq):
     from google.cloud import bigquery
-    from google.oauth2.credentials import Credentials
-    gcloud = lambda *a: subprocess.run(["gcloud", *a], capture_output=True, text=True, check=True).stdout.strip()
-    bq = bigquery.Client(project=gcloud("config", "get-value", "project"), credentials=Credentials(gcloud("auth", "print-access-token")))
+    if os.environ.get("GOOGLE_CLOUD_PROJECT"):  # contêiner/Airflow: credencial renovável (ADC), sem gcloud na imagem
+        bq = bigquery.Client(project=os.environ["GOOGLE_CLOUD_PROJECT"])
+    else:  # máquina local: projeto e token do gcloud
+        from google.oauth2.credentials import Credentials
+        gcloud = lambda *a: subprocess.run(["gcloud", *a], capture_output=True, text=True, check=True).stdout.strip()
+        bq = bigquery.Client(project=gcloud("config", "get-value", "project"), credentials=Credentials(gcloud("auth", "print-access-token")))
     teto = bigquery.QueryJobConfig(maximum_bytes_billed=50 * 10**9)  # acima de 50 GB o BigQuery recusa e não cobra
     gravar(arq, lambda tmp: pq.write_table(bq.query(sql, job_config=teto).to_arrow(progress_bar_type="tqdm"), tmp))
 

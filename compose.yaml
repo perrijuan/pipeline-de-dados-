@@ -1,0 +1,23 @@
+# Airflow do ETL diário do PS Impacta. Painel: http://localhost:8080
+# Suba com `make airflow-up`: o Makefile preenche as variáveis ${...} abaixo.
+services:
+  airflow:
+    build: .
+    command: standalone
+    user: "${AIRFLOW_UID:?}:0"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:?defina o projeto do Google Cloud}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/credentials/google.json
+      PS_IMPACTA_CODIGO: ${PS_IMPACTA_REPO:?defina o caminho do clone}
+    volumes:
+      - airflow_state:/opt/airflow                          # banco e logs do Airflow
+      - ./dags:/opt/airflow/dags:ro                         # a DAG
+      - ${PS_IMPACTA_REPO}:${PS_IMPACTA_REPO}               # o código, no mesmo caminho de fora
+      - ${ADC_FILE:?defina a credencial}:/run/credentials/google.json:ro
+
+volumes:
+  airflow_state:

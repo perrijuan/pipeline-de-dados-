@@ -38,3 +38,30 @@ test:
 
 conferir-ouro:
 	$(PY) ouro/conferir.py
+
+# ---------------- Airflow (ETL diário às 02h, em Docker) ----------------
+# Credencial do Google: a do `gcloud auth application-default login`.
+ADC_FILE ?= $(firstword $(wildcard $(HOME)/.config/gcloud/application_default_credentials.json $(HOME)/.config/gcloud/legacy_credentials/*/adc.json))
+GOOGLE_CLOUD_PROJECT ?= $(shell gcloud config get-value project 2>/dev/null)
+AIRFLOW_UID ?= $(shell id -u)
+PS_IMPACTA_REPO ?= $(CURDIR)
+export ADC_FILE GOOGLE_CLOUD_PROJECT AIRFLOW_UID PS_IMPACTA_REPO
+
+.PHONY: airflow-up airflow-check airflow-teste airflow-senha airflow-stop
+
+airflow-up:      ## constrói a imagem e sobe o Airflow
+	mkdir -p data/coletas
+	docker compose up -d --build
+
+airflow-check:   ## lista a DAG e erros de importação
+	docker compose exec airflow airflow dags list-import-errors
+	docker compose exec airflow airflow dags list
+
+airflow-teste:   ## roda a DAG inteira agora com data/insercao (sem custo no BigQuery)
+	docker compose exec airflow airflow dags test impacta_etl_diario -c '{"lote": "$(CURDIR)/data/insercao"}'
+
+airflow-senha:   ## senha do usuário admin do painel
+	docker compose exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated; echo
+
+airflow-stop:    ## para o Airflow
+	docker compose stop

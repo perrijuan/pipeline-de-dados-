@@ -12,6 +12,8 @@ INSERCAO = os.environ.get("PS_IMPACTA_INSERCAO", str(RAIZ / "data/insercao"))
 pq = "read_parquet('{}', union_by_name=true, filename=true)"
 csv = "read_csv('{}', delim=';', encoding='windows-1252', all_varchar=true, strict_mode=false, filename=true)"  # BCB: latin-1 + travessão (0x96)
 
+js = "read_json('{}', format='array', filename=true)"  # MDCR: JSON da API Olinda/BCB
+
 FONTES = {  # tabela Delta: (leitor, arquivos na inserção, partição)
     "sicor_operacao":         (pq, "bigquery/sicor/operacao/*.parquet", ["ano_emissao"]),
     "sicor_complemento":      (pq, "bigquery/sicor/recurso_publico_complemento_operacao/*.parquet", ["ano_emissao"]),
@@ -22,6 +24,7 @@ FONTES = {  # tabela Delta: (leitor, arquivos na inserção, partição)
     "bcb_instituicao":        (csv, "original/sicor/SICOR_LISTA_IFS.csv", None),
     "bcb_fonte_recurso":      (csv, "original/sicor/FonteRecursos.csv", None),
     "bcb_programa":           (csv, "original/sicor/Programa.csv", None),
+    "bcb_mdcr":               (js, "original/mdcr/*.json", None),
 }
 
 def impressao(padrao):  # muda só se algum arquivo de origem mudar (nome, tamanho, data)

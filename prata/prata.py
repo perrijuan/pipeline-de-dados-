@@ -127,6 +127,23 @@ TABELAS = {  # nome: (SQL, chave, colunas, origem para a reconciliação de linh
         "valor_parcela_brl": (DIN, "nunca", "nulo ou negativo vai para a quarentena"),
         "data_inicio_plantio": ("DATE", "esperado", "ano antes de 1900 vira NULL"), "data_fim_colheita": ("DATE", "esperado", "idem")},
     f"sicor_operacao WHERE {PERIODO}"),
+# MDCR (BCB): agregado oficial por município e mês, usado na conciliação da ouro. Linhas com a mesma chave são somadas.
+"mdcr": (f"""SELECT upper(txt(nomeuf)) sigla_uf, cod(codmunicibge, 7) id_municipio, anoemissao::SMALLINT ano, mesemissao::SMALLINT mes,
+        txt(cdprograma) id_programa, txt(cdsubprograma) id_subprograma, txt(cdfonterecurso) id_fonte_recurso, txt(atividade) atividade,
+        sum(vlcusteio::{DIN})::{DIN} valor_custeio, sum(vlinvestimento::{DIN})::{DIN} valor_investimento,
+        sum(vlcomercializacao::{DIN})::{DIN} valor_comercializacao, sum(vlindustrializacao::{DIN})::{DIN} valor_industrializacao,
+        sum(vlcusteio::{DIN} + vlinvestimento::{DIN} + vlcomercializacao::{DIN} + vlindustrializacao::{DIN})::{DIN} valor,
+        any_value(_arquivo) _arquivo, any_value(_lote) _lote
+    FROM bcb_mdcr GROUP BY ALL""",
+    ["sigla_uf", "id_municipio", "ano", "mes", "id_programa", "id_subprograma", "id_fonte_recurso", "atividade"],
+    {"sigla_uf": (V, "nunca", "só as 9 UFs"), "id_municipio": (V, "nunca", "IBGE, 7 dígitos"),
+        "ano": ("SMALLINT", "nunca", "ano de emissão"), "mes": ("SMALLINT", "nunca", "mês de emissão"),
+        "id_programa": (V, "nunca", "código do BCB"), "id_subprograma": (V, "nunca", "código do BCB"),
+        "id_fonte_recurso": (V, "nunca", "código do BCB"), "atividade": (V, "nunca", "1 agrícola, 2 pecuária"),
+        "valor_custeio": (DIN, "nunca", "R$ nominal"), "valor_investimento": (DIN, "nunca", "R$ nominal"),
+        "valor_comercializacao": (DIN, "nunca", "R$ nominal"), "valor_industrializacao": (DIN, "nunca", "R$ nominal"),
+        "valor": (DIN, "nunca", "soma das quatro finalidades")},
+    "(SELECT DISTINCT nomeuf, codmunicibge, anoemissao, mesemissao, cdprograma, cdsubprograma, cdfonterecurso, atividade FROM bcb_mdcr)"),
 }
 for _, _, colunas, _ in TABELAS.values(): colunas.update(LINHAGEM)
 
@@ -166,6 +183,11 @@ def rodar(saida=None, bronze=None):
     checar(con, c[1:-1], "sigla_uf nas 9 UFs", f"sigla_uf IN {UFS}")
     checar(con, c[1:-1], "id_municipio com 7 dígitos", "id_municipio IS NULL OR regexp_full_match(id_municipio, '\\d{7}')")
     checar(con, c[1:-1], "cnpj_basico_if com 8 dígitos", "regexp_full_match(cnpj_basico_if, '\\d{8}')")
+    m, mq = f"'{saida}/mdcr.parquet'", f"'{saida}/_quarentena/mdcr.parquet'"
+    reconciliar(con, "mdcr", "bcb_mdcr", [(m, "sum(valor)"), (mq, "sum((linha->>'valor')::DECIMAL(18,2))")],
+        f"sum(vlcusteio::{DIN} + vlinvestimento::{DIN} + vlcomercializacao::{DIN} + vlindustrializacao::{DIN})")
+    checar(con, m[1:-1], "sigla_uf nas 9 UFs", f"sigla_uf IN {UFS}")
+    checar(con, m[1:-1], "ano entre 2013 e 2023", "ano BETWEEN 2013 AND 2023")
     relatorio(con, saida)
     return saida
 

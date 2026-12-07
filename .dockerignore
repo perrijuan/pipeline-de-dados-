@@ -1,0 +1,12 @@
+data/
+local/
+.venv/
+.git/
+app/
+**/__pycache__/
+*.parquet
+*.gz
+.env
+.env.*
+application_default_credentials.json
+*service-account*.json
