@@ -36,5 +36,5 @@ Veja [`app/USO_DE_IA.md`](app/USO_DE_IA.md) para detalhes sobre o bloco experime
 ## Novidades do painel (data-view)
 - **5 abas na ordem do case**: 1. Quanto e onde? · 2. Sobre qual crédito? · 3. Quando e quem financia? · 4. A fronteira mudou? · 5. Como se compara e o que significa?
 - **Modo escuro**: chave "Modo escuro" no cabeçalho.
-- **Gerar Power BI** baixa um ZIP com CSVs para importar. A tabela fato usa o período e a regra selecionados e preserva os valores exposto, não exposto, sem dado e fora do bioma. As visões por município, ano e UF usam os mesmos totais. O `LEIA-ME.md` do pacote explica os tipos, as relações e a medida DAX.
+- **Gerar Power BI** baixa um ZIP com o projeto editável em `powerbi/`, os Parquet e os CSVs do recorte. Extraia o ZIP e abra `PS Impacta.pbip` no Desktop. O `LEIA-ME.md` explica como indicar a pasta dos dados. O projeto traz o período, a definição e as categorias escolhidos no Dash como seleção inicial. No modo de demonstração, a exportação traz apenas os CSVs sintéticos.
 - **Filtros** de finalidade, porte e instituição são aplicados separadamente aos recortes analíticos e à tabela `vw_recortes.csv`. A ouro real oferece essas aberturas em tabelas agregadas, por isso a fato municipal usa ano e definição.
