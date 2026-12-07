@@ -1,5 +1,5 @@
-"""Testes dos data marts (ouro/marts.py) sobre a ouro real. Pulados se a ouro não existir.
-As views precisam fechar com as tabelas da ouro de onde vêm."""
+"""Testes de conciliação dos data marts (ouro/marts.py) sobre a ouro real. Pulados se a ouro não existir.
+Cada mart precisa fechar com o total da ouro (crédito e % exposto da definição principal)."""
 import duckdb
 import pytest
 
@@ -24,7 +24,7 @@ def um(con, sql):
     return con.execute(sql).fetchall()[0][0]
 
 
-def test_tres_areas_com_views_e_parquet(banco, ouro_real):
+def test_schemas_com_views_e_parquet(banco, ouro_real):
     views = banco.execute("SELECT schema_name, view_name FROM duckdb_views() WHERE NOT internal").fetchall()
     assert {s for s, _ in views} == set(marts.AREAS)
     for area, view in views:
@@ -32,24 +32,39 @@ def test_tres_areas_com_views_e_parquet(banco, ouro_real):
         assert um(banco, f"SELECT count(*) FROM {area}.{view}") > 0
 
 
-def test_credito_fecha_com_a_ouro(banco, ouro_real):
-    ouro = um(banco, f"SELECT sum(valor_nominal) FROM '{p(ouro_real)}/credito_mun_ano.parquet' WHERE total_finalidades")
-    assert um(banco, "SELECT sum(valor_nominal) FROM territorio.municipio_ano") == ouro
-    assert um(banco, "SELECT sum(valor_nominal) FROM territorio.uf_ano") == ouro
-    for definicao in ("A-área", "A"):
-        assert um(banco, f"SELECT sum(valor_nominal) FROM politicas.serie_anual WHERE definicao = '{definicao}'") == ouro
+def test_cada_mart_fecha_o_credito_da_ouro(banco, ouro_real):
+    ouro = float(um(banco, f"SELECT sum(valor_nominal) FROM '{p(ouro_real)}/credito_mun_ano.parquet' WHERE total_finalidades"))
+    assert um(banco, "SELECT sum(valor_nominal) FROM cobertura.municipio_ano") == pytest.approx(ouro)
+    for definicao in ("A-área", "A", "A-Amz", "B", "CPI-municipal"):
+        for view in ("exposicao.fato_municipio_ano", "referencia.serie_anual"):
+            assert float(um(banco, f"SELECT sum(valor_nominal) FROM {view} WHERE definicao = '{definicao}'")) == pytest.approx(ouro), view
+    for dimensao in ("finalidade", "porte", "instituicao"):
+        assert float(um(banco, f"SELECT sum(valor_nominal) FROM exposicao.recortes WHERE definicao = 'A-área' AND dimensao = '{dimensao}'")) == pytest.approx(ouro), dimensao
 
 
-def test_exposicao_bate_com_os_recortes(banco):
-    mart = um(banco, "SELECT sum(valor_exposto) FROM risco.exposicao_municipio WHERE definicao = 'A-área'")
-    recorte = um(banco, "SELECT sum(valor_exposto) FROM risco.exposicao_recortes WHERE definicao = 'A-área' AND dimensao = 'total'")
-    assert mart == recorte
-    assert um(banco, "SELECT sum(exposto_2013_2017 + exposto_2018_2023) FROM territorio.fronteira") == mart
+def test_percentual_exposto_igual_em_todas_as_marts(banco, ouro_real):
+    pct = lambda sql: round(100 * float(um(banco, sql)), 2)
+    ouro = pct(f"SELECT sum(valor_exposto) / sum(valor_nominal) FROM '{p(ouro_real)}/recortes.parquet' "
+               "WHERE definicao = 'A-área' AND dimensao = 'total'")
+    assert pct("SELECT sum(valor_exposto) / sum(valor_nominal) FROM exposicao.fato_municipio_ano WHERE definicao = 'A-área'") == ouro
+    assert pct("SELECT sum(valor_exposto) / sum(valor_nominal) FROM referencia.serie_anual WHERE definicao = 'A-área'") == ouro
+    for dimensao in ("finalidade", "porte", "instituicao"):
+        assert pct("SELECT sum(valor_exposto) / sum(valor_nominal) FROM exposicao.recortes "
+                   f"WHERE definicao = 'A-área' AND dimensao = '{dimensao}'") == ouro, dimensao
+
+
+def test_fronteira_fecha_com_o_fato(banco):
+    fato = um(banco, "SELECT sum(valor_exposto_real_jul2024) FROM exposicao.fato_municipio_ano")
+    fronteira = um(banco, "SELECT sum(coalesce(exposto_real_2013_2017, 0) + coalesce(exposto_real_2018_2023, 0)) FROM referencia.fronteira")
+    assert float(fronteira) == pytest.approx(float(fato))
 
 
 def test_chaves_unicas(banco):
-    chaves = {"risco.exposicao_municipio": "id_municipio, ano, definicao", "territorio.municipio_ano": "id_municipio, ano",
-              "territorio.uf_ano": "sigla_uf, ano", "territorio.fronteira": "id_municipio",
-              "politicas.serie_anual": "ano, definicao"}
+    chaves = {"dim.municipio": "id_municipio", "dim.ano": "ano", "dim.definicao": "definicao",
+              "exposicao.fato_municipio_ano": "id_municipio, ano, definicao, ano_prodes_ref",
+              "exposicao.recortes": "definicao, ano, dimensao, categoria",
+              "cobertura.municipio_ano": "id_municipio, ano", "cobertura.qualidade_ano": "ano",
+              "referencia.serie_anual": "ano, definicao", "referencia.fronteira": "id_municipio, definicao",
+              "referencia.concentracao": "ano"}
     for view, chave in chaves.items():
         assert um(banco, f"SELECT count(*) - count(DISTINCT ({chave})) FROM {view}") == 0, view

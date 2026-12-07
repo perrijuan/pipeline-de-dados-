@@ -1,6 +1,6 @@
-"""Ouro: data marts para três áreas de analistas (risco, territorio, politicas).
+"""Ouro: data marts em estrela (dim + exposicao, cobertura, referencia).
 Cria as views de ouro/marts.sql num banco DuckDB (data/ouro/marts.duckdb) e grava cada view
-em Parquet (data/ouro/marts/<area>/<view>.parquet) para Power BI e outras ferramentas.
+em Parquet (data/ouro/marts/<schema>/<view>.parquet) para Power BI e outras ferramentas.
 Uso: python ouro/marts.py   (depois de ouro/ouro.py e ouro/conciliar.py)"""
 import os, pathlib, duckdb
 from tqdm import tqdm  # regra do pipeline: barra de progresso com tempo
@@ -8,7 +8,7 @@ from tqdm import tqdm  # regra do pipeline: barra de progresso com tempo
 os.chdir(pathlib.Path(__file__).resolve().parents[1])  # caminhos relativos à raiz do repositório
 OURO = pathlib.Path(os.getenv("PS_IMPACTA_OURO", "data/ouro"))
 SQL = pathlib.Path("ouro/marts.sql").read_text(encoding="utf-8").replace("{OURO}", OURO.as_posix())
-AREAS = ("risco", "territorio", "politicas")
+AREAS = ("dim", "exposicao", "cobertura", "referencia")
 
 
 def main():

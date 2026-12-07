@@ -17,7 +17,7 @@ ouro/      → data/ouro       base município-ano, exposição, cobertura, reco
 | Bronze | `bronze/bronze.py` | [bronze.md](bronze.md) | 9 tabelas Delta, sem limpar nada |
 | Prata | `prata/prata.py`, `prata/check.py` | [prata.md](prata.md) | 9 tabelas, quarentena, reconciliação bronze = prata + quarentena |
 | Ouro | `ouro/ouro.py`, `ouro.sql`, `conferir.py`, `grafico.py` | [ouro.md](ouro.md) e [resultados](../../relatorios/08_resultados_ouro.md) | as seis respostas do case |
-| Data marts | `ouro/marts.sql`, `ouro/marts.py` | [marts.md](marts.md) | views da ouro para três áreas de analistas: risco, território e políticas públicas |
+| Data marts | `ouro/marts.sql`, `ouro/marts.py` | [marts.md](marts.md) | views em estrela: `dim` + marts `exposicao`, `cobertura` e `referencia`, com testes de conciliação |
 | Automação | `Makefile`, `automacao/validar_insercao.py`, `requirements.txt` | [integracao_etl_ouro.md](integracao_etl_ouro.md) | `make run` encadeia as quatro camadas |
 | Testes | `testes/` (pytest) | [testes.md](testes.md) | testes de inserção, bronze, prata e ouro sobre as camadas reais (25 testes; sem dado de exemplo no GitHub) |
 | Docker | `Dockerfile`, `compose.yaml` | [docker.md](docker.md) | contêiner do Airflow, credencial só leitura, porta local |
