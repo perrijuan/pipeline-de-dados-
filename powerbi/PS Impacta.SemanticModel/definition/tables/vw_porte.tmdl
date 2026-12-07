@@ -1,0 +1,65 @@
+table vw_porte
+	lineageTag: fda9638d-900f-588d-87ab-59f10dea34d7
+
+	column definicao
+		dataType: string
+		lineageTag: 03c15caf-2acc-5c02-98e2-88a431b136ec
+		summarizeBy: none
+		sourceColumn: definicao
+
+		annotation SummarizationSetBy = User
+
+	column ano
+		dataType: int64
+		isHidden
+		lineageTag: abf3e82a-794c-5894-b662-43b723456002
+		summarizeBy: none
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = User
+
+	column categoria
+		dataType: string
+		lineageTag: 0527cec1-3486-5f76-895a-1d47215930c6
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = User
+
+	column valor_nominal
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e9e237a6-863c-5043-a235-e6509f8d671d
+		summarizeBy: none
+		sourceColumn: valor_nominal
+
+		annotation SummarizationSetBy = User
+
+	column valor_exposto
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7f1d2c3e-7074-598c-acf4-fcd05aeaa202
+		summarizeBy: none
+		sourceColumn: valor_exposto
+
+		annotation SummarizationSetBy = User
+
+	column parcelas
+		dataType: int64
+		lineageTag: a7b694c7-9edc-5dfb-aa30-7ab02e5bdadc
+		summarizeBy: none
+		sourceColumn: parcelas
+
+		annotation SummarizationSetBy = User
+
+	partition vw_porte = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "vw_porte.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"definicao", "ano", "categoria", "valor_nominal", "valor_exposto", "parcelas"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"definicao", type text}, {"ano", Int64.Type}, {"categoria", type text}, {"valor_nominal", type number}, {"valor_exposto", type number}, {"parcelas", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,66 @@
+table vw_conc_fonte
+	lineageTag: 3c76dd03-65d8-5ccc-b9ef-9230b2983ab4
+
+	column ordem
+		dataType: int64
+		lineageTag: afb35058-b525-5c6b-91bd-f92ee9af3a55
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	column id_fonte_recurso
+		dataType: string
+		lineageTag: e9126cf7-a8f9-53a3-ac1a-2c56519c4ae3
+		summarizeBy: none
+		sourceColumn: id_fonte_recurso
+
+		annotation SummarizationSetBy = User
+
+	column fonte
+		dataType: string
+		lineageTag: b4a9186a-46d8-5cdd-8e22-4664401449b1
+		summarizeBy: none
+		sourceColumn: fonte
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	column ouro
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0cc3fa2d-e947-51ef-b0ed-662ccba60bc1
+		summarizeBy: none
+		sourceColumn: ouro
+
+		annotation SummarizationSetBy = User
+
+	column perda_cobertura
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 98e6a6e5-3177-546b-9e54-378dd7afc8c1
+		summarizeBy: none
+		sourceColumn: perda_cobertura
+
+		annotation SummarizationSetBy = User
+
+	column cobertura_ouro_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b14cd91d-faf3-5a63-b9ce-2574bca31cb1
+		summarizeBy: none
+		sourceColumn: cobertura_ouro_pct
+
+		annotation SummarizationSetBy = User
+
+	partition vw_conc_fonte = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "vw_conc_fonte.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"ordem", "id_fonte_recurso", "fonte", "ouro", "perda_cobertura", "cobertura_ouro_pct"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"ordem", Int64.Type}, {"id_fonte_recurso", type text}, {"fonte", type text}, {"ouro", type number}, {"perda_cobertura", type number}, {"cobertura_ouro_pct", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

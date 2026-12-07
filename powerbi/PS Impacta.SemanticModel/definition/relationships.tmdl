@@ -1,0 +1,23 @@
+relationship f3b6f71c-5ca6-536b-a191-9cd2f050eb9b
+	fromColumn: vw_municipio_ano.id_municipio
+	toColumn: dim_municipio.id_municipio
+
+relationship 2357c382-df35-57cc-96d3-28baadb82875
+	fromColumn: vw_municipio_ano.ano
+	toColumn: dim_ano.ano
+
+relationship 823b3c20-dd40-54dc-bd7b-9e20bf242b22
+	fromColumn: vw_finalidade.ano
+	toColumn: dim_ano.ano
+
+relationship fa222371-daf3-553f-8001-9b1c76660396
+	fromColumn: vw_porte.ano
+	toColumn: dim_ano.ano
+
+relationship fd70d500-db78-5956-a339-02997b4ef690
+	fromColumn: vw_instituicao.ano
+	toColumn: dim_ano.ano
+
+relationship 330e858a-92cc-5250-a790-9e20395d9062
+	fromColumn: vw_prodes_h3.ano
+	toColumn: dim_ano.ano

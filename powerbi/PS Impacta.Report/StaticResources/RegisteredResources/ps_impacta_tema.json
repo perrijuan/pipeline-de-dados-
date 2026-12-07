@@ -1,0 +1,61 @@
+{
+  "name": "PS Impacta",
+  "dataColors": [
+    "#00C2A8",
+    "#0E3058",
+    "#5C7F66",
+    "#B8C2BB",
+    "#122517",
+    "#008B78",
+    "#8EE0B0",
+    "#6B7280"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#333333",
+  "tableAccent": "#00C2A8",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#122517"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#122517",
+      "fontSize": 10
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#122517"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#333333"
+    }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F9FBF3"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F9FBF3"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

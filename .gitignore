@@ -43,3 +43,13 @@ node_modules/
 client_secret*.json
 .config/gcloud/
 gcloud/
+
+# painel e Power BI: dados empacotados que entram no Git (pequenos, derivados da ouro)
+app/mock_ouro/
+!app/dados/
+!app/dados/**
+!powerbi/dados/
+!powerbi/dados/*.parquet
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
+*.pbix

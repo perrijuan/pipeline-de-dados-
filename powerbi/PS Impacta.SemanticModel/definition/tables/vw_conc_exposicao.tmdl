@@ -1,0 +1,57 @@
+table vw_conc_exposicao
+	lineageTag: 7005b237-ef53-5ecb-9c82-aff5d71214ce
+
+	column base
+		dataType: string
+		lineageTag: f93fcb5a-7310-5499-b5ef-1333f44bf120
+		summarizeBy: none
+		sourceColumn: base
+
+		annotation SummarizationSetBy = User
+
+	column ano
+		dataType: int64
+		lineageTag: 996d3db1-744c-50e8-9eea-414706bae6ef
+		summarizeBy: none
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = User
+
+	column valor
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 22ed0277-ceee-54b5-9106-18ca352ece85
+		summarizeBy: none
+		sourceColumn: valor
+
+		annotation SummarizationSetBy = User
+
+	column valor_exposto
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 983f106b-a19d-5bed-a0a2-c70a713dc1ab
+		summarizeBy: none
+		sourceColumn: valor_exposto
+
+		annotation SummarizationSetBy = User
+
+	column exposto_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a4aee3a8-1fc6-531f-a8ad-7947c91b0837
+		summarizeBy: none
+		sourceColumn: exposto_pct
+
+		annotation SummarizationSetBy = User
+
+	partition vw_conc_exposicao = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "vw_conc_exposicao.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"base", "ano", "valor", "valor_exposto", "exposto_pct"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"base", type text}, {"ano", Int64.Type}, {"valor", type number}, {"valor_exposto", type number}, {"exposto_pct", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

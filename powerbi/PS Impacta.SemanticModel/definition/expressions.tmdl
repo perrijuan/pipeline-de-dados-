@@ -1,0 +1,4 @@
+expression PastaDados = "C:\ps-impacta\powerbi\dados\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 640db8de-bb75-562c-97f5-5dcdc46302a9
+
+	annotation PBI_ResultType = Text

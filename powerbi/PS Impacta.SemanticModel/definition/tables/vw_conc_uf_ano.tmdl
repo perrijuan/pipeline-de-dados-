@@ -1,0 +1,57 @@
+table vw_conc_uf_ano
+	lineageTag: 9efa3afc-c69a-52a7-af7a-d7e9a7f83f7f
+
+	column ano
+		dataType: int64
+		lineageTag: ea64d20f-a69c-5913-9965-cb69a1923f2b
+		summarizeBy: none
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = User
+
+	column sigla_uf
+		dataType: string
+		lineageTag: 8f5b0b7d-2264-5162-88cc-3cb0a710a880
+		summarizeBy: none
+		sourceColumn: sigla_uf
+
+		annotation SummarizationSetBy = User
+
+	column mdcr_amazonia_legal
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0c201313-bd73-5b47-94d0-d4e732bf2e89
+		summarizeBy: none
+		sourceColumn: mdcr_amazonia_legal
+
+		annotation SummarizationSetBy = User
+
+	column ouro
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c2c8001e-8ada-507c-924b-1c62cb6d0259
+		summarizeBy: none
+		sourceColumn: ouro
+
+		annotation SummarizationSetBy = User
+
+	column cobertura_ouro_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 193a6379-870a-5f9a-9ff6-63aae84fc3ac
+		summarizeBy: none
+		sourceColumn: cobertura_ouro_pct
+
+		annotation SummarizationSetBy = User
+
+	partition vw_conc_uf_ano = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "vw_conc_uf_ano.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"ano", "sigla_uf", "mdcr_amazonia_legal", "ouro", "cobertura_ouro_pct"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"ano", Int64.Type}, {"sigla_uf", type text}, {"mdcr_amazonia_legal", type number}, {"ouro", type number}, {"cobertura_ouro_pct", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

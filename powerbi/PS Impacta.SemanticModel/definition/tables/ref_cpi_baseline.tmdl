@@ -1,0 +1,48 @@
+table ref_cpi_baseline
+	lineageTag: de44bb60-2a8f-5219-942c-9c0310902024
+
+	column ordem
+		dataType: int64
+		lineageTag: 4a26391b-e007-5223-b031-2b55a2747460
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	column referencia
+		dataType: string
+		lineageTag: 54da9c64-9be5-5cf0-9ff5-f3654a186b94
+		summarizeBy: none
+		sourceColumn: referencia
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	column valor_pct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 51650859-614d-59ee-a18a-c06d9aa4466a
+		summarizeBy: none
+		sourceColumn: valor_pct
+
+		annotation SummarizationSetBy = User
+
+	column grupo
+		dataType: string
+		lineageTag: c561d334-5702-5239-8522-e6e378c6800e
+		summarizeBy: none
+		sourceColumn: grupo
+
+		annotation SummarizationSetBy = User
+
+	partition ref_cpi_baseline = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "ref_cpi_baseline.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"ordem", "referencia", "valor_pct", "grupo"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"ordem", Int64.Type}, {"referencia", type text}, {"valor_pct", type number}, {"grupo", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

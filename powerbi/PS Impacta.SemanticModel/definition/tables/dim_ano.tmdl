@@ -1,0 +1,30 @@
+table dim_ano
+	lineageTag: 60202d57-d920-5bfa-9d87-110166719ffc
+
+	column ano
+		dataType: int64
+		lineageTag: 1fe67789-8805-5470-a875-1a10e15f2c96
+		summarizeBy: none
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = User
+
+	column periodo
+		dataType: string
+		lineageTag: f6427c1f-0910-5ac0-9370-48a623b5bb1c
+		summarizeBy: none
+		sourceColumn: periodo
+
+		annotation SummarizationSetBy = User
+
+	partition dim_ano = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "dim_ano.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"ano", "periodo"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"ano", Int64.Type}, {"periodo", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

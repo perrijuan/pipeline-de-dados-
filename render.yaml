@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: ps-impacta-dashboard
+    runtime: python
+    plan: free
+    buildCommand: pip install -r app/requirements.lock
+    startCommand: gunicorn --chdir app app:server --bind 0.0.0.0:$PORT --workers 1 --preload --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"

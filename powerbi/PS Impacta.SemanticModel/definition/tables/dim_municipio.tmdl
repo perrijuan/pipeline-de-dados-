@@ -1,0 +1,73 @@
+table dim_municipio
+	lineageTag: aea41896-e1be-5f10-9cf7-df4ad6a0156b
+
+	column id_municipio
+		dataType: string
+		lineageTag: 04f5ee62-efe4-507b-b35b-696c57c08445
+		summarizeBy: none
+		sourceColumn: id_municipio
+
+		annotation SummarizationSetBy = User
+
+	column municipio
+		dataType: string
+		lineageTag: 465b71b8-ac2a-5515-a559-4a1e59edb1f0
+		summarizeBy: none
+		sourceColumn: municipio
+
+		annotation SummarizationSetBy = User
+
+	column uf
+		dataType: string
+		lineageTag: 4c99dd6d-94d8-5eb7-829c-cf045e886b0e
+		summarizeBy: none
+		sourceColumn: uf
+
+		annotation SummarizationSetBy = User
+
+	column lat
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ef216196-0cad-5624-8407-04fe262dc181
+		summarizeBy: none
+		sourceColumn: lat
+
+		annotation SummarizationSetBy = User
+
+	column lon
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0d84e2e3-022b-57d3-a01b-99d557406aa3
+		summarizeBy: none
+		sourceColumn: lon
+
+		annotation SummarizationSetBy = User
+
+	column area_km2
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 841bcb39-81a9-5ddb-9c85-325f19eb4310
+		summarizeBy: none
+		sourceColumn: area_km2
+
+		annotation SummarizationSetBy = User
+
+	column rotulo
+		dataType: string
+		lineageTag: 343771a0-a26e-5609-aaf4-1b33aa6a4bdb
+		summarizeBy: none
+		sourceColumn: rotulo
+
+		annotation SummarizationSetBy = User
+
+	partition dim_municipio = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "dim_municipio.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"id_municipio", "municipio", "uf", "lat", "lon", "area_km2", "rotulo"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"id_municipio", type text}, {"municipio", type text}, {"uf", type text}, {"lat", type number}, {"lon", type number}, {"area_km2", type number}, {"rotulo", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

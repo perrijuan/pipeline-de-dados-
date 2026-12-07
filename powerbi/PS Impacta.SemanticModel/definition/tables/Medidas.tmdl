@@ -1,0 +1,366 @@
+table Medidas
+	lineageTag: 47e95527-5570-5832-920d-0723713e8a4a
+
+	measure Def = SELECTEDVALUE ( dim_definicao[codigo], "A-área" )
+		lineageTag: fb09e7b3-1a10-5b4a-8ccd-6c3c6314264d
+
+	measure 'Def nome' = LOOKUPVALUE ( dim_definicao[nome], dim_definicao[codigo], [Def] )
+		lineageTag: b0140eec-3cea-5479-9e2b-4967a2881654
+
+	measure 'Def regra' = LOOKUPVALUE ( dim_definicao[regra], dim_definicao[codigo], [Def] )
+		lineageTag: 65528ab6-edae-5b94-9e5d-e07ce74ad8b3
+
+	measure 'Crédito' = SUM ( vw_municipio_ano[valor_nominal] )
+		formatString: "R$" #,0
+		lineageTag: 7bea5c2d-0b4b-5373-bbe5-9798f6272c90
+
+	measure Exposto = SWITCH ( [Def], "A", SUM ( vw_municipio_ano[exposto_a] ), "B", SUM ( vw_municipio_ano[exposto_b] ), "A-Amz", SUM ( vw_municipio_ano[exposto_a_amz] ), SUM ( vw_municipio_ano[exposto_a_area] ) )
+		formatString: "R$" #,0
+		lineageTag: 5e83d1d9-4202-5ae3-a324-bc41b337e939
+
+	measure '% exposto' = DIVIDE ( [Exposto], [Crédito] )
+		formatString: 0.0%
+		lineageTag: 594c3a8d-0113-522c-bf8b-e8230ebc089d
+
+	measure '% A-área' = DIVIDE ( SUM ( vw_municipio_ano[exposto_a_area] ), [Crédito] )
+		formatString: 0.0%
+		lineageTag: 9d2f5f8b-799c-5401-acfe-96dbb7b1e593
+
+	measure '% A' = DIVIDE ( SUM ( vw_municipio_ano[exposto_a] ), [Crédito] )
+		formatString: 0.0%
+		lineageTag: acf1b92f-675a-590f-860f-606b09d94bd2
+
+	measure '% B' = DIVIDE ( SUM ( vw_municipio_ano[exposto_b] ), [Crédito] )
+		formatString: 0.0%
+		lineageTag: d2d75d65-ea46-5377-a8f9-c0ec017c698e
+
+	measure '% A-Amz' = DIVIDE ( SUM ( vw_municipio_ano[exposto_a_amz] ), [Crédito] )
+		formatString: 0.0%
+		lineageTag: 0d6669d9-2663-51c9-9697-910a6d2aa1b7
+
+	measure Contratos = SUM ( vw_municipio_ano[contratos] )
+		formatString: #,0
+		lineageTag: 0cc1e9b1-0cc0-5dab-bb15-106f4a601b19
+
+	measure 'Municípios' = DISTINCTCOUNT ( vw_municipio_ano[id_municipio] )
+		formatString: #,0
+		lineageTag: b0f2dad8-bb8e-5abf-af20-faaab9ef0d4c
+
+	measure 'Crédito (R$ bi)' = DIVIDE ( [Crédito], 1e9 )
+		formatString: #,0.0
+		lineageTag: d68593b6-a80c-5daa-9446-5a1582abc67e
+
+	measure 'Exposto (R$ mi)' = DIVIDE ( [Exposto], 1e6 )
+		formatString: #,0.0
+		lineageTag: d371c79e-ea5c-5b4f-84b5-8fc2ee0563a3
+
+	measure 'Participação' = DIVIDE ( [Exposto], CALCULATE ( [Exposto], ALLSELECTED ( dim_municipio ) ) )
+		formatString: 0.0%
+		lineageTag: 410f76c0-6768-5b2f-a465-3dc79c56ac07
+
+	measure Rank = IF ( ISINSCOPE ( dim_municipio[rotulo] ), "#" & FORMAT ( RANKX ( ALLSELECTED ( dim_municipio[rotulo] ), [Exposto],, DESC, Dense ), "00" ) )
+		lineageTag: e7da2317-d482-5ac4-b7be-d77a18bebaba
+
+	measure Faixa = VAR t = [% exposto] RETURN SWITCH ( TRUE (), ISBLANK ( t ), BLANK (), t < 0.0001, "0% (não exposto)", t <= 0.3333, "1% a 33%", t <= 0.6666, "34% a 66%", "67% a 100%" )
+		lineageTag: 0a158693-f8b7-50db-a680-a4a1cae7c46c
+
+	measure 'Cor faixa' = VAR t = [% exposto] RETURN SWITCH ( TRUE (), t < 0.0001, "#B8C2BB", t <= 0.3333, "#9BE3D6", t <= 0.6666, "#00A08A", "#122517" )
+		lineageTag: b4f0c584-6f52-5d1a-ad69-48d5c15772a4
+
+	measure Lon = IF ( [Crédito] > 0, AVERAGE ( dim_municipio[lon] ) )
+		formatString: 0.000
+		lineageTag: 8c8dd375-115b-537b-b570-808d6ce14d8a
+
+	measure Lat = IF ( [Crédito] > 0, AVERAGE ( dim_municipio[lat] ) )
+		formatString: 0.000
+		lineageTag: b133c572-f013-5cd6-85b9-b5da998755d4
+
+	measure 'Anos selecionados' = COUNTROWS ( VALUES ( dim_ano[ano] ) )
+		formatString: 0
+		lineageTag: 8fb8be25-81fb-5533-a80a-215509a0ce68
+
+	measure 'Desmate médio (km²)' = DIVIDE ( SUM ( vw_prodes_h3[desmate_km2] ), [Anos selecionados] )
+		formatString: #,0.0
+		lineageTag: c2b9aafe-2680-51ad-89dc-fb7d9fa00e5d
+
+	measure 'Desmate por 1.000 km²' = DIVIDE ( [Desmate médio (km²)], AVERAGE ( vw_prodes_h3[area_km2] ) ) * 1000
+		formatString: #,0.00
+		lineageTag: 7a5c57e4-e45f-573b-adb9-c4e2d2979af3
+
+	measure 'Lon H3' = AVERAGE ( vw_prodes_h3[lon] )
+		formatString: 0.000
+		lineageTag: 18258e5c-4f67-5839-92c9-9ba85910c1c9
+
+	measure 'Lat H3' = AVERAGE ( vw_prodes_h3[lat] )
+		formatString: 0.000
+		lineageTag: 21926ac8-00f2-5cba-bf95-79dc82cc4e9a
+
+	measure 'Cor desmate' = VAR v = [Desmate médio (km²)] RETURN SWITCH ( TRUE (), v < 5, "#E6F7F4", v < 25, "#9BE3D6", v < 75, "#00C2A8", v < 150, "#008B78", "#0E3058" )
+		lineageTag: e3117538-8ce7-527c-892f-307176d84ef0
+
+	measure 'Crédito P1' = CALCULATE ( [Crédito], REMOVEFILTERS ( dim_ano ), dim_ano[periodo] = "2013–2017" )
+		formatString: "R$" #,0
+		lineageTag: 255d0f31-8c33-59cd-b7da-efc5cb392239
+
+	measure 'Exposto P1' = CALCULATE ( [Exposto], REMOVEFILTERS ( dim_ano ), dim_ano[periodo] = "2013–2017" )
+		formatString: "R$" #,0
+		lineageTag: fd478633-0d01-564c-ac93-de763130870e
+
+	measure 'Crédito P2' = CALCULATE ( [Crédito], REMOVEFILTERS ( dim_ano ), dim_ano[periodo] = "2018–2023" )
+		formatString: "R$" #,0
+		lineageTag: 40c59433-d202-58b0-adde-7bc323d40a5c
+
+	measure 'Exposto P2' = CALCULATE ( [Exposto], REMOVEFILTERS ( dim_ano ), dim_ano[periodo] = "2018–2023" )
+		formatString: "R$" #,0
+		lineageTag: e4072296-ca65-55b2-8ae9-293555c584c4
+
+	measure 'Taxa 2013–2017' = DIVIDE ( [Exposto P1], [Crédito P1] )
+		formatString: 0.0%
+		lineageTag: e9ac7726-0612-5c74-a73f-11fc496b4104
+
+	measure 'Taxa 2018–2023' = DIVIDE ( [Exposto P2], [Crédito P2] )
+		formatString: 0.0%
+		lineageTag: e23fb4a3-424b-5a5e-bdae-1d28b6c0306e
+
+	measure 'Exposto 2013–2017 (R$ mi)' = DIVIDE ( [Exposto P1], 1e6 )
+		formatString: #,0.0
+		lineageTag: 038c1226-c6ab-56b5-805a-76afd092986d
+
+	measure 'Exposto 2018–2023 (R$ mi)' = DIVIDE ( [Exposto P2], 1e6 )
+		formatString: #,0.0
+		lineageTag: de4b6a90-869f-5e01-bb49-4f47832b5bd9
+
+	measure 'Variação (R$ mi)' = DIVIDE ( [Exposto P2] - [Exposto P1], 1e6 )
+		formatString: +#,0.0;-#,0.0;0.0
+		lineageTag: fa7f26c8-76d7-54f8-8541-11b09134c181
+
+	measure 'Variação taxa (p.p.)' = IF ( [Crédito P1] + [Crédito P2] > 0, ( COALESCE ( [Taxa 2018–2023], 0 ) - COALESCE ( [Taxa 2013–2017], 0 ) ) * 100 )
+		formatString: +0.0;-0.0;0.0
+		lineageTag: aa1fe37a-708d-5b9d-970e-16a762996bcc
+
+	measure Movimento = VAR e1 = COALESCE ( [Taxa 2013–2017], 0 ) >= 0.5 VAR e2 = COALESCE ( [Taxa 2018–2023], 0 ) >= 0.5 RETURN IF ( HASONEVALUE ( dim_municipio[id_municipio] ) && [Crédito P1] + [Crédito P2] > 0, SWITCH ( TRUE (), NOT e1 && e2, "Entrou na exposição", e1 && NOT e2, "Saiu da exposição", e1 && e2, "Permaneceu exposto", "Permaneceu abaixo de 50%" ) )
+		lineageTag: bf415fa6-d1b8-5e57-ae72-c2af4527335b
+
+	measure Entraram = SUMX ( VALUES ( dim_municipio[id_municipio] ), IF ( COALESCE ( [Taxa 2013–2017], 0 ) < 0.5 && COALESCE ( [Taxa 2018–2023], 0 ) >= 0.5, 1, 0 ) )
+		formatString: 0
+		lineageTag: 7c0c96af-b11b-5722-90d6-7ef0ff47b083
+
+	measure 'Saíram' = SUMX ( VALUES ( dim_municipio[id_municipio] ), IF ( COALESCE ( [Taxa 2013–2017], 0 ) >= 0.5 && COALESCE ( [Taxa 2018–2023], 0 ) < 0.5 && [Crédito P1] + [Crédito P2] > 0, 1, 0 ) )
+		formatString: 0
+		lineageTag: 78b1014a-eac7-59c4-8ed8-f97206f3d9fe
+
+	measure Permaneceram = SUMX ( VALUES ( dim_municipio[id_municipio] ), IF ( COALESCE ( [Taxa 2013–2017], 0 ) >= 0.5 && COALESCE ( [Taxa 2018–2023], 0 ) >= 0.5, 1, 0 ) )
+		formatString: 0
+		lineageTag: f8637a34-f114-5447-8af4-497a4d033b46
+
+	measure 'Lon P1' = IF ( [Crédito P1] > 0, AVERAGE ( dim_municipio[lon] ) )
+		formatString: 0.000
+		lineageTag: c894b2d0-92dd-5e14-ac9f-e7f91cd50407
+
+	measure 'Lat P1' = IF ( [Crédito P1] > 0, AVERAGE ( dim_municipio[lat] ) )
+		formatString: 0.000
+		lineageTag: a6672cbb-c91b-5a23-8871-6156e02f90c5
+
+	measure 'Lon P2' = IF ( [Crédito P2] > 0, AVERAGE ( dim_municipio[lon] ) )
+		formatString: 0.000
+		lineageTag: f70212d1-d662-5f8e-a8af-d01cebc55f3f
+
+	measure 'Lat P2' = IF ( [Crédito P2] > 0, AVERAGE ( dim_municipio[lat] ) )
+		formatString: 0.000
+		lineageTag: 2b8ba629-05bf-5cb0-974f-8ccf06690a0c
+
+	measure 'Cor P1' = VAR v = [Exposto P1] RETURN SWITCH ( TRUE (), v <= 0, "#B8C2BB", v < 5e7, "#9BE3D6", v < 2.5e8, "#00C2A8", v < 1e9, "#008B78", "#122517" )
+		lineageTag: 658a4df3-25b5-5e10-bae2-56543f60c598
+
+	measure 'Cor P2' = VAR v = [Exposto P2] RETURN SWITCH ( TRUE (), v <= 0, "#B8C2BB", v < 5e7, "#9BE3D6", v < 2.5e8, "#00C2A8", v < 1e9, "#008B78", "#122517" )
+		lineageTag: b2ff6464-e141-5746-8693-7f6f235330aa
+
+	measure 'Crédito 2020–2023' = CALCULATE ( [Crédito], REMOVEFILTERS ( dim_ano ), dim_ano[ano] >= 2020 )
+		formatString: "R$" #,0
+		lineageTag: af0dde0a-096b-5ff5-b80e-c83f5a7ab941
+
+	measure 'Exposto 2020–2023' = CALCULATE ( [Exposto], REMOVEFILTERS ( dim_ano ), dim_ano[ano] >= 2020 )
+		formatString: "R$" #,0
+		lineageTag: 91afd5c9-dd45-5841-a6fc-3a96342f6be5
+
+	measure 'Crédito 2020–2023 (R$ mi)' = DIVIDE ( [Crédito 2020–2023], 1e6 )
+		formatString: #,0.0
+		lineageTag: df93309a-3c5a-5d47-8ecf-0df726348dfd
+
+	measure 'Exposto 2020–2023 (R$ mi)' = DIVIDE ( [Exposto 2020–2023], 1e6 )
+		formatString: #,0.0
+		lineageTag: 24169ae0-c522-52e2-b899-e356d9c49048
+
+	measure 'Taxa 2020–2023' = DIVIDE ( [Exposto 2020–2023], [Crédito 2020–2023] )
+		formatString: 0.0%
+		lineageTag: f55895c8-aa3e-5cc3-b61b-202891be7045
+
+	measure 'Participação 2020–2023' = DIVIDE ( [Exposto 2020–2023], CALCULATE ( [Exposto 2020–2023], ALLSELECTED ( dim_municipio ) ) )
+		formatString: 0.0%
+		lineageTag: 5247fe53-51ea-51e0-975f-1917fa6f4dea
+
+	measure 'Rank 2020–2023' = IF ( ISINSCOPE ( dim_municipio[rotulo] ), "#" & FORMAT ( RANKX ( ALLSELECTED ( dim_municipio[rotulo] ), [Exposto 2020–2023],, DESC, Dense ), "00" ) )
+		lineageTag: 44dce492-627a-55da-aa82-dc2bf36fa1f0
+
+	measure '% A-área 2020–2023' = CALCULATE ( [% A-área], REMOVEFILTERS ( dim_ano ), dim_ano[ano] >= 2020 )
+		formatString: 0.0%
+		lineageTag: 2e4285e2-e92f-587b-a53b-b2e553b07a72
+
+	measure '% B 2020–2023' = CALCULATE ( [% B], REMOVEFILTERS ( dim_ano ), dim_ano[ano] >= 2020 )
+		formatString: 0.0%
+		lineageTag: 8ff7fecf-737d-5ce1-a70b-26dcd6ff3d15
+
+	measure 'CPI recente' = 0.17
+		formatString: 0.0%
+		lineageTag: da461c74-4e34-587c-bd89-8de621f069eb
+
+	measure 'CPI desde 2009' = 0.36
+		formatString: 0.0%
+		lineageTag: 095eddef-915d-5622-8d94-618a0bc29c64
+
+	measure Baseline = IF ( SELECTEDVALUE ( ref_cpi_baseline[grupo] ) = "Painel", [% exposto], DIVIDE ( SUM ( ref_cpi_baseline[valor_pct] ), 100 ) )
+		formatString: 0.0%
+		lineageTag: 13698dfb-2fbc-57a8-b0ba-2c115ba7f623
+
+	measure 'Cor baseline' = SWITCH ( SELECTEDVALUE ( ref_cpi_baseline[grupo] ), "Painel", "#00C2A8", "MDCR", "#0E3058", "#B8C2BB" )
+		lineageTag: 6e3eeff6-5dbc-57d7-b26c-cbf57ba13079
+
+	measure 'MDCR (R$ bi)' = DIVIDE ( SUM ( vw_conc_ano[mdcr_amazonia_legal] ), 1e9 )
+		formatString: #,0.0
+		lineageTag: 38bee1d0-3d2c-53cc-b50f-db190d96b31e
+
+	measure 'Ouro (R$ bi)' = DIVIDE ( SUM ( vw_conc_ano[ouro] ), 1e9 )
+		formatString: #,0.0
+		lineageTag: 0990b4e0-9b6d-5a99-8f38-b6fa4643d738
+
+	measure 'Cobertura (% em R$)' = DIVIDE ( SUM ( vw_conc_ano[ouro] ), SUM ( vw_conc_ano[mdcr_amazonia_legal] ) )
+		formatString: 0.0%
+		lineageTag: 6c7be8c9-fe5e-5aa2-9edc-5ffb4b60aa5e
+
+	measure 'Cobertura ouro' = CALCULATE ( [Cobertura (% em R$)], REMOVEFILTERS ( vw_conc_ano ) )
+		formatString: 0.0%
+		lineageTag: 68ce1ece-3c72-560e-8f8d-2c1be8c30653
+
+	measure 'Na ouro (R$ bi)' = DIVIDE ( SUM ( vw_conc_fonte[ouro] ), 1e9 )
+		formatString: #,0.0
+		lineageTag: 928bf6bb-45a5-520e-96f1-899878c7f3ad
+
+	measure 'Fora da ouro (R$ bi)' = DIVIDE ( SUM ( vw_conc_fonte[perda_cobertura] ), 1e9 )
+		formatString: #,0.0
+		lineageTag: 2905aa15-de94-5a82-8753-902518e53013
+
+	measure 'Cobertura UF' = DIVIDE ( SUM ( vw_conc_uf_ano[ouro] ), SUM ( vw_conc_uf_ano[mdcr_amazonia_legal] ) )
+		formatString: 0%
+		lineageTag: 33e4d46f-f90b-5c2b-836e-582028079930
+
+	measure 'Cor cobertura UF' = VAR v = [Cobertura UF] RETURN SWITCH ( TRUE (), v < 0.2, "#F2FBF9", v < 0.4, "#C8F0E9", v < 0.6, "#8EE3D5", v < 0.8, "#3FD1BC", "#00C2A8" )
+		lineageTag: ab966bf1-2f7f-5b39-acf3-21171070a854
+
+	measure '% exposto nas bases' = DIVIDE ( SUM ( vw_conc_exposicao[valor_exposto] ), SUM ( vw_conc_exposicao[valor] ) )
+		formatString: 0.0%
+		lineageTag: a9cacbe3-2b98-5805-9ae1-d964bd9a8654
+
+	measure 'Exposição ouro (período)' = CALCULATE ( [% exposto nas bases], REMOVEFILTERS ( vw_conc_exposicao ), vw_conc_exposicao[base] = "Camada ouro" )
+		formatString: 0.0%
+		lineageTag: bf513b22-72e7-5f63-ad8e-06a6f3b9c66e
+
+	measure 'Exposição MDCR (período)' = CALCULATE ( [% exposto nas bases], REMOVEFILTERS ( vw_conc_exposicao ), vw_conc_exposicao[base] = "Crédito completo (MDCR)" )
+		formatString: 0.0%
+		lineageTag: b6ea171e-99c8-51b0-a3ea-e9c26d2fac48
+
+	measure 'Finalidade crédito' = VAR d = [Def] RETURN CALCULATE ( SUM ( vw_finalidade[valor_nominal] ), vw_finalidade[definicao] = d )
+		formatString: #,0
+		lineageTag: 80beca79-890a-55b8-be9d-b4ce6fce78ed
+
+	measure 'Finalidade exposto' = VAR d = [Def] RETURN CALCULATE ( SUM ( vw_finalidade[valor_exposto] ), vw_finalidade[definicao] = d )
+		formatString: #,0
+		lineageTag: 265b58fb-3058-5f87-8d55-cbedf75ab231
+
+	measure 'Finalidade taxa' = DIVIDE ( [Finalidade exposto], [Finalidade crédito] )
+		formatString: 0.0%
+		lineageTag: 5652e779-ab72-5ca5-98d0-e5d5761de419
+
+	measure 'Finalidade participação' = DIVIDE ( [Finalidade exposto], CALCULATE ( [Finalidade exposto], ALLSELECTED ( vw_finalidade[categoria] ) ) )
+		formatString: 0.0%
+		lineageTag: 8f0ea712-1dba-56d2-9d61-61f96ef6ffe8
+
+	measure 'Porte crédito' = VAR d = [Def] RETURN CALCULATE ( SUM ( vw_porte[valor_nominal] ), vw_porte[definicao] = d )
+		formatString: #,0
+		lineageTag: d947c51d-d60e-5ec2-aca6-e5e178a65f76
+
+	measure 'Porte exposto' = VAR d = [Def] RETURN CALCULATE ( SUM ( vw_porte[valor_exposto] ), vw_porte[definicao] = d )
+		formatString: #,0
+		lineageTag: a31e1cb8-921b-5c64-85f3-7310e6cdaf93
+
+	measure 'Porte taxa' = DIVIDE ( [Porte exposto], [Porte crédito] )
+		formatString: 0.0%
+		lineageTag: e0ad9a9f-949c-5181-816d-3a85c92a56a7
+
+	measure 'Porte participação' = DIVIDE ( [Porte exposto], CALCULATE ( [Porte exposto], ALLSELECTED ( vw_porte[categoria] ) ) )
+		formatString: 0.0%
+		lineageTag: 381f5617-46ab-54e8-a5ec-dc7ef3899542
+
+	measure 'Instituição crédito' = VAR d = [Def] RETURN CALCULATE ( SUM ( vw_instituicao[valor_nominal] ), vw_instituicao[definicao] = d )
+		formatString: #,0
+		lineageTag: 5b2647d8-c340-5070-9224-5ebc2b76497e
+
+	measure 'Instituição exposto' = VAR d = [Def] RETURN CALCULATE ( SUM ( vw_instituicao[valor_exposto] ), vw_instituicao[definicao] = d )
+		formatString: #,0
+		lineageTag: b02fadaa-5ad5-50c1-8da3-6539422f1961
+
+	measure 'Instituição taxa' = DIVIDE ( [Instituição exposto], [Instituição crédito] )
+		formatString: 0.0%
+		lineageTag: beed8259-1fc0-599f-bd07-d10a5f949a0e
+
+	measure 'Instituição participação' = DIVIDE ( [Instituição exposto], CALCULATE ( [Instituição exposto], ALLSELECTED ( vw_instituicao[categoria] ) ) )
+		formatString: 0.0%
+		lineageTag: 0f759ef3-1832-5766-8e13-16142ae319ac
+
+	measure 'Texto crédito' = IF ( [Crédito] > 0, "R$ " & FORMAT ( [Crédito] / 1e9, "#,0.0" ) & " bi", "—" )
+		lineageTag: c6963691-0263-5661-b145-fcfbc08d3918
+
+	measure 'Texto municípios' = FORMAT ( [Municípios], "#,0" ) & " municípios filtrados"
+		lineageTag: 48fdbb7a-7c2c-5f01-a94b-e64fcccd2cbb
+
+	measure 'Texto contratos' = FORMAT ( [Contratos], "#,0" )
+		lineageTag: 0622b1cb-6302-57dc-b214-c24e20ed0198
+
+	measure 'Texto municípios contratos' = FORMAT ( [Municípios], "#,0" ) & " municípios"
+		lineageTag: 9175d696-4cd1-5cd1-9f38-edb7223546d3
+
+	measure 'Texto cobertura' = FORMAT ( [Cobertura ouro], "0.0%" ) & " em R$"
+		lineageTag: e673b5d4-b574-5c04-88ac-e09c52ef6a72
+
+	measure 'Texto P1' = "Exposto: R$ " & FORMAT ( [Exposto P1] / 1e9, "#,0.0" ) & " bi"
+		lineageTag: e5316aa4-f3a7-5e49-b4ca-a295ede85e72
+
+	measure 'Texto P2' = VAR d = ( [Taxa 2018–2023] - [Taxa 2013–2017] ) * 100 RETURN "Exposto: R$ " & FORMAT ( [Exposto P2] / 1e9, "#,0.0" ) & " bi (" & IF ( d >= 0, "+", "" ) & FORMAT ( d, "0.0" ) & " p.p.)"
+		lineageTag: 0c3da845-0466-54c8-9a36-e4a8dc54e747
+
+	measure 'Texto permaneceram' = FORMAT ( [Permaneceram], "0" ) & " permaneceram expostos"
+		lineageTag: 2b09cecd-1c71-5e64-802b-9b179080eaf4
+
+	measure 'Título top 15' = "Top 15 municípios por R$ exposto · agregado 2020 a 2023 (" & [Def nome] & ")"
+		lineageTag: c03792ae-4f24-5af1-9dbf-291af91987ab
+
+	measure 'Título UF' = "Parcela exposta por UF entre os dois períodos · regra " & [Def]
+		lineageTag: 93509d5d-2ab3-53d6-9dec-ffb64ec5c239
+
+	column x
+		dataType: int64
+		isHidden
+		lineageTag: e8b76e8d-28a2-57b6-b662-e1a070248f27
+		summarizeBy: none
+		sourceColumn: x
+
+		annotation SummarizationSetBy = User
+
+	partition Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(type table [x = Int64.Type], {})
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table

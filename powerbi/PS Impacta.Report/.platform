@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "PS Impacta"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "651cfddc-6d9e-5868-9f1c-dc17f867bece"
+  }
+}

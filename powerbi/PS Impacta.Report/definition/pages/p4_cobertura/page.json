@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "p4_cobertura",
+  "displayName": "Cobertura e CPI",
+  "displayOption": "FitToWidth",
+  "height": 1110,
+  "width": 1440
+}

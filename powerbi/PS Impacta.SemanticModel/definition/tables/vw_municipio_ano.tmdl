@@ -1,0 +1,85 @@
+table vw_municipio_ano
+	lineageTag: 1ec522c2-62d5-5e2c-b151-fb9544af9de7
+
+	column id_municipio
+		dataType: string
+		isHidden
+		lineageTag: 62068065-9a93-546d-85d9-a5e9218bb820
+		summarizeBy: none
+		sourceColumn: id_municipio
+
+		annotation SummarizationSetBy = User
+
+	column ano
+		dataType: int64
+		isHidden
+		lineageTag: efae7eb2-3191-5de7-8fbb-08e41e865319
+		summarizeBy: none
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = User
+
+	column valor_nominal
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4d5b0658-6d18-56f2-b03d-1defbeab5003
+		summarizeBy: none
+		sourceColumn: valor_nominal
+
+		annotation SummarizationSetBy = User
+
+	column contratos
+		dataType: int64
+		lineageTag: b8235a8d-6030-557f-b39e-61bbff17b449
+		summarizeBy: none
+		sourceColumn: contratos
+
+		annotation SummarizationSetBy = User
+
+	column exposto_a_area
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 819f15b1-a07a-5708-8fd5-2843c54f9df4
+		summarizeBy: none
+		sourceColumn: exposto_a_area
+
+		annotation SummarizationSetBy = User
+
+	column exposto_a
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 1fc0ca6e-24ee-59e9-98e1-75c67b4f9c04
+		summarizeBy: none
+		sourceColumn: exposto_a
+
+		annotation SummarizationSetBy = User
+
+	column exposto_b
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 355b6b9c-75e2-5350-8ded-b94101bae0a1
+		summarizeBy: none
+		sourceColumn: exposto_b
+
+		annotation SummarizationSetBy = User
+
+	column exposto_a_amz
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 6f4f94f8-a257-51f2-af49-e74937bcef54
+		summarizeBy: none
+		sourceColumn: exposto_a_amz
+
+		annotation SummarizationSetBy = User
+
+	partition vw_municipio_ano = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "vw_municipio_ano.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"id_municipio", "ano", "valor_nominal", "contratos", "exposto_a_area", "exposto_a", "exposto_b", "exposto_a_amz"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"id_municipio", type text}, {"ano", Int64.Type}, {"valor_nominal", type number}, {"contratos", Int64.Type}, {"exposto_a_area", type number}, {"exposto_a", type number}, {"exposto_b", type number}, {"exposto_a_amz", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

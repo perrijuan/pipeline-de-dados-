@@ -1,0 +1,47 @@
+table ref_cpi_diferencas
+	lineageTag: e49a75af-78ed-55ce-be75-97827d14e46f
+
+	column ordem
+		dataType: int64
+		lineageTag: 2454d0d9-b20d-5411-ae39-02af40689cef
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	column dimensao
+		dataType: string
+		lineageTag: 72a7f208-2cae-539e-a2f5-8ea9f2102acf
+		summarizeBy: none
+		sourceColumn: dimensao
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	column este_painel
+		dataType: string
+		lineageTag: fa0e4188-c2c0-5778-90d2-dd942c0fa9d7
+		summarizeBy: none
+		sourceColumn: este_painel
+
+		annotation SummarizationSetBy = User
+
+	column referencia_cpi
+		dataType: string
+		lineageTag: a2c6baf1-b14f-570d-9952-7e239c61e049
+		summarizeBy: none
+		sourceColumn: referencia_cpi
+
+		annotation SummarizationSetBy = User
+
+	partition ref_cpi_diferencas = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "ref_cpi_diferencas.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"ordem", "dimensao", "este_painel", "referencia_cpi"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"ordem", Int64.Type}, {"dimensao", type text}, {"este_painel", type text}, {"referencia_cpi", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

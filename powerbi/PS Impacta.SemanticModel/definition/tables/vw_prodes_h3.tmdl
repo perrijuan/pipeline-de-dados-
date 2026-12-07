@@ -1,0 +1,75 @@
+table vw_prodes_h3
+	lineageTag: 8ff93d18-a38c-54d6-aa03-7d5e7211236d
+
+	column h3_cell
+		dataType: string
+		lineageTag: f54e2a76-9a47-5fa0-9079-1b85390aa23a
+		summarizeBy: none
+		sourceColumn: h3_cell
+
+		annotation SummarizationSetBy = User
+
+	column ano
+		dataType: int64
+		isHidden
+		lineageTag: fa779f5f-4b28-5f2f-bf1a-7c81448e9976
+		summarizeBy: none
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = User
+
+	column desmate_km2
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 93f9fffa-2341-5498-8a10-eb2f2dd06b52
+		summarizeBy: none
+		sourceColumn: desmate_km2
+
+		annotation SummarizationSetBy = User
+
+	column area_km2
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 30f9890e-bc2e-5b8d-85d4-887ba3aeac13
+		summarizeBy: none
+		sourceColumn: area_km2
+
+		annotation SummarizationSetBy = User
+
+	column n_poligonos
+		dataType: int64
+		lineageTag: ba1c76c3-3a3e-56ca-9605-87f9193fd693
+		summarizeBy: none
+		sourceColumn: n_poligonos
+
+		annotation SummarizationSetBy = User
+
+	column lat
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 819b26ad-5424-5894-99dc-672faa6c68f1
+		summarizeBy: none
+		sourceColumn: lat
+
+		annotation SummarizationSetBy = User
+
+	column lon
+		dataType: double
+		formatString: #,0.00
+		lineageTag: cf9014d0-1d99-5864-8c5e-faa75fb4567d
+		summarizeBy: none
+		sourceColumn: lon
+
+		annotation SummarizationSetBy = User
+
+	partition vw_prodes_h3 = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "vw_prodes_h3.parquet")),
+				    Colunas = Table.SelectColumns(Fonte, {"h3_cell", "ano", "desmate_km2", "area_km2", "n_poligonos", "lat", "lon"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"h3_cell", type text}, {"ano", Int64.Type}, {"desmate_km2", type number}, {"area_km2", type number}, {"n_poligonos", Int64.Type}, {"lat", type number}, {"lon", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
