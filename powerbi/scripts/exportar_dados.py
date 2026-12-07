@@ -106,12 +106,20 @@ etapas.update()
 
 chave = ["id_municipio", "ano"]
 m = mart("exposicao", "fato_municipio_ano", [
-    *chave, "definicao", "ano_prodes_ref", "valor_nominal", "contratos", "valor_exposto",
+    *chave, "definicao", "ano_prodes_ref", "valor_nominal", "valor_exposto",
 ])
 if m.duplicated([*chave, "definicao", "ano_prodes_ref"]).any():
     raise ValueError("Chave município, ano, ciclo e definição duplicada na ouro")
-m = m.groupby([*chave, "definicao"], as_index=False)[["valor_nominal", "contratos", "valor_exposto"]].sum()
-base = m[m["definicao"] == "A-área"][chave + ["valor_nominal", "contratos"]]
+m = m.groupby([*chave, "definicao"], as_index=False)[["valor_nominal", "valor_exposto"]].sum()
+base = m[m["definicao"] == "A-área"][chave + ["valor_nominal"]]
+contratos_municipio_ano = pd.read_parquet(
+    OURO / "credito_mun_ano.parquet",
+    columns=[*chave, "contratos"],
+    filters=[("total_finalidades", "==", True)],
+)
+base = base.merge(contratos_municipio_ano, on=chave, how="left", validate="one_to_one")
+if base["contratos"].isna().any():
+    raise ValueError("Contratos por município e ano ausentes na ouro")
 exp = m.pivot(index=chave, columns="definicao", values="valor_exposto").rename(columns=COD_COLUNA)
 vw = base.join(exp[list(COD_COLUNA.values())], on=chave, validate="one_to_one")
 if vw[list(COD_COLUNA.values())].isna().any().any() or len(vw) != len(exp):
@@ -157,6 +165,18 @@ u = mart("cobertura", "uf_ano")
 a = u.groupby("ano", as_index=False)[["mdcr_amazonia_legal", "ouro"]].sum()
 a["perda_cobertura"] = a["mdcr_amazonia_legal"] - a["ouro"]
 a["cobertura_ouro_pct"] = 100 * a["ouro"] / a["mdcr_amazonia_legal"]
+contagem = pd.read_parquet(
+    OURO / "cobertura.parquet",
+    columns=["ano", "contratos_no_universo"],
+    filters=[("dimensao", "==", "total")],
+).rename(columns={"contratos_no_universo": "contratos_distintos"})
+contratos_por_ano = contagem.loc[contagem["ano"].notna()].astype({"ano": "int64"})
+total_distinto = contagem.loc[contagem["ano"].isna(), "contratos_distintos"].item()
+if contratos_por_ano["contratos_distintos"].sum() != total_distinto:
+    raise ValueError("A contagem distinta anual não soma o total do período")
+a = a.merge(contratos_por_ano, on="ano", how="left", validate="one_to_one")
+if a["contratos_distintos"].isna().any():
+    raise ValueError("Contagem de contratos distintos ausente para um ano da MDCR")
 salvar(a, "vw_conc_ano")
 f = mart("cobertura", "fonte").sort_values(["perda_cobertura", "id_fonte_recurso"], ascending=[False, True]).head(8)
 f["fonte"] = f["descricao"].str.split(" - ").str[0].str.title()

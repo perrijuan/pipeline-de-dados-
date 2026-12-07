@@ -23,7 +23,7 @@ Substitua o caminho pelo caminho visto pelo Windows. O gerador recria as defini�
 ## Dados e filtros
 
 - **Espacial e Temporal.** `exposicao.fato_municipio_ano` alimenta 8.139 pares município-ano no arquivo de referência. O exportador soma os ciclos Prodes dentro de cada ano e grava as cinco definições em colunas. As dimensões vêm de `dim.*`. O GeoJSON dos municípios e a grade de desmatamento H3 vêm de `app/dados`.
-- **Recortes.** `exposicao.recortes` alimenta três gráficos com totais próprios. Os filtros de finalidade, porte e instituição atuam em seu respectivo gráfico.
+- **Recortes.** `exposicao.recortes` alimenta três gráficos com totais próprios. Os filtros de finalidade, porte e instituição atuam em seu respectivo gráfico. O cartão de contratos distintos usa a contagem anual da ouro e acompanha o intervalo de anos.
 - **Cobertura e CPI.** As views `cobertura.uf_ano` e `cobertura.fonte` alimentam os totais; a série de exposição sobre a MDCR vem de `data/ouro/conciliacao/exposicao.csv`. Os resultados municipais usados na comparação têm janela fixa de 2020 a 2023. A publicação da CPI cobre 2020 a 2024.
 - **Linha do tempo.** O intervalo de anos está sincronizado nas páginas e filtra as tabelas anuais. Os comparativos de períodos fixos e o gráfico agregado por fonte têm o período indicado no título.
 

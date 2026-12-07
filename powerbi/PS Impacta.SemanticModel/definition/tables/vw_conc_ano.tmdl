@@ -45,13 +45,21 @@ table vw_conc_ano
 
 		annotation SummarizationSetBy = User
 
+	column contratos_distintos
+		dataType: int64
+		lineageTag: fac204bf-d710-52e9-ab99-203f736f84cd
+		summarizeBy: none
+		sourceColumn: contratos_distintos
+
+		annotation SummarizationSetBy = User
+
 	partition vw_conc_ano = m
 		mode: import
 		source =
 				let
 				    Fonte = Parquet.Document(File.Contents(PastaDados & "vw_conc_ano.parquet")),
-				    Colunas = Table.SelectColumns(Fonte, {"ano", "mdcr_amazonia_legal", "ouro", "perda_cobertura", "cobertura_ouro_pct"}),
-				    Tipos = Table.TransformColumnTypes(Colunas, {{"ano", Int64.Type}, {"mdcr_amazonia_legal", type number}, {"ouro", type number}, {"perda_cobertura", type number}, {"cobertura_ouro_pct", type number}})
+				    Colunas = Table.SelectColumns(Fonte, {"ano", "mdcr_amazonia_legal", "ouro", "perda_cobertura", "cobertura_ouro_pct", "contratos_distintos"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"ano", Int64.Type}, {"mdcr_amazonia_legal", type number}, {"ouro", type number}, {"perda_cobertura", type number}, {"cobertura_ouro_pct", type number}, {"contratos_distintos", Int64.Type}})
 				in
 				    Tipos
 

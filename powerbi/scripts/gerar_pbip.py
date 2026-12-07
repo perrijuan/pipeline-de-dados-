@@ -54,7 +54,7 @@ TABELAS = {
     "vw_porte": [("definicao", "string"), ("ano", "int64"), ("categoria", "string"), ("valor_nominal", "double"), ("valor_exposto", "double")],
     "vw_instituicao": [("definicao", "string"), ("ano", "int64"), ("categoria", "string"), ("valor_nominal", "double"), ("valor_exposto", "double")],
     "vw_prodes_h3": [("h3_cell", "string"), ("ano", "int64"), ("desmate_km2", "double"), ("area_km2", "double"), ("n_poligonos", "int64"), ("lat", "double"), ("lon", "double")],
-    "vw_conc_ano": [("ano", "int64"), ("mdcr_amazonia_legal", "double"), ("ouro", "double"), ("perda_cobertura", "double"), ("cobertura_ouro_pct", "double")],
+    "vw_conc_ano": [("ano", "int64"), ("mdcr_amazonia_legal", "double"), ("ouro", "double"), ("perda_cobertura", "double"), ("cobertura_ouro_pct", "double"), ("contratos_distintos", "int64")],
     "vw_conc_fonte": [("ordem", "int64"), ("id_fonte_recurso", "string"), ("fonte", "string"), ("ouro", "double"), ("perda_cobertura", "double"), ("cobertura_ouro_pct", "double")],
     "vw_conc_uf_ano": [("ano", "int64"), ("sigla_uf", "string"), ("mdcr_amazonia_legal", "double"), ("ouro", "double"), ("cobertura_ouro_pct", "double")],
     "vw_conc_exposicao": [("base", "string"), ("ano", "int64"), ("valor", "double"), ("valor_exposto", "double"), ("exposto_pct", "double")],
@@ -101,7 +101,7 @@ MEDIDAS: list[tuple[str, str, str]] = [
     ("% B", f"DIVIDE ( SUM ( {F}[exposto_b] ), [Crédito] )", "0.0%"),
     ("% A-Amz", f"DIVIDE ( SUM ( {F}[exposto_a_amz] ), [Crédito] )", "0.0%"),
     ("% CPI-municipal", f"DIVIDE ( SUM ( {F}[exposto_cpi_municipal] ), [Crédito] )", "0.0%"),
-    ("Contratos", f"SUM ( {F}[contratos] )", "#,0"),
+    ("Contratos", "SUM ( vw_conc_ano[contratos_distintos] )", "#,0"),
     ("Municípios", f"DISTINCTCOUNT ( {F}[id_municipio] )", "#,0"),
     ("Crédito (R$ bi)", "DIVIDE ( [Crédito], 1e9 )", "#,0.0"),
     ("Exposto (R$ mi)", "DIVIDE ( [Exposto], 1e6 )", "#,0.0"),
@@ -694,7 +694,7 @@ def pagina_recortes() -> Pagina:
     kpis(p, Y0, [
         ("k_cred", cartao("Texto crédito", "CRÉDITO TOTAL", "Valores nominais no período", cor=DARK)),
         ("k_exp", cartao("% exposto", "EXPOSIÇÃO ATIVA", subtitulo_medida="Def nome", cor=TEAL)),
-        ("k_contr", cartao("Texto contratos", "CONTRATOS", subtitulo_medida="Texto municípios contratos", cor=NAVY)),
+        ("k_contr", cartao("Texto contratos", "CONTRATOS DISTINTOS", subtitulo_medida="Texto municípios contratos", cor=NAVY)),
         ("k_cob", cartao("Texto cobertura", "COBERTURA NA OURO", "Frente à MDCR, em R$", cor="#6B7280")),
     ])
     y = Y0 + 105

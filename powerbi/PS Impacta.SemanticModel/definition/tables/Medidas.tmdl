@@ -42,7 +42,7 @@ table Medidas
 		formatString: 0.0%
 		lineageTag: 9b4221eb-b768-5fa2-803b-3a6dd7985812
 
-	measure Contratos = SUM ( vw_municipio_ano[contratos] )
+	measure Contratos = SUM ( vw_conc_ano[contratos_distintos] )
 		formatString: #,0
 		lineageTag: 0cc1e9b1-0cc0-5dab-bb15-106f4a601b19
 
