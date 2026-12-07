@@ -177,6 +177,9 @@ def _filtrar(anos=None, finalidade=None, porte=None, instituicao=None) -> pd.Dat
     df = base()
     if anos:
         df = df[df["ano"].between(int(anos[0]), int(anos[1]))]
+    if not USANDO_MOCK:
+        # A ouro real não traz finalidade, porte e instituição por município: esses filtros valem só nos recortes.
+        return df
     if finalidade:
         df = df[df["finalidade"].isin(finalidade)]
     if porte:
@@ -270,7 +273,7 @@ def por_dimensao(df: pd.DataFrame, col_dim: str, definicao: str) -> pd.DataFrame
 
 def por_ano(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty:
-        return pd.DataFrame(columns=["ano", "credito", "area", "sensibilidade", "limiar"])
+        return pd.DataFrame(columns=["ano", "credito", "area", "sensibilidade", "limiar", "amz"])
     rows = []
     for ano, g in df.groupby("ano"):
         rows.append(
@@ -280,6 +283,7 @@ def por_ano(df: pd.DataFrame) -> pd.DataFrame:
                 "area": exposicao_pct(g, "area"),
                 "sensibilidade": exposicao_pct(g, "sensibilidade"),
                 "limiar": exposicao_pct(g, "limiar"),
+                "amz": exposicao_pct(g, "amz"),
             }
         )
     return pd.DataFrame(rows).sort_values("ano")

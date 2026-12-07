@@ -32,3 +32,9 @@ python app/app.py
 ## Uso de IA
 
 Veja [`app/USO_DE_IA.md`](app/USO_DE_IA.md) para detalhes sobre o bloco experimental de RAG (desligado por padrão, separado da leitura auditável e sem chaves versionadas).
+
+## Novidades do painel (data-view)
+- **5 abas na ordem do case**: 1. Quanto e onde? · 2. Sobre qual crédito? · 3. Quando e quem financia? · 4. A fronteira mudou? · 5. Como se compara e o que significa?
+- **Modo escuro**: chave "Modo escuro" no cabeçalho.
+- **Gerar Power BI**: baixa um zip do recorte atual (anos e definição) com schema estrela (`fato_credito_municipio_ano`, `dim_municipio`, `dim_tempo`, `dim_definicao`), views (`vw_municipio`, `vw_ano`, `vw_uf`) e um `LEIA-ME.md` com o diagrama e a medida DAX. Sem IA e sem notícias. Código em `app/powerbi_export.py`.
+- **Filtros**: na ouro real, finalidade, porte e instituição valem só nos recortes, porque a ouro não traz essas aberturas por município. Todas as combinações de abas, anos, filtros e as quatro definições (incluindo A-Amz) foram testadas.

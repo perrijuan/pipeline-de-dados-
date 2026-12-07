@@ -14,3 +14,12 @@
 .capitulo .resposta { font-size:12.5px; color:#333; margin-top:2px; }
 .gg-card { background:#fff; border:1px solid #DCE5D8; border-radius:6px; padding:6px; }
 .gg-card img { width:100%; height:auto; display:block; }
+
+/* Modo escuro */
+body.dark, body.dark #app-root { background:#0f1a14 !important; color:#e6efe9 !important; }
+body.dark .card, body.dark .chapter, body.dark .tab-content, body.dark .bg-white, body.dark .bg-light { background:#16251c !important; color:#e6efe9 !important; border-color:#2a3d31 !important; }
+body.dark .tab, body.dark .Select-control, body.dark .dropdown, body.dark input { background:#16251c !important; color:#e6efe9 !important; }
+body.dark .text-muted, body.dark small { color:#9fb3a6 !important; }
+body.dark .js-plotly-plot .main-svg { background:transparent !important; }
+body.dark .js-plotly-plot text { fill:#e6efe9 !important; }
+body.dark a { color:#7fd6c2; }

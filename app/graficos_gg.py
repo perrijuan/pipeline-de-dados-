@@ -121,7 +121,9 @@ def cobertura_uf_mdcr(u: pd.DataFrame) -> go.Figure:
 def exposicao_bases(e: pd.DataFrame) -> go.Figure:
     fig = go.Figure()
     nomes = {"mdcr_amazonia_legal": ("Crédito completo (MDCR)", NAVY), "ouro": ("Camada ouro", TEAL)}
-    for b, x in e[e["ano"].astype(str).str.isdigit()].groupby("base"):
+    e = e[pd.to_numeric(e["ano"], errors="coerce").notna()].copy()
+    e["ano"] = e["ano"].astype(float).astype(int)
+    for b, x in e.groupby("base"):
         n, c = nomes.get(b, (b, MUTED))
         fig.add_scatter(x=x["ano"].astype(int), y=x["exposto_pct"], name=n, mode="lines+markers", line=dict(color=c, width=3), hovertemplate="%{y:.1f}%")
     fig.update_yaxes(range=[0, 100], ticksuffix="%")

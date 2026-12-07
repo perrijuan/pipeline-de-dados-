@@ -405,8 +405,10 @@ def _bloco_leitura_auditavel(mun: pd.DataFrame, df: pd.DataFrame, sel_id: str | 
 
 
 app.layout = html.Div(
-    [
+    id="app-root",
+    children=[
         dcc.Store(id="store-mun-sel", data=None),
+        dcc.Download(id="dl-pbi"),
         dcc.Download(id="dl-csv"),
         dcc.Download(id="dl-geojson"),
         html.Div(
@@ -439,6 +441,8 @@ app.layout = html.Div(
                             className="badge me-2 px-2 py-1",
                             style={"backgroundColor": "rgba(18,37,23,0.88)", "color": "#8EE0B0", "border": "1px solid #8EE0B0", "fontSize": "10.5px"},
                         ),
+                        dbc.Switch(id="sw-dark", label="Modo escuro", value=False, className="me-3 d-inline-block", style={"color": "#fff", "fontSize": "11px"}),
+                        dbc.Button("Gerar Power BI", id="btn-pbi", size="sm", outline=True, color="light", className="me-2", style={"fontSize": "11px", "backgroundColor": "rgba(18,37,23,0.6)"}),
                         dbc.Button("Exportar CSV", id="btn-csv", size="sm", outline=True, color="light", className="me-2", style={"fontSize": "11px", "backgroundColor": "rgba(18,37,23,0.6)"}),
                         dbc.Button("Exportar GeoJSON", id="btn-geojson", size="sm", style={"backgroundColor": IMP_TEAL, "color": IMP_DARK, "border": "none", "fontWeight": "700", "fontSize": "11px"}),
                     ],
@@ -472,11 +476,11 @@ app.layout = html.Div(
                 id="tabs-principais",
                 value="tab-mapa",
                 children=[
-                    dcc.Tab(label="1. Onde está o crédito exposto?", value="tab-mapa", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
-                    dcc.Tab(label="2. A fronteira se moveu?", value="tab-espaco-temporal", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
-                    dcc.Tab(label="3. Como evoluiu e quem financia?", value="tab-scorecard", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
-                    dcc.Tab(label="4. Como se compara ao baseline do case?", value="tab-cpi", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
-                    dcc.Tab(label="5. Até onde dá para confiar?", value="tab-nota", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
+                    dcc.Tab(label="1. Quanto e onde?", value="tab-mapa", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
+                    dcc.Tab(label="2. Sobre qual crédito?", value="tab-nota", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
+                    dcc.Tab(label="3. Quando e quem financia?", value="tab-scorecard", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
+                    dcc.Tab(label="4. A fronteira mudou?", value="tab-espaco-temporal", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
+                    dcc.Tab(label="5. Como se compara e o que significa?", value="tab-cpi", style={"padding": "8px 14px", "fontWeight": "600", "fontSize": "12px"}, selected_style={"padding": "8px 14px", "fontWeight": "700", "fontSize": "12px", "borderTop": f"3px solid {IMP_TEAL}", "color": IMP_DARK}),
                 ],
                 colors={"border": IMP_BORDER, "primary": IMP_TEAL, "background": "#FFFFFF"},
             ),
@@ -641,14 +645,14 @@ def _capitulo(aba, df, mun, definicao, fin, porte, inst):
     elif aba == "tab-mapa":
         top10 = float(mun.head(10)["participacao_exp_pct"].sum())
         lider = mun.iloc[0]
-        rot = "CAPÍTULO 1 · ONDE · PERGUNTAS ESPACIAIS 1 E 2"
-        perg = "Onde está o crédito e em quais municípios coincidem muito crédito e muito desmatamento recente?"
+        rot = "CAPÍTULO 1 · QUANTO E ONDE · PERGUNTA CENTRAL E ESPACIAIS 1 E 2"
+        perg = "Quanto do crédito rural vai para municípios com desmatamento, e onde?"
         resp = (f"{d.pct(taxa)} do crédito do recorte ({d.brl(df['valor_nominal'].sum())}) foi para municípios com desmatamento recente ({regra}). "
                 f"Os 10 municípios com mais crédito exposto concentram {d.pct(top10)} do total exposto; o primeiro é {lider['nome_municipio']} ({lider['sigla_uf']}){sufixo}.")
     elif aba == "tab-espaco-temporal":
         _, _, _, r = d.comparar_periodos(d.filtrar([2013, 2023], fin, porte, inst), definicao, p2=(2018, 2023))
         sentido = "subiu" if r["taxa_p2"] > r["taxa_p1"] else "caiu"
-        rot = "CAPÍTULO 2 · A FRONTEIRA · PERGUNTAS ESPACIAIS 1, 3 E 4"
+        rot = "CAPÍTULO 4 · A FRONTEIRA · PERGUNTAS ESPACIAIS 1, 3 E 4"
         perg = "Como o mapa muda entre 2013 a 2017 e 2018 a 2023, e quais municípios entraram ou saíram da exposição?"
         resp = (f"A parcela exposta {sentido} de {d.pct(r['taxa_p1'])} para {d.pct(r['taxa_p2'])}; "
                 f"{r['n_entrou']} municípios entraram na exposição e {r['n_saiu']} saíram{sufixo}.")
@@ -656,18 +660,18 @@ def _capitulo(aba, df, mun, definicao, fin, porte, inst):
         s = d.por_ano(df)
         a0, a1 = s.iloc[0], s.iloc[-1]
         t_fin = d.por_dimensao(df, "finalidade", definicao).sort_values("participacao_exp_pct", ascending=False).iloc[0]
-        rot = "CAPÍTULO 3 · O DINHEIRO E QUEM FINANCIA · PERGUNTAS TEMPORAIS 1, 2 E 3"
+        rot = "CAPÍTULO 3 · QUANDO E QUEM FINANCIA · PERGUNTAS TEMPORAIS 1, 2 E 3"
         perg = "Quanto crédito foi contratado por ano, que parcela foi exposta e isso mudou por finalidade, porte e instituição?"
         resp = (f"O crédito anual foi de {d.brl(a0['credito'])} em {int(a0['ano'])} para {d.brl(a1['credito'])} em {int(a1['ano'])} (nominal), "
                 f"e a parcela exposta foi de {d.pct(a0[definicao])} para {d.pct(a1[definicao])}. "
                 f"{t_fin['categoria']} responde por {d.pct(t_fin['participacao_exp_pct'])} do crédito exposto{sufixo}.")
     elif aba == "tab-cpi":
-        rot = "CAPÍTULO 4 · E DAÍ · BASELINE DO CASE"
-        perg = "Como a resposta do painel se compara ao baseline do case (CPI)?"
+        rot = "CAPÍTULO 5 · COMO SE COMPARA E O QUE SIGNIFICA · BASELINE DO CASE"
+        perg = "Como isso se compara ao baseline do case (CPI), e o que significa?"
         resp = (f"Este recorte dá {d.pct(taxa)}{sufixo}; na ouro real a regra de área dá 76,2% (73,8% na MDCR completa), contra 36%, 17% e 7% da CPI. "
-                "A medida municipal é maior porque o município inteiro conta como exposto: é um teto territorial, não a responsabilidade do tomador, e não é diretamente comparável.")
+                "A medida municipal é maior porque o município inteiro conta como exposto: é um teto territorial, não a responsabilidade do tomador, e não é diretamente comparável. O resultado mostra associação entre crédito e desmatamento, não causa.")
     else:
-        rot = "CAPÍTULO 5 · CONFIANÇA · PERGUNTA TEMPORAL 4"
+        rot = "CAPÍTULO 2 · SOBRE QUAL CRÉDITO · PERGUNTA TEMPORAL 4"
         perg = "Quanto do crédito das nove UFs a camada ouro enxerga em cada ano?"
         resp = ("Na conciliação com a MDCR, a ouro enxerga 43,8% do crédito em R$ no período, caindo de 62,1% em 2013 para 31,1% em 2023.")
         if not d.USANDO_MOCK:
@@ -1296,6 +1300,29 @@ def _aquecer_views():
 
 import threading
 threading.Thread(target=_aquecer_views, daemon=True).start()
+
+
+app.clientside_callback(
+    "function(v){document.body.classList.toggle('dark', !!v); return v ? 'dark' : '';}",
+    Output("app-root", "className"),
+    Input("sw-dark", "value"),
+)
+
+
+@app.callback(
+    Output("dl-pbi", "data"),
+    Input("btn-pbi", "n_clicks"),
+    State("f-anos", "value"),
+    State("f-fin", "value"),
+    State("f-porte", "value"),
+    State("f-inst", "value"),
+    State("f-def", "value"),
+    prevent_initial_call=True,
+)
+def exportar_powerbi(_, anos, fin, porte, inst, definicao):
+    import powerbi_export
+    return dcc.send_bytes(powerbi_export.gerar_zip(anos, fin, porte, inst, definicao), f"ps_impacta_powerbi_{anos[0]}_{anos[1]}.zip")
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8050"))
