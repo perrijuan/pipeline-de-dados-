@@ -89,5 +89,57 @@
       "excesso_ouro": "Soma do excesso da ouro sobre a MDCR nessas células, R$.",
       "quantis_cobertura_pct": "Quantis 10, 25, 50, 75 e 90% da cobertura municipal, %."
     }
+  },
+  "marts": {
+    "_sobre": "Views de ouro/marts.py em data/ouro/marts.duckdb e data/ouro/marts/<schema>/<view>.parquet, em estrela: dim (dimensões compartilhadas) + 3 marts (exposicao, cobertura, referencia). Exposição é TERRITORIAL: o crédito conta como exposto quando o município passa o limiar; não diz que a operação ou o imóvel desmatou. Universo: Sicor com município identificado, Amazônia Legal, 2013–2023; cobre 43,8% da MDCR do BCB no período. Dimensões (finalidade, porte, instituição) não se cruzam porque a fonte não as cruza.",
+    "tabelas": {
+      "dim.municipio": "Município: nome, UF, flags Prodes/Amazônia e área (km²).",
+      "dim.ano": "Ano 2013–2023: período (2013-2017 / 2018-2023), janela da CPI (2020–2023) e fator médio IPCA para jul/2024.",
+      "dim.definicao": "As 5 definições de exposição, com descrição.",
+      "dim.categoria": "Categorias de finalidade, porte e instituição.",
+      "dim.universo": "Texto do universo e cobertura da ouro sobre a MDCR (%).",
+      "exposicao.fato_municipio_ano": "Município × ano × definição × ciclo Prodes de referência: crédito nominal e real, exposto, não exposto, fora do bioma e indicadores de qualidade.",
+      "exposicao.recortes": "Definição × ano × dimensão × categoria: crédito e exposto, nominal e real, e participação. Cada dimensão soma o total.",
+      "exposicao.sensibilidade": "Curva do % exposto conforme o limiar.",
+      "cobertura.uf_ano": "UF × ano: ouro contra a MDCR (cópia de conciliacao/uf_ano.csv).",
+      "cobertura.fonte": "Fonte de recurso: o que a ouro alcança (cópia de conciliacao/fonte.csv).",
+      "cobertura.municipio_ano": "Município × ano: ouro contra a MDCR, perda e % de cobertura.",
+      "cobertura.qualidade_ano": "Ano: células e R$ sem dado do Prodes, com desmatamento zero, fora do bioma e sem MDCR (definição A-área).",
+      "referencia.serie_anual": "Ano × definição: crédito e exposto, nominal e real, % exposto nos dois.",
+      "referencia.comparacao_cpi": "Definição: 2020–2023 em R$ de jul/2024, para comparar com a CPI.",
+      "referencia.fronteira": "Município × definição: R$ exposto real em 2013–2017 e 2018–2023 e a variação.",
+      "referencia.concentracao": "Ano: % do crédito nos 10 e nos 50 maiores municípios."
+    },
+    "colunas": {
+      "periodo": "2013-2017 ou 2018-2023.",
+      "janela_cpi": "Verdadeiro para 2020–2023, a janela da CPI.",
+      "fator_medio_jul2024": "Média mensal do fator IPCA que leva o valor a R$ de jul/2024.",
+      "descricao": "Descrição da definição de exposição.",
+      "dimensao": "finalidade, porte ou instituicao.",
+      "categoria": "Valor da dimensão.",
+      "universo": "Texto do universo da análise.",
+      "cobertura_mdcr_pct": "% do valor da MDCR que a ouro alcança.",
+      "valor_exposto_real_jul2024": "Crédito exposto em R$ de jul/2024 (IPCA).",
+      "valor_nao_exposto": "Crédito de municípios abaixo do limiar, R$ nominais.",
+      "valor_fora_do_bioma": "Crédito fora do bioma da definição (A-Amz), R$ nominais.",
+      "prodes_situacao": "sem_dado (município sem Prodes no ciclo), zero (desmatamento zero) ou positivo.",
+      "desmatamento_ciclo_km2": "Desmatamento do município no ciclo Prodes de referência, km².",
+      "tem_fora_do_bioma": "Verdadeiro se parte do crédito ficou fora do bioma.",
+      "participacao_pct": "% da categoria no crédito da definição, ano e dimensão.",
+      "valor_mdcr": "Valor da MDCR no município e ano, R$.",
+      "ouro_acima_mdcr": "Verdadeiro se a ouro passa a MDCR em mais de R$ 1.",
+      "celulas": "Linhas município × ano × ciclo.",
+      "celulas_sem_dado_prodes": "Células sem dado do Prodes.",
+      "celulas_desmatamento_zero": "Células com desmatamento zero no ciclo.",
+      "celulas_sem_mdcr": "Células sem par na MDCR.",
+      "valor_sem_dado_prodes": "R$ nominais em células sem dado do Prodes.",
+      "valor_desmatamento_zero": "R$ nominais em células com desmatamento zero.",
+      "exposto_real_pct": "% exposto calculado em R$ de jul/2024.",
+      "exposto_real_2013_2017": "R$ exposto (jul/2024) em 2013–2017.",
+      "exposto_real_2018_2023": "R$ exposto (jul/2024) em 2018–2023.",
+      "variacao_real": "2018–2023 menos 2013–2017, R$ de jul/2024.",
+      "top10_pct": "% do crédito do ano nos 10 maiores municípios.",
+      "top50_pct": "% do crédito do ano nos 50 maiores municípios."
+    }
   }
 }
