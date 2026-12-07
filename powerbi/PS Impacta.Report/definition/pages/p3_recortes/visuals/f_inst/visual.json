@@ -60,7 +60,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Tipo de instituição'"
+                  "Value": "'Filtrar gráfico de instituição'"
                 }
               }
             },
@@ -209,11 +209,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
-    "syncGroup": {
-      "groupName": "instituicao",
-      "fieldChanges": true,
-      "filterChanges": true
-    }
+    "drillFilterOtherVisuals": true
   }
 }

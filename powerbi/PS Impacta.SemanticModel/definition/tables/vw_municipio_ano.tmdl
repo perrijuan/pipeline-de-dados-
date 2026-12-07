@@ -72,13 +72,22 @@ table vw_municipio_ano
 
 		annotation SummarizationSetBy = User
 
+	column exposto_cpi_municipal
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2197730f-4367-5fa9-b428-7df5d98e7714
+		summarizeBy: none
+		sourceColumn: exposto_cpi_municipal
+
+		annotation SummarizationSetBy = User
+
 	partition vw_municipio_ano = m
 		mode: import
 		source =
 				let
 				    Fonte = Parquet.Document(File.Contents(PastaDados & "vw_municipio_ano.parquet")),
-				    Colunas = Table.SelectColumns(Fonte, {"id_municipio", "ano", "valor_nominal", "contratos", "exposto_a_area", "exposto_a", "exposto_b", "exposto_a_amz"}),
-				    Tipos = Table.TransformColumnTypes(Colunas, {{"id_municipio", type text}, {"ano", Int64.Type}, {"valor_nominal", type number}, {"contratos", Int64.Type}, {"exposto_a_area", type number}, {"exposto_a", type number}, {"exposto_b", type number}, {"exposto_a_amz", type number}})
+				    Colunas = Table.SelectColumns(Fonte, {"id_municipio", "ano", "valor_nominal", "contratos", "exposto_a_area", "exposto_a", "exposto_b", "exposto_a_amz", "exposto_cpi_municipal"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"id_municipio", type text}, {"ano", Int64.Type}, {"valor_nominal", type number}, {"contratos", Int64.Type}, {"exposto_a_area", type number}, {"exposto_a", type number}, {"exposto_b", type number}, {"exposto_a_amz", type number}, {"exposto_cpi_municipal", type number}})
 				in
 				    Tipos
 

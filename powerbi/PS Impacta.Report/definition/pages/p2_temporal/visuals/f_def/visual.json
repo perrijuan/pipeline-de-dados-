@@ -4,10 +4,10 @@
   "position": {
     "x": 1060,
     "y": 128,
-    "z": 1000,
+    "z": 700,
     "height": 58,
     "width": 370,
-    "tabOrder": 1000
+    "tabOrder": 700
   },
   "visual": {
     "visualType": "slicer",
@@ -158,7 +158,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'A-área · desmate > 1 km² por 1.000 km²'"
+                                "Value": "'A-área · ≥ 1 km² por 1.000 km²'"
                               }
                             }
                           ]

@@ -1,29 +1,30 @@
-# Power BI · PS Impacta (analytics)
+# Power BI · PS Impacta
 
-Relatório no visual do Dash, só analítico: sem IA, sem notícias e sem textos longos.
+Abra `PS Impacta.pbip` no Power BI Desktop. Vá a **Transformar dados → Gerenciar parâmetros → PastaDados** e aponte para o caminho absoluto de `powerbi/dados`, com a barra final. Clique em **Fechar e aplicar** e depois em **Atualizar**. A cópia de referência dos Parquet já vem no Git.
 
-Páginas: **Espacial**, **Temporal**, **Recortes** e **Cobertura e CPI**. Todas têm a linha do tempo (intervalo de anos) e os filtros de finalidade, porte, instituição e definição sincronizados.
+## Gerar com dados atualizados
 
-## Atualizar
+Execute a partir da raiz no ambiente Python do projeto, após a geração da ouro e das marts.
 
 ```bash
-# 1. views Parquet a partir da camada ouro do painel (app/dados)
-python powerbi/scripts/exportar_dados.py app/dados powerbi/dados
-# 2. (re)gerar o projeto PBIP; o 2º argumento é a pasta dos Parquet vista pelo Windows
-python powerbi/scripts/gerar_pbip.py powerbi C:/ps-impacta/powerbi/dados
+python -m pip install -r requirements.txt -r app/requirements.lock
+make marts
+python powerbi/scripts/exportar_dados.py data/ouro app/dados powerbi/dados
 ```
 
-Abra `PS Impacta.pbip` no Power BI Desktop e clique em **Atualizar**. No GitHub o parâmetro vem com `C:\ps-impacta\powerbi\dados\`: troque o parâmetro `PastaDados` (Transformar dados > Parâmetros) pela pasta onde estão os `.parquet`.
+Edite o projeto no Power BI Desktop ou, para regenerar o relatório e o modelo a partir do código, execute:
 
-## Views (powerbi/dados, ~450 KB)
+```bash
+python powerbi/scripts/gerar_pbip.py powerbi 'C:\PS-Impacta\powerbi\dados'
+```
 
-| View | Grão |
-|---|---|
-| `vw_municipio_ano` | município × ano, exposto das 4 definições em colunas |
-| `dim_municipio`, `dim_ano`, `dim_definicao` | dimensões (centroide, UF, período, definição) |
-| `vw_finalidade`, `vw_porte`, `vw_instituicao` | recortes por definição × ano × categoria |
-| `vw_prodes_h3` | desmate Prodes por célula H3 (res. 3) e ano |
-| `vw_conc_*` | conciliação ouro × MDCR (ano, fonte, UF, exposição) |
-| `ref_cpi_*` | referências do CPI |
+Substitua o caminho pelo caminho visto pelo Windows. O gerador recria as definições do relatório e do modelo. O Power BI importa os Parquet e atualiza quando você solicita a carga.
 
-Mapas: gráficos de dispersão (lon/lat) sobre `mapa_fundo.png`, sem serviço de mapas on-line. Valores nominais; medida descritiva, não causal.
+## Dados e filtros
+
+- **Espacial e Temporal.** `exposicao.fato_municipio_ano` alimenta 8.139 pares município-ano no arquivo de referência. O exportador soma os ciclos Prodes dentro de cada ano e grava as cinco definições em colunas. As dimensões vêm de `dim.*`. O GeoJSON dos municípios e a grade de desmatamento H3 vêm de `app/dados`.
+- **Recortes.** `exposicao.recortes` alimenta três gráficos com totais próprios. Os filtros de finalidade, porte e instituição atuam em seu respectivo gráfico.
+- **Cobertura e CPI.** As views `cobertura.uf_ano` e `cobertura.fonte` alimentam os totais; a série de exposição sobre a MDCR vem de `data/ouro/conciliacao/exposicao.csv`. Os resultados municipais usados na comparação têm janela fixa de 2020 a 2023. A publicação da CPI cobre 2020 a 2024.
+- **Linha do tempo.** O intervalo de anos está sincronizado nas páginas e filtra as tabelas anuais. Os comparativos de períodos fixos e o gráfico agregado por fonte têm o período indicado no título.
+
+Os valores são nominais. A exposição é territorial. O mapa usa coordenadas e uma imagem de fundo local. Os Parquet importados somam cerca de 510 KB.

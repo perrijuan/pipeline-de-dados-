@@ -21,3 +21,15 @@ relationship fd70d500-db78-5956-a339-02997b4ef690
 relationship 330e858a-92cc-5250-a790-9e20395d9062
 	fromColumn: vw_prodes_h3.ano
 	toColumn: dim_ano.ano
+
+relationship 9404ac6f-013e-5572-9046-bb2d483b0387
+	fromColumn: vw_conc_ano.ano
+	toColumn: dim_ano.ano
+
+relationship d292109f-f564-58cc-9e55-a536a143701d
+	fromColumn: vw_conc_uf_ano.ano
+	toColumn: dim_ano.ano
+
+relationship 32b77bdb-8f98-5217-9c4a-2c7b2b9e758b
+	fromColumn: vw_conc_exposicao.ano
+	toColumn: dim_ano.ano

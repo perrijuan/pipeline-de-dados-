@@ -46,13 +46,13 @@ def escrever_json(caminho: Path, obj) -> None:
 # ----------------------------------------------------------------------------- modelo
 TABELAS = {
     "vw_municipio_ano": [("id_municipio", "string"), ("ano", "int64"), ("valor_nominal", "double"), ("contratos", "int64"),
-                         ("exposto_a_area", "double"), ("exposto_a", "double"), ("exposto_b", "double"), ("exposto_a_amz", "double")],
+                         ("exposto_a_area", "double"), ("exposto_a", "double"), ("exposto_b", "double"), ("exposto_a_amz", "double"), ("exposto_cpi_municipal", "double")],
     "dim_municipio": [("id_municipio", "string"), ("municipio", "string"), ("uf", "string"), ("lat", "double"), ("lon", "double"), ("area_km2", "double"), ("rotulo", "string")],
     "dim_ano": [("ano", "int64"), ("periodo", "string")],
     "dim_definicao": [("codigo", "string"), ("nome", "string"), ("regra", "string"), ("ordem", "int64")],
-    "vw_finalidade": [("definicao", "string"), ("ano", "int64"), ("categoria", "string"), ("valor_nominal", "double"), ("valor_exposto", "double"), ("parcelas", "int64")],
-    "vw_porte": [("definicao", "string"), ("ano", "int64"), ("categoria", "string"), ("valor_nominal", "double"), ("valor_exposto", "double"), ("parcelas", "int64")],
-    "vw_instituicao": [("definicao", "string"), ("ano", "int64"), ("categoria", "string"), ("valor_nominal", "double"), ("valor_exposto", "double"), ("parcelas", "int64")],
+    "vw_finalidade": [("definicao", "string"), ("ano", "int64"), ("categoria", "string"), ("valor_nominal", "double"), ("valor_exposto", "double")],
+    "vw_porte": [("definicao", "string"), ("ano", "int64"), ("categoria", "string"), ("valor_nominal", "double"), ("valor_exposto", "double")],
+    "vw_instituicao": [("definicao", "string"), ("ano", "int64"), ("categoria", "string"), ("valor_nominal", "double"), ("valor_exposto", "double")],
     "vw_prodes_h3": [("h3_cell", "string"), ("ano", "int64"), ("desmate_km2", "double"), ("area_km2", "double"), ("n_poligonos", "int64"), ("lat", "double"), ("lon", "double")],
     "vw_conc_ano": [("ano", "int64"), ("mdcr_amazonia_legal", "double"), ("ouro", "double"), ("perda_cobertura", "double"), ("cobertura_ouro_pct", "double")],
     "vw_conc_fonte": [("ordem", "int64"), ("id_fonte_recurso", "string"), ("fonte", "string"), ("ouro", "double"), ("perda_cobertura", "double"), ("cobertura_ouro_pct", "double")],
@@ -70,6 +70,9 @@ RELACOES = [
     ("vw_porte", "ano", "dim_ano", "ano"),
     ("vw_instituicao", "ano", "dim_ano", "ano"),
     ("vw_prodes_h3", "ano", "dim_ano", "ano"),
+    ("vw_conc_ano", "ano", "dim_ano", "ano"),
+    ("vw_conc_uf_ano", "ano", "dim_ano", "ano"),
+    ("vw_conc_exposicao", "ano", "dim_ano", "ano"),
 ]
 M_TIPO = {"string": "type text", "int64": "Int64.Type", "double": "type number"}
 
@@ -91,12 +94,13 @@ MEDIDAS: list[tuple[str, str, str]] = [
     ("Def nome", "LOOKUPVALUE ( dim_definicao[nome], dim_definicao[codigo], [Def] )", ""),
     ("Def regra", "LOOKUPVALUE ( dim_definicao[regra], dim_definicao[codigo], [Def] )", ""),
     ("Crédito", f"SUM ( {F}[valor_nominal] )", '"R$" #,0'),
-    ("Exposto", f'SWITCH ( [Def], "A", SUM ( {F}[exposto_a] ), "B", SUM ( {F}[exposto_b] ), "A-Amz", SUM ( {F}[exposto_a_amz] ), SUM ( {F}[exposto_a_area] ) )', '"R$" #,0'),
+    ("Exposto", f'SWITCH ( [Def], "A", SUM ( {F}[exposto_a] ), "B", SUM ( {F}[exposto_b] ), "A-Amz", SUM ( {F}[exposto_a_amz] ), "CPI-municipal", SUM ( {F}[exposto_cpi_municipal] ), SUM ( {F}[exposto_a_area] ) )', '"R$" #,0'),
     ("% exposto", "DIVIDE ( [Exposto], [Crédito] )", "0.0%"),
     ("% A-área", f"DIVIDE ( SUM ( {F}[exposto_a_area] ), [Crédito] )", "0.0%"),
     ("% A", f"DIVIDE ( SUM ( {F}[exposto_a] ), [Crédito] )", "0.0%"),
     ("% B", f"DIVIDE ( SUM ( {F}[exposto_b] ), [Crédito] )", "0.0%"),
     ("% A-Amz", f"DIVIDE ( SUM ( {F}[exposto_a_amz] ), [Crédito] )", "0.0%"),
+    ("% CPI-municipal", f"DIVIDE ( SUM ( {F}[exposto_cpi_municipal] ), [Crédito] )", "0.0%"),
     ("Contratos", f"SUM ( {F}[contratos] )", "#,0"),
     ("Municípios", f"DISTINCTCOUNT ( {F}[id_municipio] )", "#,0"),
     ("Crédito (R$ bi)", "DIVIDE ( [Crédito], 1e9 )", "#,0.0"),
@@ -146,13 +150,13 @@ MEDIDAS: list[tuple[str, str, str]] = [
     ("% B 2020–2023", "CALCULATE ( [% B], REMOVEFILTERS ( dim_ano ), dim_ano[ano] >= 2020 )", "0.0%"),
     ("CPI recente", "0.17", "0.0%"),
     ("CPI desde 2009", "0.36", "0.0%"),
-    ("Baseline", 'IF ( SELECTEDVALUE ( ref_cpi_baseline[grupo] ) = "Painel", [% exposto], DIVIDE ( SUM ( ref_cpi_baseline[valor_pct] ), 100 ) )', "0.0%"),
+    ("Baseline", 'SWITCH ( SELECTEDVALUE ( ref_cpi_baseline[grupo] ), "Painel", [Taxa 2020–2023], "MDCR", CALCULATE ( [% exposto nas bases], REMOVEFILTERS ( dim_ano ), dim_ano[ano] >= 2020, vw_conc_exposicao[base] = "Crédito completo (MDCR)" ), DIVIDE ( SUM ( ref_cpi_baseline[valor_pct] ), 100 ) )', "0.0%"),
     ("Cor baseline", f'SWITCH ( SELECTEDVALUE ( ref_cpi_baseline[grupo] ), "Painel", "{TEAL}", "MDCR", "{NAVY}", "{CINZA}" )', ""),
     # conciliação MDCR (aba 2)
     ("MDCR (R$ bi)", "DIVIDE ( SUM ( vw_conc_ano[mdcr_amazonia_legal] ), 1e9 )", "#,0.0"),
     ("Ouro (R$ bi)", "DIVIDE ( SUM ( vw_conc_ano[ouro] ), 1e9 )", "#,0.0"),
     ("Cobertura (% em R$)", "DIVIDE ( SUM ( vw_conc_ano[ouro] ), SUM ( vw_conc_ano[mdcr_amazonia_legal] ) )", "0.0%"),
-    ("Cobertura ouro", "CALCULATE ( [Cobertura (% em R$)], REMOVEFILTERS ( vw_conc_ano ) )", "0.0%"),
+    ("Cobertura ouro", "[Cobertura (% em R$)]", "0.0%"),
     ("Na ouro (R$ bi)", "DIVIDE ( SUM ( vw_conc_fonte[ouro] ), 1e9 )", "#,0.0"),
     ("Fora da ouro (R$ bi)", "DIVIDE ( SUM ( vw_conc_fonte[perda_cobertura] ), 1e9 )", "#,0.0"),
     ("Cobertura UF", "DIVIDE ( SUM ( vw_conc_uf_ano[ouro] ), SUM ( vw_conc_uf_ano[mdcr_amazonia_legal] ) )", "0%"),
@@ -577,11 +581,12 @@ def cabecalho(p: Pagina) -> None:
     })
     y = 128
     p.add("f_ano", 10, y, 260, 58, slicer(col("dim_ano", "ano"), "Linha do tempo (ano)", "Between", "ano"))
-    p.add("f_fin", 280, y, 250, 58, slicer(col("vw_finalidade", "categoria"), "Finalidade", grupo="finalidade"))
-    p.add("f_porte", 540, y, 250, 58, slicer(col("vw_porte", "categoria"), "Porte do produtor", grupo="porte"))
-    p.add("f_inst", 800, y, 250, 58, slicer(col("vw_instituicao", "categoria"), "Tipo de instituição", grupo="instituicao"))
+    if p.nome == "p3_recortes":
+        p.add("f_fin", 280, y, 250, 58, slicer(col("vw_finalidade", "categoria"), "Filtrar gráfico de finalidade"))
+        p.add("f_porte", 540, y, 250, 58, slicer(col("vw_porte", "categoria"), "Filtrar gráfico de porte"))
+        p.add("f_inst", 800, y, 250, 58, slicer(col("vw_instituicao", "categoria"), "Filtrar gráfico de instituição"))
     p.add("f_def", 1060, y, 370, 58, slicer(col("dim_definicao", "nome"), "Definição de exposição", grupo="definicao", unico=True,
-                                             padrao="A-área · desmate > 1 km² por 1.000 km²"))
+                                             padrao="A-área · ≥ 1 km² por 1.000 km²"))
 
 
 def rodape(p: Pagina) -> None:
@@ -654,10 +659,10 @@ def pagina_temporal() -> Pagina:
     }))
     p.add("exp_ano", 725, y, 705, 270, grafico("lineChart", {
         "Category": [proj(ano, "Ano")],
-        "Y": [proj(med("% A-área"), "A-área"), proj(med("% A"), "A"), proj(med("% B"), "B"), proj(med("% A-Amz"), "A-Amz")],
+        "Y": [proj(med("% A-área"), "A-área"), proj(med("% A"), "A"), proj(med("% B"), "B"), proj(med("% A-Amz"), "A-Amz"), proj(med("% CPI-municipal"), "CPI-municipal")],
     }, "Parcela exposta por definição (% do crédito, escala 0–100%)", {
         **eixos({"axisType": S("Categorical")}, {"start": N(0), "end": N(1)}),
-        "dataPoint": cores_series([(med("% A-área"), TEAL), (med("% A"), NAVY), (med("% B"), "#5C7F66"), (med("% A-Amz"), "#C98B2B")]),
+        "dataPoint": cores_series([(med("% A-área"), TEAL), (med("% A"), NAVY), (med("% B"), "#5C7F66"), (med("% A-Amz"), "#C98B2B"), (med("% CPI-municipal"), "#8856A7")]),
     }))
     y += 280
     kpis(p, y, [

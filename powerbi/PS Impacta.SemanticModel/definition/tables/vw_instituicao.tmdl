@@ -44,21 +44,13 @@ table vw_instituicao
 
 		annotation SummarizationSetBy = User
 
-	column parcelas
-		dataType: int64
-		lineageTag: b6175d95-f067-5395-ab00-c802cf55323b
-		summarizeBy: none
-		sourceColumn: parcelas
-
-		annotation SummarizationSetBy = User
-
 	partition vw_instituicao = m
 		mode: import
 		source =
 				let
 				    Fonte = Parquet.Document(File.Contents(PastaDados & "vw_instituicao.parquet")),
-				    Colunas = Table.SelectColumns(Fonte, {"definicao", "ano", "categoria", "valor_nominal", "valor_exposto", "parcelas"}),
-				    Tipos = Table.TransformColumnTypes(Colunas, {{"definicao", type text}, {"ano", Int64.Type}, {"categoria", type text}, {"valor_nominal", type number}, {"valor_exposto", type number}, {"parcelas", Int64.Type}})
+				    Colunas = Table.SelectColumns(Fonte, {"definicao", "ano", "categoria", "valor_nominal", "valor_exposto"}),
+				    Tipos = Table.TransformColumnTypes(Colunas, {{"definicao", type text}, {"ano", Int64.Type}, {"categoria", type text}, {"valor_nominal", type number}, {"valor_exposto", type number}})
 				in
 				    Tipos
 

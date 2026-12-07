@@ -14,7 +14,7 @@ table Medidas
 		formatString: "R$" #,0
 		lineageTag: 7bea5c2d-0b4b-5373-bbe5-9798f6272c90
 
-	measure Exposto = SWITCH ( [Def], "A", SUM ( vw_municipio_ano[exposto_a] ), "B", SUM ( vw_municipio_ano[exposto_b] ), "A-Amz", SUM ( vw_municipio_ano[exposto_a_amz] ), SUM ( vw_municipio_ano[exposto_a_area] ) )
+	measure Exposto = SWITCH ( [Def], "A", SUM ( vw_municipio_ano[exposto_a] ), "B", SUM ( vw_municipio_ano[exposto_b] ), "A-Amz", SUM ( vw_municipio_ano[exposto_a_amz] ), "CPI-municipal", SUM ( vw_municipio_ano[exposto_cpi_municipal] ), SUM ( vw_municipio_ano[exposto_a_area] ) )
 		formatString: "R$" #,0
 		lineageTag: 5e83d1d9-4202-5ae3-a324-bc41b337e939
 
@@ -37,6 +37,10 @@ table Medidas
 	measure '% A-Amz' = DIVIDE ( SUM ( vw_municipio_ano[exposto_a_amz] ), [Crédito] )
 		formatString: 0.0%
 		lineageTag: 0d6669d9-2663-51c9-9697-910a6d2aa1b7
+
+	measure '% CPI-municipal' = DIVIDE ( SUM ( vw_municipio_ano[exposto_cpi_municipal] ), [Crédito] )
+		formatString: 0.0%
+		lineageTag: 9b4221eb-b768-5fa2-803b-3a6dd7985812
 
 	measure Contratos = SUM ( vw_municipio_ano[contratos] )
 		formatString: #,0
@@ -218,7 +222,7 @@ table Medidas
 		formatString: 0.0%
 		lineageTag: 095eddef-915d-5622-8d94-618a0bc29c64
 
-	measure Baseline = IF ( SELECTEDVALUE ( ref_cpi_baseline[grupo] ) = "Painel", [% exposto], DIVIDE ( SUM ( ref_cpi_baseline[valor_pct] ), 100 ) )
+	measure Baseline = SWITCH ( SELECTEDVALUE ( ref_cpi_baseline[grupo] ), "Painel", [Taxa 2020–2023], "MDCR", CALCULATE ( [% exposto nas bases], REMOVEFILTERS ( dim_ano ), dim_ano[ano] >= 2020, vw_conc_exposicao[base] = "Crédito completo (MDCR)" ), DIVIDE ( SUM ( ref_cpi_baseline[valor_pct] ), 100 ) )
 		formatString: 0.0%
 		lineageTag: 13698dfb-2fbc-57a8-b0ba-2c115ba7f623
 
@@ -237,7 +241,7 @@ table Medidas
 		formatString: 0.0%
 		lineageTag: 6c7be8c9-fe5e-5aa2-9edc-5ffb4b60aa5e
 
-	measure 'Cobertura ouro' = CALCULATE ( [Cobertura (% em R$)], REMOVEFILTERS ( vw_conc_ano ) )
+	measure 'Cobertura ouro' = [Cobertura (% em R$)]
 		formatString: 0.0%
 		lineageTag: 68ce1ece-3c72-560e-8f8d-2c1be8c30653
 
