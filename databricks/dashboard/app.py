@@ -416,7 +416,7 @@ app.layout = html.Div(
                 html.Div(
                     [
                         html.Img(
-                            src="/assets/impacta_logo_light.svg",
+                            src="/assets/impacta_logo.png",
                             style={"height": "40px", "marginRight": "16px", "filter": "drop-shadow(0 1px 2px rgba(0,0,0,0.45))"},
                         ),
                         html.Div(
@@ -437,9 +437,10 @@ app.layout = html.Div(
                 html.Div(
                     [
                         html.Span(
-                            "DADOS MOCK (OURO SINTÉTICA)" if d.USANDO_MOCK else "CAMADA OURO · SOMENTE LEITURA",
+                            "DADOS MOCK (OURO SINTÉTICA)" if d.USANDO_MOCK else "DATABRICKS CLOUD · CAMADA OURO",
                             className="badge me-2 px-2 py-1",
-                            style={"backgroundColor": "rgba(18,37,23,0.88)", "color": "#8EE0B0", "border": "1px solid #8EE0B0", "fontSize": "10.5px"},
+                            # cor do Databricks: diferencia este painel (rota Databricks) do principal (GitHub Actions)
+                            style={"backgroundColor": "rgba(18,37,23,0.88)", "color": "#FF8A65", "border": "1px solid #FF3621", "fontSize": "10.5px"},
                         ),
                         dbc.Switch(id="sw-dark", label="Modo escuro", value=False, persistence=True, className="me-3 d-inline-block", style={"color": "#fff", "fontSize": "11px"}),
                         dbc.Button("Gerar Power BI", id="btn-pbi", size="sm", outline=True, color="light", className="me-2", style={"fontSize": "11px", "backgroundColor": "rgba(18,37,23,0.6)"}),
