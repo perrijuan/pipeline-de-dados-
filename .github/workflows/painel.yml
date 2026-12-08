@@ -11,6 +11,7 @@ on:
       - "automacao/validar_painel.py"
       - ".github/workflows/painel.yml"
   workflow_dispatch:
+  workflow_call:  # o workflow Dados chama este depois de enviar Parquet novos à data-view
 
 concurrency:
   group: painel

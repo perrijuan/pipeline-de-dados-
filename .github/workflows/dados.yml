@@ -1,0 +1,89 @@
+name: Dados
+
+# Rodada completa sem Google Cloud (sites oficiais do BCB, INPE e IBGE) até os Parquet do painel.
+# Inserção -> bronze (Delta) -> prata -> ouro (Iceberg) -> conciliação -> marts -> conferência -> app/dados.
+# Se tudo passar, envia app/dados para a branch data-view (python -m automacao.publicar_dados, sem force)
+# e chama o workflow Painel, que confere, monta e publica.
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # segunda, 03h de Brasília (só roda com o workflow na branch padrão)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "insercao/**"
+      - "etl/**"
+      - "automacao/painel.py"
+      - "automacao/rodada.py"
+      - "requirements.txt"
+      - ".github/workflows/dados.yml"
+
+concurrency:
+  group: dados
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # commit na data-view
+
+jobs:
+  rodada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      enviou: ${{ steps.publicar.outputs.enviou }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Instalar o pipeline
+        run: pip install -r requirements.txt
+
+      - name: Rodada sem GCP (sites oficiais)
+        run: |
+          # sem .env a rodada pergunta o Python do Power BI; aqui ele é este mesmo (sem geopandas o passo é pulado)
+          echo "PS_IMPACTA_PY_PAINEL=$(which python)" > .env
+          python -m automacao.rodada --oficial 2>&1 | tee rodada.log
+
+      - name: Enviar os Parquet para a data-view
+        id: publicar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          antes=$(git ls-remote origin refs/heads/data-view | cut -f1)
+          python -m automacao.publicar_dados 2>&1 | tee -a rodada.log
+          depois=$(git ls-remote origin refs/heads/data-view | cut -f1)
+          if [ "$antes" != "$depois" ]; then echo "enviou=sim" >> "$GITHUB_OUTPUT"; else echo "enviou=nao" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Guardar o log e a conferência
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rodada
+          path: |
+            rodada.log
+            app/dados
+          retention-days: 14
+
+      - name: Resumo
+        if: always()
+        run: |
+          {
+            echo "### Dados"
+            echo "- Código: \`main@$(git rev-parse --short HEAD)\`, rodada sem GCP"
+            echo "- data-view: ${{ steps.publicar.outputs.enviou == 'sim' && 'dados novos enviados' || 'sem mudança (ou rodada reprovada)' }}"
+            echo '```'; tail -n 25 rodada.log 2>/dev/null; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  painel:
+    needs: rodada
+    if: needs.rodada.outputs.enviou == 'sim'
+    uses: ./.github/workflows/painel.yml
+    secrets: inherit
