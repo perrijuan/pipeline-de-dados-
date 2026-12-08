@@ -15,7 +15,7 @@ python -m automacao.painel_databricks -> build/databricks/dados -> contrato de d
 ```
 
 - Na máquina (perfil `impacta` do CLI): `python -m automacao.painel_databricks` (usa a última exportação) ou `--rodar` (roda o job inteiro antes).
-- No GitHub: workflow `Dados (Databricks)` (`.github/workflows/dados-databricks.yml`), com os segredos `DATABRICKS_HOST` e `DATABRICKS_TOKEN`. Ele commita na `dataview` só se o contrato passar.
+- No GitHub: workflow `Dados (Databricks)` (`.github/workflows/dados-databricks.yml`), com os segredos `DATABRICKS_HOST` e `DATABRICKS_TOKEN`. Ele commita na `dataview-databricks` só se o contrato passar.
 - `prodes_h3.parquet` e `municipios.geojson` são fixos (vêm de `app/dados`).
 
 Publicar (CLI, perfil `impacta`):

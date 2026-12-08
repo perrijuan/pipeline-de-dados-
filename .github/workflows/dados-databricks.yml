@@ -3,7 +3,7 @@ name: Dados (Databricks)
 # Caminho alternativo ao workflow Dados: o job "ps impacta - etl diario" do Databricks
 # (0_validar > 1_bronze > 2_prata > 3_ouro > 3b_conciliar > 4_conferir > 5_exportar) gera a ouro;
 # aqui baixamos o volume painel, conferimos com o mesmo contrato de dados e atualizamos a cópia
-# do painel em databricks/dashboard/dados (branch dataview). Só commits novos, nunca force-push.
+# do painel em databricks/dashboard/dados (branch dataview-databricks). Só commits novos, nunca force-push.
 #
 # Segredos (Settings > Secrets and variables > Actions): DATABRICKS_HOST e DATABRICKS_TOKEN.
 # Variáveis opcionais: DATABRICKS_JOB_ID (padrão no script) e DATABRICKS_APP_SOURCE
@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write   # commit na dataview
+  contents: write   # commit na dataview-databricks
 
 jobs:
   databricks:
@@ -39,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: dataview
+          ref: dataview-databricks
 
       - name: Conferir segredos
         run: |
@@ -62,7 +62,7 @@ jobs:
           python -m automacao.painel_databricks ${{ (github.event_name == 'workflow_dispatch' && inputs.rodar_job) && '--rodar' || '' }} 2>&1 | tee databricks.log
           exit ${PIPESTATUS[0]}
 
-      - name: Commit na dataview (sem force)
+      - name: Commit na dataview-databricks (sem force)
         id: commit
         run: |
           git config user.name "github-actions[bot]"
@@ -71,7 +71,7 @@ jobs:
           if git diff --cached --quiet; then echo "mudou=nao" >> "$GITHUB_OUTPUT"; echo "Nada mudou."; exit 0; fi
           git commit -q -m "dados: exportação do Databricks de $(date -u +%F)" \
             -m "Co-authored-by: OpenBot <335604065+openbotgit[bot]@users.noreply.github.com>"
-          git push origin HEAD:dataview || { git pull --rebase origin dataview && git push origin HEAD:dataview; }
+          git push origin HEAD:dataview-databricks || { git pull --rebase origin dataview-databricks && git push origin HEAD:dataview-databricks; }
           echo "mudou=sim" >> "$GITHUB_OUTPUT"
 
       - name: Publicar no Databricks Apps
