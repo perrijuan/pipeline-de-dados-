@@ -1,0 +1,66 @@
+{
+  "gerado_em": "2026-12-08T02:39:37+00:00",
+  "commit_codigo": "268989d",
+  "arquivos": {
+    "cobertura.parquet": {
+      "bytes": 16176,
+      "sha256": "6c07ab7e02df1a248b173e4fb726bf8b2468f16b9eb1a5ebff9e7d1ae9057edf",
+      "linhas": 345
+    },
+    "comparacao_cpi.parquet": {
+      "bytes": 1457,
+      "sha256": "c705424aba29a04c9f31cc40614fbc3b20d4107a069d35e57a1f7db3427c1c57",
+      "linhas": 6
+    },
+    "concentracao.parquet": {
+      "bytes": 59482,
+      "sha256": "f0aace9efe45d96eaf4d8a3ae0342ad8a0963cdcb1aaa18ac17bcca4ea3b740e",
+      "linhas": 2369
+    },
+    "conciliacao/ano.csv": {
+      "bytes": 1252,
+      "sha256": "95faf3d4f85398884c383e306d25749b57425a4df64bfb8b2ff662823169d696"
+    },
+    "conciliacao/exposicao.csv": {
+      "bytes": 1314,
+      "sha256": "d600236410719ac5227ad48f0f218d99e233a10a19aa5cc3473ebe79b105cd53"
+    },
+    "conciliacao/fonte.csv": {
+      "bytes": 3508,
+      "sha256": "096090934e238031d01ce971672948c8be5974c8b6f53312f849feca15e1efb7"
+    },
+    "conciliacao/uf_ano.csv": {
+      "bytes": 11361,
+      "sha256": "f9c5ce5db9d9cecd8142d5ab2f3558c5621475789915a59e6deca4569507d5c9"
+    },
+    "definicao.parquet": {
+      "bytes": 1161,
+      "sha256": "dd19bff330453e233e23783a220e6f10e6b0e20842aed78506ee3c1a59c4be17",
+      "linhas": 5
+    },
+    "mapa_municipio.parquet": {
+      "bytes": 250910,
+      "sha256": "45d4f6272149781d172b2f4440e20a62d80692ede17ad817014e6edb1d165461",
+      "linhas": 37104
+    },
+    "municipios.geojson": {
+      "bytes": 1075976,
+      "sha256": "6ea3b5921850f5409a06290fa0952a8964cc497c29a5db940aec7bbe708b8ddd"
+    },
+    "prodes_h3.parquet": {
+      "bytes": 13018560,
+      "sha256": "95ec4117a59a7046e018674840d401fead3d07900fed4e4dfc769d6790ac0631",
+      "linhas": 290954
+    },
+    "recortes.parquet": {
+      "bytes": 23332,
+      "sha256": "ae92e84a8c06ba87f0744eab00022474790f8df68f65c9a6393a9da9b9f6424c",
+      "linhas": 576
+    },
+    "sensibilidade.parquet": {
+      "bytes": 1731,
+      "sha256": "a44edde1dfb1e9d3bd87946b0a144d8ab7d1ee7ca0f951fffe5392aa88e4d090",
+      "linhas": 26
+    }
+  }
+}
