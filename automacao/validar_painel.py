@@ -1,0 +1,301 @@
+"""Contrato de dados dos Parquet do painel (app/dados) antes de publicar na branch data-view.
+
+Uso:
+    python -m automacao.validar_painel                 # valida app/dados e grava app/dados/manifesto.json
+    python -m automacao.validar_painel --pasta X --sem-manifesto
+
+Falha (código 1) quando alguma regra de integridade quebra: arquivo ausente, coluna faltando,
+chave duplicada, percentual fora de 0–100, soma das partes diferente do total, ano fora de
+2013–2023 ou totais que não batem entre tabelas. Diferença frente aos números já publicados
+(referência) vira AVISO, porque o Sicor é revisado e uma rodada nova pode mudar o total.
+
+O manifesto registra, para cada arquivo, linhas, colunas e sha256, mais os totais-chave,
+para que qualquer versão do painel seja auditável a partir do commit da data-view.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+import pandas as pd
+from tqdm import tqdm  # regra do pipeline: barra de progresso com tempo
+
+RAIZ = pathlib.Path(__file__).resolve().parents[1]
+ANOS = set(range(2013, 2024))
+MAX_MUNICIPIOS = 773  # lista IBGE da Amazônia Legal usada no projeto (772 com crédito)
+TOL_REL = 1e-6  # tolerância relativa para somas (valores vêm em Decimal com centavos)
+
+# Referência publicada (relatório validado e Power BI). Só gera aviso.
+REFERENCIA = {
+    "universo_bi": 192.60,
+    "exposto_pct_principal": 76.19,
+}
+
+CONTRATO = {
+    "mapa_municipio": {
+        "colunas": ["id_municipio", "nome_municipio", "sigla_uf", "ano", "definicao", "contratos",
+                    "valor_nominal", "valor_exposto", "valor_nao_exposto", "valor_sem_dado",
+                    "valor_fora_do_bioma", "exposto_pct", "cobertura_prodes_pct", "status"],
+        "chave": ["id_municipio", "ano", "definicao"],
+        "pct": ["exposto_pct", "cobertura_prodes_pct"],
+        "valores": ["valor_nominal", "valor_exposto", "valor_nao_exposto", "valor_sem_dado",
+                    "valor_fora_do_bioma"],
+    },
+    "recortes": {
+        "colunas": ["definicao", "ano", "dimensao", "categoria", "parcelas", "valor_nominal",
+                    "valor_exposto", "exposto_pct", "cobertura_pct"],
+        "chave": ["definicao", "ano", "dimensao", "categoria"],
+        "pct": ["exposto_pct", "sem_dado_pct", "fora_do_bioma_pct",
+                "exposto_entre_classificaveis_pct", "cobertura_pct"],
+        "valores": ["valor_nominal", "valor_exposto", "valor_nao_exposto", "valor_sem_dado",
+                    "valor_fora_do_bioma"],
+    },
+    "cobertura": {
+        "colunas": ["ano", "dimensao", "categoria", "valor_9_ufs", "valor_no_universo",
+                    "valor_sem_municipio", "cobertura_pct"],
+        "chave": ["ano", "dimensao", "categoria"],
+        "pct": ["cobertura_pct", "sem_municipio_pct"],
+        "valores": ["valor_9_ufs", "valor_no_universo", "valor_sem_municipio"],
+    },
+    "concentracao": {
+        "colunas": ["definicao", "id_municipio", "valor_exposto", "posicao", "acumulado_pct"],
+        "chave": ["definicao", "id_municipio"],
+        "pct": ["acumulado_pct"],
+        "valores": ["valor_exposto", "valor_exposto_acumulado"],
+    },
+    "definicao": {
+        "colunas": ["definicao", "janela_anos", "unidade", "bioma", "limiar", "recente", "principal"],
+        "chave": ["definicao"],
+        "pct": [],
+        "valores": [],
+    },
+    "sensibilidade": {
+        "colunas": ["definicao", "unidade", "limiar", "valor_nominal", "valor_exposto", "exposto_pct"],
+        "chave": ["definicao", "unidade", "limiar"],
+        "pct": ["exposto_pct"],
+        "valores": ["valor_nominal", "valor_exposto"],
+    },
+    "comparacao_cpi": {
+        "colunas": ["definicao", "valor_real_jul2024", "valor_exposto_real_jul2024",
+                    "exposto_real_pct", "exposto_nominal_pct"],
+        "chave": ["definicao"],
+        "pct": ["exposto_real_pct", "exposto_nominal_pct", "cobertura_real_pct"],
+        "valores": ["valor_real_jul2024", "valor_exposto_real_jul2024"],
+    },
+    "prodes_h3": {
+        "colunas": ["res", "h3_cell", "ano_prodes", "desmate_km2", "area_celula_km2", "lat", "lon"],
+        "chave": ["res", "h3_cell", "ano_prodes"],
+        "pct": [],
+        "valores": ["desmate_km2", "area_celula_km2"],
+    },
+}
+
+
+class Relatorio:
+    def __init__(self):
+        self.erros: list[str] = []
+        self.avisos: list[str] = []
+
+    def erro(self, msg):
+        self.erros.append(msg)
+        tqdm.write(f"  ERRO  {msg}")
+
+    def aviso(self, msg):
+        self.avisos.append(msg)
+        tqdm.write(f"  AVISO {msg}")
+
+
+def num(s: pd.Series) -> pd.Series:
+    """Decimal/objeto -> float, sem perder nulos."""
+    return pd.to_numeric(s.astype("object"), errors="coerce").astype("float64")
+
+
+def perto(a: float, b: float, tol: float = TOL_REL) -> bool:
+    return abs(a - b) <= tol * max(1.0, abs(a), abs(b))
+
+
+def sha256(caminho: pathlib.Path) -> str:
+    h = hashlib.sha256()
+    with open(caminho, "rb") as f:
+        for bloco in iter(lambda: f.read(1 << 20), b""):
+            h.update(bloco)
+    return h.hexdigest()
+
+
+def regras_genericas(nome: str, df: pd.DataFrame, regra: dict, r: Relatorio):
+    faltando = [c for c in regra["colunas"] if c not in df.columns]
+    if faltando:
+        r.erro(f"{nome}: colunas ausentes {faltando}")
+        return
+    if df.empty:
+        r.erro(f"{nome}: tabela vazia")
+        return
+    chave = [c for c in regra["chave"] if c in df.columns]
+    dup = int(df.duplicated(chave, keep=False).sum())
+    if dup:
+        r.erro(f"{nome}: {dup} linhas com chave duplicada {chave}")
+    for c in regra["pct"]:
+        if c in df.columns:
+            v = num(df[c]).dropna()
+            fora = int(((v < -1e-9) | (v > 100 + 1e-9)).sum())
+            if fora:
+                r.erro(f"{nome}.{c}: {fora} valores fora de 0–100")
+    for c in regra["valores"]:
+        if c in df.columns:
+            neg = int((num(df[c]) < -0.005).sum())
+            if neg:
+                r.erro(f"{nome}.{c}: {neg} valores negativos")
+    if "ano" in df.columns:
+        anos = set(num(df["ano"]).dropna().astype(int))
+        extra = sorted(anos - ANOS)
+        if extra:
+            r.erro(f"{nome}: anos fora de 2013–2023 {extra}")
+
+
+def regras_mapa(df: pd.DataFrame, r: Relatorio, ctx: dict):
+    ids = df["id_municipio"].astype(str)
+    if not ids.str.fullmatch(r"\d{7}").all():
+        r.erro("mapa_municipio: id_municipio fora do padrão IBGE de 7 dígitos")
+    n_mun = ids.nunique()
+    if n_mun > MAX_MUNICIPIOS:
+        r.erro(f"mapa_municipio: {n_mun} municípios, acima de {MAX_MUNICIPIOS}")
+    ctx["municipios"] = int(n_mun)
+
+    v = {c: num(df[c]) for c in CONTRATO["mapa_municipio"]["valores"]}
+    partes = v["valor_exposto"] + v["valor_nao_exposto"] + v["valor_sem_dado"] + v["valor_fora_do_bioma"]
+    quebra = int(((partes - v["valor_nominal"]).abs() > 0.02).sum())
+    if quebra:
+        r.erro(f"mapa_municipio: {quebra} linhas em que exposto+não exposto+sem dado+fora do bioma ≠ crédito")
+    if int((v["valor_exposto"] > v["valor_nominal"] + 0.02).sum()):
+        r.erro("mapa_municipio: valor exposto maior que o crédito")
+
+    # linha total (ano nulo) = soma dos anos, por município e regra
+    ano = num(df["ano"])
+    tot = df[ano.isna()].assign(v=v["valor_nominal"][ano.isna()]).set_index(["id_municipio", "definicao"])["v"]
+    anual = (df[ano.notna()].assign(v=v["valor_nominal"][ano.notna()])
+             .groupby(["id_municipio", "definicao"])["v"].sum())
+    dif = (tot.reindex(anual.index).fillna(0) - anual).abs()
+    if int((dif > 0.05).sum()):
+        r.erro(f"mapa_municipio: {int((dif > 0.05).sum())} totais por município diferentes da soma dos anos")
+
+    # valor sem dado do Prodes: medido e reportado (não é desmatamento zero)
+    ctx["valor_sem_dado_total"] = float(v["valor_sem_dado"][ano.isna()].sum())
+
+
+def regras_cruzadas(t: dict, r: Relatorio, ctx: dict):
+    d = t["definicao"]
+    principal = d.loc[d["principal"].astype(bool), "definicao"].tolist()
+    if len(principal) != 1:
+        r.erro(f"definicao: esperava 1 regra principal, há {len(principal)}")
+        return
+    if int(d["recente"].astype(bool).sum()) < 2:
+        r.erro("definicao: o case pede ao menos duas regras de exposição comparáveis")
+    p = principal[0]
+    ctx["regra_principal"] = p
+    ctx["regras"] = d["definicao"].tolist()
+
+    m = t["mapa_municipio"]
+    tot = m[num(m["ano"]).isna()]
+    por_regra = tot.assign(n=num(tot["valor_nominal"]), e=num(tot["valor_exposto"])).groupby("definicao")[["n", "e"]].sum()
+    if not por_regra["n"].round(0).nunique() == 1:
+        r.erro("mapa_municipio: o universo de crédito muda entre regras (deveria ser o mesmo denominador)")
+    universo = float(por_regra["n"].iloc[0])
+    ctx["universo_reais"] = round(universo, 2)
+    ctx["exposto_pct_por_regra"] = {k: round(100 * row.e / row.n, 2) for k, row in por_regra.iterrows()}
+
+    s = t["sensibilidade"]
+    s_univ = num(s["valor_nominal"]).unique()
+    if not all(perto(x, universo, 1e-4) for x in s_univ):
+        r.erro(f"sensibilidade: universo {s_univ.max():,.2f} ≠ mapa {universo:,.2f}")
+    for (regra, unid), g in s.assign(l=num(s["limiar"]), x=num(s["exposto_pct"])).groupby(["definicao", "unidade"]):
+        g = g.sort_values("l")
+        if (g["x"].diff().dropna() > 1e-6).any():
+            r.erro(f"sensibilidade {regra}/{unid}: exposição sobe com limiar maior")
+
+    c = t["concentracao"]
+    for regra, g in c.assign(a=num(c["acumulado_pct"])).groupby("definicao"):
+        g = g.sort_values("posicao")
+        if list(g["posicao"]) != list(range(1, len(g) + 1)):
+            r.erro(f"concentracao {regra}: posições não contíguas")
+        if (g["a"].diff().dropna() < -1e-9).any() or not perto(g["a"].iloc[-1], 100.0, 1e-6):
+            r.erro(f"concentracao {regra}: acumulado não é crescente até 100%")
+
+    cob = t["cobertura"]
+    if int((num(cob["valor_no_universo"]) > num(cob["valor_9_ufs"]) + 0.02).sum()):
+        r.erro("cobertura: valor no universo maior que o total das 9 UFs")
+
+    # Referência publicada: só aviso
+    if not perto(universo / 1e9, REFERENCIA["universo_bi"], 5e-4):
+        r.aviso(f"universo R$ {universo/1e9:,.2f} bi difere da referência R$ {REFERENCIA['universo_bi']} bi")
+    pp = ctx["exposto_pct_por_regra"].get(p)
+    if pp is not None and abs(pp - REFERENCIA["exposto_pct_principal"]) > 0.05:
+        r.aviso(f"exposição da regra principal {pp}% difere da referência {REFERENCIA['exposto_pct_principal']}%")
+
+
+def commit_atual() -> str | None:
+    try:
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=RAIZ, text=True,
+                                       stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        return os.getenv("GITHUB_SHA")
+
+
+def validar(pasta: pathlib.Path, manifesto: bool = True) -> Relatorio:
+    r = Relatorio()
+    tabelas: dict[str, pd.DataFrame] = {}
+    arquivos = {}
+    for nome in tqdm(CONTRATO, desc="validando parquet", unit="tabela"):
+        caminho = pasta / f"{nome}.parquet"
+        if not caminho.exists():
+            r.erro(f"{nome}.parquet ausente em {pasta}")
+            continue
+        df = pd.read_parquet(caminho)
+        tabelas[nome] = df
+        arquivos[caminho.name] = {"linhas": int(len(df)), "colunas": list(df.columns),
+                                  "bytes": caminho.stat().st_size, "sha256": sha256(caminho)}
+        regras_genericas(nome, df, CONTRATO[nome], r)
+
+    ctx: dict = {}
+    if not r.erros:
+        regras_mapa(tabelas["mapa_municipio"], r, ctx)
+        regras_cruzadas(tabelas, r, ctx)
+
+    total_mib = sum(a["bytes"] for a in arquivos.values()) / 2**20
+    ctx["tamanho_parquet_mib"] = round(total_mib, 2)
+    if total_mib > 70:  # Plotly Cloud aceita até 80 MiB pelo site e 200 MiB pela CLI
+        r.aviso(f"Parquet somam {total_mib:.1f} MiB, perto do limite de 80 MiB do Plotly Cloud")
+
+    if manifesto:
+        doc = {
+            "gerado_em": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "commit_codigo": commit_atual(),
+            "execucao_actions": os.getenv("GITHUB_RUN_ID"),
+            "aprovado": not r.erros,
+            "erros": r.erros,
+            "avisos": r.avisos,
+            "totais": ctx,
+            "arquivos": arquivos,
+        }
+        (pasta / "manifesto.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+        tqdm.write(f"manifesto gravado em {pasta / 'manifesto.json'}")
+    return r
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--pasta", default=os.getenv("PS_OURO_DADOS", str(RAIZ / "app" / "dados")))
+    ap.add_argument("--sem-manifesto", action="store_true")
+    a = ap.parse_args(argv)
+    r = validar(pathlib.Path(a.pasta), manifesto=not a.sem_manifesto)
+    tqdm.write(f"resultado: {len(r.erros)} erro(s), {len(r.avisos)} aviso(s)")
+    return 1 if r.erros else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
