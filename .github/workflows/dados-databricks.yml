@@ -67,7 +67,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add databricks/dashboard/dados
+          git add -f databricks/dashboard/dados   # -f: o .gitignore ignora */dados/
           if git diff --cached --quiet; then echo "mudou=nao" >> "$GITHUB_OUTPUT"; echo "Nada mudou."; exit 0; fi
           git commit -q -m "dados: exportação do Databricks de $(date -u +%F)" \
             -m "Co-authored-by: OpenBot <335604065+openbotgit[bot]@users.noreply.github.com>"
