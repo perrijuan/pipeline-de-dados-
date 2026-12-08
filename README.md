@@ -51,6 +51,67 @@ O Sicor, o Prodes, o IBGE e a MDCR passam pelas mesmas camadas. A MDCR entra com
 | Painel | `automacao/painel.py` | copia da ouro as tabelas do Dash e monta o mapa; só roda se a conferência passar | (dentro da rodada) |
 | Power BI | `powerbi/scripts/` | exporta os Parquet que o `.pbip` lê | (dentro da rodada) |
 
+## Delta Lake, time travel e Iceberg
+
+A bronze guarda as cargas em **Delta Lake** e a ouro publica as tabelas finais em **Apache Iceberg**. Os dois formatos fazem o mesmo trabalho: cada gravação vira uma versão, gravada inteira ou não gravada, e as versões antigas continuam legíveis (**time travel**). A prata e as contas da ouro usam DuckDB e Parquet.
+
+```mermaid
+flowchart LR
+  L[lote da inserção] --> H{impressão mudou?}
+  H -- não --> S[sem mudança<br/>nenhuma versão nova]
+  H -- sim --> B[(Bronze Delta<br/>versão N, lote no commit)]
+  B --> P[Prata<br/>_arquivo e _lote em cada linha]
+  P --> O[Ouro Parquet] --> C{seis checagens}
+  C -- falha --> X[para, Iceberg intocado]
+  C -- ok --> I[(Ouro Iceberg<br/>snapshot com commit git)]
+```
+
+| | Bronze: Delta Lake | Ouro: Iceberg |
+|---|---|---|
+| Biblioteca | `deltalake` (sem Spark) | `pyiceberg` com catálogo SQLite local |
+| Onde | `data/bronze/<tabela>/` (`_delta_log/` guarda as versões) | `data/ouro/iceberg/catalogo.db` + `warehouse/`, namespace `ouro` |
+| Quando grava | a cada carga com arquivos diferentes | só depois que a ouro passa nas seis checagens |
+| Quando não grava | lote igual ao último (nome, tamanho e data dos arquivos) | tabela com as mesmas linhas e valores (`count(*)` + `sum(hash)`) |
+| O que fica no commit | `lote` (impressão dos arquivos) | `ps_impacta.commit` (versão do código no git), `ps_impacta.impressao`, `ps_impacta.executado_em`, `ps_impacta.ipca_base` = 2024-07 |
+| Esquema | `schema_mode="overwrite"`: a bronze aceita o que vier | `union_by_name`: coluna nova entra sem recriar a tabela; cada coluna leva a descrição do `dicionario.json` |
+
+**Por que Delta na bronze.** A bronze é a cópia fiel da inserção. Com Delta, uma carga interrompida não deixa tabela pela metade (ACID: tudo ou nada), e cada carga fica numa versão marcada com o `lote`. Rodar de novo com os mesmos arquivos não cria versão (o log diz "sem mudança"). A prata lê com `delta_scan` do DuckDB e copia o `_lote` e o `_arquivo` para cada linha, inclusive na quarentena: qualquer número da ouro volta até o arquivo e a carga de onde veio.
+
+**Por que Iceberg na ouro.** A ouro é o que o Dash, o Power BI e o relatório leem. O Iceberg recebe só a ouro aprovada nas checagens, e cada snapshot (versão) diz qual código a gerou e quando. Assim dá para responder "qual era a exposição antes desta mudança?" sem guardar cópias à mão. São 11 tabelas: `definicao`, `dim_municipio`, `desmatamento_mun_ano`, `credito_mun_ano`, `credito_ref`, `exposicao`, `cobertura`, `recortes`, `sensibilidade`, `comparacao_cpi` e `ipca`. A pasta muda com `PS_IMPACTA_ICEBERG`. No Databricks a ouro vira tabelas Delta `ouro_<nome>`.
+
+### Time travel na prática
+
+Rode da raiz do repositório, com o `.venv` ativo. Testado no lote sem GCP de 07/12/2026.
+
+```python
+# Bronze (Delta): histórico de cargas e leitura de uma versão antiga
+from deltalake import DeltaTable
+import duckdb
+
+d = "data/bronze/sicor_operacao"
+for h in DeltaTable(d).history():
+    print(h["version"], h["timestamp"], h.get("lote"))      # versão, quando, lote
+
+duckdb.sql(f"SELECT count(*) FROM delta_scan('{d}')")             # versão atual
+duckdb.sql(f"SELECT count(*) FROM delta_scan('{d}', version=0)")  # primeira carga
+```
+
+```python
+# Ouro (Iceberg): snapshots e leitura de um snapshot antigo
+from pyiceberg.catalog.sql import SqlCatalog
+
+p = "data/ouro/iceberg"  # caminho absoluto também serve
+cat = SqlCatalog("ps_impacta", uri=f"sqlite:///{p}/catalogo.db", warehouse=f"file://{p}/warehouse")
+t = cat.load_table("ouro.exposicao")
+for s in t.snapshots():
+    print(s.snapshot_id, s.timestamp_ms, s.summary.get("ps_impacta.commit"))
+
+antiga = t.scan(snapshot_id=t.snapshots()[0].snapshot_id).to_arrow()  # a primeira publicação
+print(t.properties["comment"], t.properties["ps_impacta.chave"])     # descrição e grão da tabela
+```
+
+Para comparar duas publicações, leia os dois snapshots e junte pela chave (`ps_impacta.chave`) no DuckDB. Mais detalhes: [bronze](wiki-conhecimento/docs/etl/pipeline/bronze.md) e [ouro](wiki-conhecimento/docs/etl/pipeline/ouro.md).
+
 ## O script da rodada (`automacao/rodada.py`)
 
 Um comando roda todos os códigos acima em ordem, guarda as credenciais e para no primeiro erro.
