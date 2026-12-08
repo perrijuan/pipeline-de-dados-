@@ -206,10 +206,12 @@ Não agrega e não aplica nenhuma regra do case: isso fica na ouro.
 
 ## 11. Painel (`automacao/painel.py`)
 
-**O que faz.** Copia da ouro as tabelas que o Dash lê e monta `mapa_municipio` e `concentracao`, com o
-mesmo SQL da rota Databricks. A malha H3 do Prodes e o GeoJSON dos municípios são fixos.
+**O que faz.** Lê da ouro as tabelas que o Dash usa e grava a **estrela do painel** (`automacao/estrela.py`):
+4 dimensões (`dim_municipio`, `dim_ano`, `dim_definicao`, `dim_categoria`) e 5 fatos (`fato_municipio_ano`,
+`fato_recortes`, `fato_cobertura`, `fato_sensibilidade`, `fato_comparacao_cpi`). A rota Databricks usa o mesmo
+script. A malha H3 do Prodes e o GeoJSON dos municípios são fixos, fora da estrela.
 
-- **Contrato de dados** (`automacao/validar_painel.py`): falha se faltar um arquivo ou coluna, se houver chave duplicada, percentual fora de 0 a 100, soma das partes diferente do total, ano fora de 2013–2023 ou totais que não batem entre tabelas.
+- **Contrato de dados** (`automacao/validar_painel.py`): falha se faltar um arquivo ou coluna, se houver chave duplicada, fato sem par na dimensão, percentual fora de 0 a 100, soma das partes diferente do total, ano fora de 2013–2023 ou totais que não batem entre tabelas.
 - Uma diferença em relação aos números já publicados vira só um aviso, porque o Sicor é revisado.
 - **Saída:** `app/dados/*.parquet`. Para ver na máquina: `python app/app.py`, depois abra http://localhost:8050.
 

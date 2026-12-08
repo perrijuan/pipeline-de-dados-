@@ -23,7 +23,7 @@ flowchart LR
 | push na `main` mudando `app/` | o workflow publica o código novo com os dados atuais da `data-view` |
 | botão **Run workflow** na aba Actions | publica de novo, sem mudar nada |
 
-Antes de montar o pacote, `automacao/montar_painel.py` confere: os 8 Parquet, os 4 CSV de conciliação e o GeoJSON existem; as colunas que o painel lê estão lá; `mapa_municipio` cobre 2013 a 2023; o hash de cada arquivo bate com o `MANIFESTO.json`. Se algo falhar, nada é publicado.
+Antes de montar o pacote, `automacao/montar_painel.py` confere: os 10 Parquet (a estrela, com 4 dimensões e 5 fatos, e a malha H3), os 4 CSV de conciliação e o GeoJSON existem; as colunas que o painel lê estão lá; `fato_municipio_ano` cobre 2013 a 2023; o hash de cada arquivo bate com o `MANIFESTO.json`. Se algo falhar, nada é publicado.
 
 ## Configuração (uma vez)
 

@@ -10,7 +10,7 @@ flowchart LR
   K --> MT[9 Marts] --> CF[10 Conferir] --> D[11 Dash<br/>app/dados] --> PB[12 Power BI<br/>powerbi/dados]
 ```
 
-O passo 11 (`automacao/painel.py`) só roda se a conferência passar. Ele copia da ouro as tabelas do Dash e monta `mapa_municipio` e `concentracao` com o mesmo SQL da rota Databricks. A DAG do Airflow também termina nesse passo.
+O passo 11 (`automacao/painel.py`) só roda se a conferência passar. Ele lê da ouro as tabelas do Dash e grava a estrela do painel (`automacao/estrela.py`: 4 dimensões e 5 fatos), a mesma da rota Databricks. A DAG do Airflow também termina nesse passo.
 
 ## Passo a passo
 

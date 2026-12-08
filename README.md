@@ -6,6 +6,15 @@ Análise descritiva da exposição do crédito rural (Sicor/BCB) ao desmatamento
 
 Pela regra principal, **76,2% do valor analisável** (R$ 146,8 bi de R$ 192,6 bi nominais, 773 municípios) foi contratado em municípios com pelo menos 1 km² de perda de vegetação por 1.000 km² de área no ciclo Prodes anterior. O universo cobre **43,8%** do crédito das nove UFs (62,1% em 2013, 31,1% em 2023). Na conciliação com a MDCR, aprovada pelo revisor, a exposição é de 76,19% na ouro e de 73,80% na MDCR. A medida é descritiva, não causal. Detalhes no [relatório da ouro](wiki-conhecimento/docs/relatorios/08_resultados_ouro.md).
 
+## Painéis publicados
+
+Os dois são públicos, mostram os mesmos números e leem a mesma estrela de dados; só a rota que os alimenta muda.
+
+| Painel | Link | Alimentado por |
+|---|---|---|
+| **Principal** | [https://1e749734-f8cf-49fe-bdbc-ad0adf9467a8.plotly.app](https://1e749734-f8cf-49fe-bdbc-ad0adf9467a8.plotly.app) | GitHub Actions (`dados.yml` → `painel.yml`), branch `data-view` |
+| **Rota Databricks** | [https://55a02199-1295-4b54-8dd8-14b48331e5f2.plotly.app](https://55a02199-1295-4b54-8dd8-14b48331e5f2.plotly.app) | job do Databricks + `dados-databricks.yml`, branch `dataview-databricks` |
+
 ## Em um minuto
 
 | Quero… | Faça | Guia |
@@ -17,11 +26,12 @@ Pela regra principal, **76,2% do valor analisável** (R$ 146,8 bi de R$ 192,6 bi
 | entender **cada etapa** (entrada, saída, checagens) | (só leitura) | [ETAPAS.md](ETAPAS.md) |
 | ver a **modelagem do banco** (conceitual ER, relacional, lógico, físico), igual à do ETL | `python -m modelagem.validar_modelo --dados data` | [modelagem do banco](#modelagem-do-banco-a-mesma-do-etl) |
 | rodar **uma etapa só** | `make bronze`, `make prata`… | [tabela abaixo](#pipeline) |
+| escolher **onde executar** (contêiner local, GitHub Actions ou Databricks) | ver a seção | [três formas de executar](#três-formas-de-executar-contêiner-github-actions-e-databricks) |
 | ver os diagramas do projeto | (só leitura) | [diagramas/projeto.md](wiki-conhecimento/docs/diagramas/projeto.md) |
 | agendar todo dia às 02h no meu computador | Airflow no Docker: `make airflow-up` | [guia visual do Airflow](wiki-conhecimento/docs/etl/pipeline/airflow-guia-visual.md) |
 | rodar na nuvem, pelo navegador | job `ps impacta - etl diario`, botão Run now | [guia visual do Databricks](wiki-conhecimento/docs/etl/pipeline/databricks-guia-visual.md) |
 | ver o painel | `python app/app.py` e abrir http://localhost:8050 | [app/README.md](app/README.md) |
-| ver o painel publicado | [link público](https://1e749734-f8cf-49fe-bdbc-ad0adf9467a8.plotly.app) (rota Databricks: [link extra](https://55a02199-1295-4b54-8dd8-14b48331e5f2.plotly.app)) | [automação no GitHub](#automação-no-github-actions) |
+| ver o painel publicado | [principal](https://1e749734-f8cf-49fe-bdbc-ad0adf9467a8.plotly.app) e [rota Databricks](https://55a02199-1295-4b54-8dd8-14b48331e5f2.plotly.app) | [painéis publicados](#painéis-publicados) |
 | abrir no Power BI | `powerbi/PS Impacta.pbip` | [powerbi/README.md](powerbi/README.md) |
 | consultar por SQL | `data/ouro/marts.duckdb` (DuckDB) | [marts.md](wiki-conhecimento/docs/etl/pipeline/marts.md) |
 
@@ -52,7 +62,7 @@ O Sicor, o Prodes, o IBGE e a MDCR passam pelas mesmas camadas. A MDCR entra com
 | Conciliação | `etl/ouro/conciliar.py` | compara cobertura e exposição da ouro com a MDCR; saída em `data/ouro/conciliacao` | `make conciliar` |
 | Marts | `etl/ouro/marts.py` → `data/ouro/marts.duckdb` | views para risco, território e políticas públicas | `make marts` |
 | Conferir | `etl/ouro/conferir.py` | confere a ouro (anos, totais, checagens) | `make conferir-ouro` |
-| Painel | `automacao/painel.py` | copia da ouro as tabelas do Dash e monta o mapa; só roda se a conferência passar | (dentro da rodada) |
+| Painel | `automacao/painel.py` + `automacao/estrela.py` | monta a ouro do painel em **esquema estrela** (4 dimensões, 5 fatos) e confere chaves e somas; só roda se a conferência passar | (dentro da rodada) |
 | Power BI | `powerbi/scripts/` | exporta os Parquet que o `.pbip` lê | (dentro da rodada) |
 
 ## Modelagem do banco: a mesma do ETL
@@ -251,29 +261,65 @@ flowchart LR
 - Free Edition tem cotas de computação, e o token precisa ser renovado.
 - O workflow `Dados (Databricks)` está na branch `dataview-databricks`; agenda e botão "Run workflow" só valem quando ele estiver na branch padrão.
 
-### Automação diária: Airflow ou Databricks
+## Três formas de executar: contêiner, GitHub Actions e Databricks
 
-![Do dado bruto ao painel: fluxo da automação](wiki-conhecimento/docs/diagramas/automacao-previa.png)
+O código roda **num contêiner** (Docker + Airflow, `Dockerfile` e `compose.yaml`). O mesmo código foi **adaptado** para rodar no **GitHub Actions** e no **Databricks**, sem reescrever as regras. A execução pode ser **local** (no seu computador) ou **remota** (numa máquina do GitHub ou na nuvem do Databricks).
 
-| | Airflow (recomendado) | Databricks (alternativa) |
-|---|---|---|
-| Onde roda | Docker no computador (`make airflow-up`, painel em `127.0.0.1:8080`) | nuvem, Free Edition, Serverless |
-| O que roda | DAG `impacta_etl_diario`: buscar → bronze → prata → ouro → conciliar → marts → conferir → painel | job `ps impacta - etl diario`: `0_validar > 1_bronze > 2_prata > 3_ouro > 3b_conciliar > 4_conferir > 5_exportar` |
-| Agenda | 02h, com o computador ligado | 02h, na nuvem (já rodou pela agenda) |
-| Duração medida | 1 min 38 s com lote já baixado | 7 min 0 s (execução de 07/12/2026) |
-| Saída | `data/ouro`, lida direto pelo Dash e pelo Power BI | Unity Catalog `workspace.ps_impacta` (50 tabelas), precisa baixar |
-| Guia passo a passo | [airflow-guia-visual.md](wiki-conhecimento/docs/etl/pipeline/airflow-guia-visual.md), [airflow.md](wiki-conhecimento/docs/etl/pipeline/airflow.md) | [databricks-guia-visual.md](wiki-conhecimento/docs/etl/pipeline/databricks-guia-visual.md), [databricks/README.md](databricks/README.md) |
+![Um código, três formas de executar: contêiner local, GitHub Actions e Databricks](wiki-conhecimento/docs/diagramas/execucao-3-formas.svg)
 
-- Nas duas rotas, uma checagem que falha para a execução e preserva a ouro anterior.
-- O Databricks bateu os mesmos números da rota local: 773 municípios, R$ 192,6 bi no universo, R$ 445,20 bi na prata e 76,19% exposto.
-- Testes úteis: `make airflow-teste` roda a DAG inteira agora com `data/insercao`, sem custo no BigQuery; `make airflow-check` mostra erros de importação.
-- Diagramas interativos feitos com o [Archify](https://github.com/tt-a1i/archify): [fluxo da automação](wiki-conhecimento/docs/diagramas/automacao.html) e [cronograma](wiki-conhecimento/docs/diagramas/cronograma.html) (baixe o HTML e abra no navegador).
+| | 1. Contêiner (local) | 2. GitHub Actions (remoto) | 3. Databricks (remoto) |
+|---|---|---|---|
+| Onde roda | Docker no seu computador | máquina `ubuntu-latest` do GitHub | Databricks Free Edition, Serverless |
+| Como dispara | `make airflow-up` (Airflow em `127.0.0.1:8080`); sem contêiner: `make rodada` | push na `main`, segunda 03h ou botão "Run workflow" | job `ps impacta - etl diario` às 02h ou "Run now"; o `dados-databricks.yml` busca o resultado às 03h30 |
+| O que roda | DAG `impacta_etl_diario`: buscar → bronze → prata → ouro → conciliar → marts → conferir → painel | `make rodada OFICIAL=1` (sem conta no Google Cloud), depois o contrato de dados | `0_validar > 1_bronze > 2_prata > 3_ouro > 3b_conciliar > 4_conferir > 5_exportar`, em PySpark |
+| O que precisa | Docker e a credencial do Google em `.env` | nada (o `PLOTLY_API_KEY` só para publicar sozinho) | workspace e `DATABRICKS_HOST`/`DATABRICKS_TOKEN` nos segredos |
+| Duração medida | 1 min 38 s com lote já baixado | 35 min com a coleta dos sites oficiais (08/12/2026) | 7 min 0 s (07/12/2026) |
+| Saída | `data/ouro` e a estrela em `app/dados`, lidas pelo Dash local e pelo Power BI | estrela na branch `data-view` → [painel principal](https://1e749734-f8cf-49fe-bdbc-ad0adf9467a8.plotly.app) | estrela na branch `dataview-databricks` → [painel Databricks](https://55a02199-1295-4b54-8dd8-14b48331e5f2.plotly.app) |
+| Guia | [airflow-guia-visual.md](wiki-conhecimento/docs/etl/pipeline/airflow-guia-visual.md), [airflow.md](wiki-conhecimento/docs/etl/pipeline/airflow.md) | [publicacao-painel.md](wiki-conhecimento/docs/etl/pipeline/publicacao-painel.md) | [databricks-guia-visual.md](wiki-conhecimento/docs/etl/pipeline/databricks-guia-visual.md), [databricks/README.md](databricks/README.md) |
 
-Ainda não validado: a coleta completa pela rede dentro do Airflow (custo e duração da busca no BigQuery) e a publicação automática no Plotly Cloud (precisa do segredo `PLOTLY_API_KEY`, plano Pro; a montagem do pacote já roda no Actions).
+**Por que o mesmo código serve nas três**
+- **Contêiner**: o `Dockerfile` só instala o `requirements.txt`; o código vem do clone montado pelo `compose.yaml`. Nada é copiado ou reescrito para o Docker.
+- **GitHub Actions**: o workflow instala o mesmo `requirements.txt` e chama os mesmos comandos (`python -m automacao.rodada`, `automacao.validar_painel`, `automacao.montar_painel`). Trocar o contêiner pelo Actions é trocar quem aperta o botão.
+- **Databricks**: as camadas foram portadas para PySpark com as mesmas regras e checagens. A saída volta para o GitHub e passa pelo mesmo `automacao/estrela.py` e pelo mesmo contrato de dados.
+
+**Igual nas três:** uma checagem que falha para a execução e mantém a ouro anterior. As três chegaram aos mesmos números: 773 municípios, R$ 192,6 bi no universo e 76,19% exposto. Testes úteis: `make airflow-teste` roda a DAG inteira agora com `data/insercao`, sem custo no BigQuery; `make airflow-check` mostra erros de importação.
+
+Ainda não validado: a coleta completa pela rede dentro do Airflow (custo e duração da busca no BigQuery) e a publicação automática no Plotly Cloud pelo Actions (precisa do segredo `PLOTLY_API_KEY`, plano Pro; a montagem do pacote já roda no Actions). O diagrama antigo continua em [automacao-previa.png](wiki-conhecimento/docs/diagramas/automacao-previa.png).
 
 ## Painel e Power BI
 
-- **Dash** (`app/`): mapa por município, recortes e conciliação. Local: `python app/app.py` e http://localhost:8050. Publicação: `render.yaml` (serviço `ps-impacta-dashboard`, `gunicorn`). Os dados vêm de `app/dados`, atualizados pelo passo Painel.
+- **Dash** (`app/`): mapa por município, recortes e conciliação. Local: `python app/app.py` e http://localhost:8050. Publicado: [principal](https://1e749734-f8cf-49fe-bdbc-ad0adf9467a8.plotly.app) e [rota Databricks](https://55a02199-1295-4b54-8dd8-14b48331e5f2.plotly.app). Os dados vêm de `app/dados`, atualizados pelo passo Painel.
+
+### Ouro do painel em esquema estrela
+
+O painel lê uma **estrela**: fatos no centro, dimensões em volta, nenhuma dimensão ligada a outra (não é floco de neve). O `automacao/estrela.py` monta a estrela nas duas rotas, então o painel principal e o da rota Databricks recebem os mesmos arquivos.
+
+```mermaid
+erDiagram
+    dim_municipio ||--o{ fato_municipio_ano : id_municipio
+    dim_ano ||--o{ fato_municipio_ano : ano
+    dim_definicao ||--o{ fato_municipio_ano : definicao
+    dim_ano ||--o{ fato_recortes : ano
+    dim_definicao ||--o{ fato_recortes : definicao
+    dim_categoria ||--o{ fato_recortes : id_categoria
+    dim_ano ||--o{ fato_cobertura : ano
+    dim_categoria ||--o{ fato_cobertura : id_categoria
+    dim_definicao ||--o{ fato_sensibilidade : definicao
+    dim_definicao ||--o{ fato_comparacao_cpi : definicao
+```
+
+| Tabela | Grão (uma linha é…) | Chave |
+|---|---|---|
+| `fato_municipio_ano` | município × ano × regra | `id_municipio, ano, definicao` |
+| `fato_recortes` | regra × ano × categoria (finalidade, porte, instituição…) | `definicao, ano, id_categoria` |
+| `fato_cobertura` | ano × categoria (UF ou total) | `ano, id_categoria` |
+| `fato_sensibilidade` | regra × unidade × limiar | `definicao, unidade, limiar` |
+| `fato_comparacao_cpi` | regra | `definicao` |
+| `dim_municipio`, `dim_ano`, `dim_definicao`, `dim_categoria` | um município, ano, regra ou categoria | `id_municipio`, `ano`, `definicao`, `id_categoria` |
+
+- Os fatos guardam só chaves e medidas; nome, UF e rótulos ficam nas dimensões.
+- As linhas de total saíram: o total é a soma dos anos. Antes de gravar, o script confere chave única, chave estrangeira sem órfão e que nenhuma soma mudou; o `automacao/validar_painel.py` repete a conferência no GitHub.
+- A malha H3 do Prodes e o GeoJSON dos municípios ficam fora da estrela: são camadas do mapa.
 - **Power BI** (`powerbi/`): abra `PS Impacta.pbip`, aponte o parâmetro `PastaDados` para `powerbi/dados` e atualize ([passo a passo](powerbi/README.md)). Versão em nuvem (Power BI Service ligado ao Databricks): ver a [rota alternativa](#rota-alternativa-100-em-nuvem-databricks-e-power-bi).
 
 ## Base de conhecimento (`wiki-conhecimento/`)

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+    <style>
+      .t  { font-size: 15px; font-weight: 600; fill: #1f2328; }
+      .s  { font-size: 12.5px; fill: #444; }
+      .c  { font-size: 12px; fill: #1f2328; font-family: Consolas, "Courier New", monospace; }
+      .h  { font-size: 17px; font-weight: 700; }
+      .tag{ font-size: 11.5px; font-weight: 700; fill: #fff; }
+      .l  { stroke: #555; stroke-width: 1.6; fill: none; marker-end: url(#seta); }
+    </style>
+  </defs>
+
+  <rect width="1200" height="760" fill="#fbfaf7"/>
+  <text x="40" y="44" font-size="24" font-weight="700" fill="#1f2328">Um código, três formas de executar</text>
+  <text x="40" y="70" class="s" font-size="14">O pipeline roda num contêiner (Docker + Airflow), mas o mesmo código roda adaptado no GitHub Actions e no Databricks. A execução pode ser local ou remota.</text>
+
+  <!-- origem comum -->
+  <rect x="40" y="300" width="190" height="150" rx="10" fill="#eef1f6" stroke="#4a5a78"/>
+  <text x="135" y="330" text-anchor="middle" class="t">Mesmo código</text>
+  <text x="135" y="352" text-anchor="middle" class="s">repositório no GitHub</text>
+  <text x="135" y="378" text-anchor="middle" class="c">insercao/ etl/</text>
+  <text x="135" y="396" text-anchor="middle" class="c">automacao/ app/</text>
+  <text x="135" y="420" text-anchor="middle" class="s">regras e checagens</text>
+  <text x="135" y="437" text-anchor="middle" class="s">iguais nas 3 formas</text>
+
+  <path class="l" d="M230,350 C260,350 260,170 290,170"/>
+  <path class="l" d="M230,375 L290,375"/>
+  <path class="l" d="M230,400 C260,400 260,590 290,590"/>
+
+  <!-- 1. contêiner local -->
+  <rect x="290" y="100" width="870" height="150" rx="12" fill="#fff" stroke="#2f6f4f" stroke-width="1.5"/>
+  <rect x="290" y="100" width="190" height="26" rx="12" fill="#2f6f4f"/>
+  <text x="304" y="118" class="tag">1 · CONTÊINER · LOCAL</text>
+  <text x="310" y="152" class="h" fill="#2f6f4f">Docker + Airflow</text>
+  <text x="310" y="174" class="c">make airflow-up</text>
+  <text x="310" y="194" class="s">Dockerfile + compose.yaml</text>
+  <text x="310" y="212" class="s">DAG impacta_etl_diario, 02h</text>
+  <text x="310" y="232" class="s">sem contêiner: make rodada</text>
+  <rect x="560" y="140" width="210" height="70" rx="8" fill="#eaf4ee" stroke="#2f6f4f"/>
+  <text x="665" y="166" text-anchor="middle" class="t">bronze → prata → ouro</text>
+  <text x="665" y="188" text-anchor="middle" class="s">conciliar · marts · conferir</text>
+  <rect x="800" y="140" width="160" height="70" rx="8" fill="#fff6e5" stroke="#b7791f"/>
+  <text x="880" y="166" text-anchor="middle" class="t">estrela do painel</text>
+  <text x="880" y="188" text-anchor="middle" class="c">app/dados</text>
+  <rect x="990" y="140" width="150" height="70" rx="8" fill="#eef1f6" stroke="#4a5a78"/>
+  <text x="1065" y="166" text-anchor="middle" class="t">Dash local</text>
+  <text x="1065" y="188" text-anchor="middle" class="c">localhost:8050</text>
+  <path class="l" d="M480,175 L558,175"/>
+  <path class="l" d="M770,175 L798,175"/>
+  <path class="l" d="M960,175 L988,175"/>
+
+  <!-- 2. GitHub Actions -->
+  <rect x="290" y="300" width="870" height="150" rx="12" fill="#fff" stroke="#24292f" stroke-width="1.5"/>
+  <rect x="290" y="300" width="230" height="26" rx="12" fill="#24292f"/>
+  <text x="304" y="318" class="tag">2 · GITHUB ACTIONS · REMOTO</text>
+  <text x="310" y="352" class="h" fill="#24292f">Máquina do GitHub</text>
+  <text x="310" y="374" class="c">dados.yml → painel.yml</text>
+  <text x="310" y="394" class="s">ubuntu-latest, sem servidor</text>
+  <text x="310" y="412" class="s">segunda 03h, push ou botão</text>
+  <text x="310" y="432" class="s">make rodada OFICIAL=1</text>
+  <rect x="560" y="340" width="210" height="70" rx="8" fill="#eaf4ee" stroke="#2f6f4f"/>
+  <text x="665" y="366" text-anchor="middle" class="t">mesma rodada</text>
+  <text x="665" y="388" text-anchor="middle" class="s">sem conta no Google Cloud</text>
+  <rect x="800" y="340" width="160" height="70" rx="8" fill="#fff6e5" stroke="#b7791f"/>
+  <text x="880" y="366" text-anchor="middle" class="t">estrela + contrato</text>
+  <text x="880" y="388" text-anchor="middle" class="c">branch data-view</text>
+  <rect x="990" y="340" width="150" height="70" rx="8" fill="#eef1f6" stroke="#4a5a78"/>
+  <text x="1065" y="366" text-anchor="middle" class="t">Painel principal</text>
+  <text x="1065" y="388" text-anchor="middle" class="s">Plotly Cloud (link)</text>
+  <path class="l" d="M520,375 L558,375"/>
+  <path class="l" d="M770,375 L798,375"/>
+  <path class="l" d="M960,375 L988,375"/>
+
+  <!-- 3. Databricks -->
+  <rect x="290" y="500" width="870" height="150" rx="12" fill="#fff" stroke="#c4381f" stroke-width="1.5"/>
+  <rect x="290" y="500" width="210" height="26" rx="12" fill="#c4381f"/>
+  <text x="304" y="518" class="tag">3 · DATABRICKS · REMOTO</text>
+  <text x="310" y="552" class="h" fill="#c4381f">Job Serverless</text>
+  <text x="310" y="574" class="c">ps impacta - etl diario</text>
+  <text x="310" y="594" class="s">PySpark, Unity Catalog, 02h</text>
+  <text x="310" y="612" class="s">+ dados-databricks.yml 03h30</text>
+  <text x="310" y="632" class="s">token em segredo do GitHub</text>
+  <rect x="560" y="540" width="210" height="70" rx="8" fill="#eaf4ee" stroke="#2f6f4f"/>
+  <text x="665" y="566" text-anchor="middle" class="t">mesmas camadas</text>
+  <text x="665" y="588" text-anchor="middle" class="s">exporta o volume painel</text>
+  <rect x="800" y="540" width="160" height="70" rx="8" fill="#fff6e5" stroke="#b7791f"/>
+  <text x="880" y="566" text-anchor="middle" class="t">estrela + contrato</text>
+  <text x="880" y="588" text-anchor="middle" class="c">dataview-databricks</text>
+  <rect x="990" y="540" width="150" height="70" rx="8" fill="#eef1f6" stroke="#4a5a78"/>
+  <text x="1065" y="566" text-anchor="middle" class="t">Painel Databricks</text>
+  <text x="1065" y="588" text-anchor="middle" class="s">Plotly Cloud (link)</text>
+  <path class="l" d="M500,575 L558,575"/>
+  <path class="l" d="M770,575 L798,575"/>
+  <path class="l" d="M960,575 L988,575"/>
+
+  <!-- rodapé -->
+  <rect x="40" y="680" width="1120" height="56" rx="10" fill="#f3efe6" stroke="#d8cfbd"/>
+  <text x="60" y="704" class="s" font-size="13"><tspan font-weight="700">Igual nas 3 formas:</tspan> as mesmas camadas, as seis checagens da ouro, a mesma estrela do painel (4 dimensões, 5 fatos) e o mesmo contrato de dados.</text>
+  <text x="60" y="724" class="s" font-size="13">Resultado conferido: 773 municípios, R$ 192,6 bi analisáveis e 76,19% exposto. Uma checagem que falha para a execução e mantém a ouro anterior.</text>
+</svg>

@@ -415,6 +415,41 @@ erDiagram
 | `cobertura` | `uf_ano`, `municipio_ano`, `fonte`, `qualidade_ano` | Quanto a ouro alcança da MDCR |
 | `referencia` | `serie_anual`, `comparacao_cpi`, `fronteira`, `concentracao` | Evolução e comparação com a CPI |
 
+### 3.4 Ouro do painel: esquema estrela (`app/dados`)
+
+As marts acima servem ao SQL e ao Power BI. O painel Dash lê outra estrela, menor, gravada pelo
+`automacao/estrela.py` a partir da ouro (rota principal) ou da exportação do Databricks (rota alternativa).
+É estrela, não floco de neve: cada fato liga direto às dimensões, e nenhuma dimensão aponta para outra.
+
+```mermaid
+erDiagram
+    dim_municipio ||--o{ fato_municipio_ano : id_municipio
+    dim_ano ||--o{ fato_municipio_ano : ano
+    dim_definicao ||--o{ fato_municipio_ano : definicao
+    dim_ano ||--o{ fato_recortes : ano
+    dim_definicao ||--o{ fato_recortes : definicao
+    dim_categoria ||--o{ fato_recortes : id_categoria
+    dim_ano ||--o{ fato_cobertura : ano
+    dim_categoria ||--o{ fato_cobertura : id_categoria
+    dim_definicao ||--o{ fato_sensibilidade : definicao
+    dim_definicao ||--o{ fato_comparacao_cpi : definicao
+```
+
+| Tabela | Grão | Chave (PK) | Ligações (FK) |
+|---|---|---|---|
+| `dim_municipio` | município | `id_municipio` | |
+| `dim_ano` | ano de 2013 a 2023 (com `periodo` e `janela_cpi`) | `ano` | |
+| `dim_definicao` | regra de exposição (e referências externas da CPI) | `definicao` | |
+| `dim_categoria` | categoria de um recorte (finalidade, porte, UF…) | `id_categoria` | |
+| `fato_municipio_ano` | município × ano × regra | `id_municipio, ano, definicao` | município, ano, regra |
+| `fato_recortes` | regra × ano × categoria | `definicao, ano, id_categoria` | regra, ano, categoria |
+| `fato_cobertura` | ano × categoria | `ano, id_categoria` | ano, categoria |
+| `fato_sensibilidade` | regra × unidade × limiar | `definicao, unidade, limiar` | regra |
+| `fato_comparacao_cpi` | regra | `definicao` | regra |
+
+Antes de gravar, o script confere chave única e não nula, chave estrangeira sem órfão, somas das medidas
+iguais às da ouro e total por município igual à soma dos anos (por isso as linhas de total saíram).
+
 ---
 
 ## 4. Modelo físico

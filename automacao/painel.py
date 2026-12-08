@@ -1,15 +1,20 @@
 """Atualiza os dados do Dash (app/dados) a partir da ouro conferida (data/ouro).
 
 Uso: python -m automacao.painel
-Copia as tabelas que o painel lê sem mudança e monta mapa_municipio e concentracao
-com o mesmo SQL da rota Databricks (databricks/ouro.sql). prodes_h3 e o GeoJSON são fixos.
+Monta mapa_municipio com o mesmo SQL da rota Databricks (databricks/ouro.sql) e grava a ouro do
+painel em esquema estrela (automacao/estrela.py): dim_municipio, dim_ano, dim_definicao,
+dim_categoria e os fatos. prodes_h3 e o GeoJSON são fixos (camada do mapa, fora da estrela).
 """
 import os
 import pathlib
 import shutil
+import sys
 
 import duckdb
 from tqdm import tqdm  # regra do pipeline: barra de progresso com tempo
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from automacao import estrela  # noqa: E402
 
 os.chdir(pathlib.Path(__file__).resolve().parents[1])
 OURO = pathlib.Path(os.getenv("PS_IMPACTA_OURO", "data/ouro"))
@@ -79,17 +84,13 @@ FROM (
 
 def main():
     (DESTINO / "conciliacao").mkdir(parents=True, exist_ok=True)
-    tarefas = [("copiar", t) for t in COPIAS] + [("csv", t) for t in CONCILIACAO] + [("montar", "mapa_municipio"), ("montar", "concentracao")]
+    for nome in tqdm(CONCILIACAO, desc="Conciliação", unit="csv"):
+        shutil.copyfile(OURO / "conciliacao" / f"{nome}.csv", DESTINO / "conciliacao" / f"{nome}.csv")
     with duckdb.connect() as con:
+        for nome in COPIAS:  # tabelas planas da ouro, só como entrada da estrela
+            con.execute(f"CREATE TEMP VIEW {nome} AS SELECT * FROM '{(OURO / f'{nome}.parquet').as_posix()}'")
         con.execute(SQL.replace("{o}", OURO.as_posix()))
-        for tipo, nome in tqdm(tarefas, desc="Painel", unit="tabela"):
-            if tipo == "copiar":
-                shutil.copyfile(OURO / f"{nome}.parquet", DESTINO / f"{nome}.parquet")
-            elif tipo == "csv":
-                shutil.copyfile(OURO / "conciliacao" / f"{nome}.csv", DESTINO / "conciliacao" / f"{nome}.csv")
-            else:
-                con.table(nome).write_parquet(str(DESTINO / f"{nome}.parquet"), compression="zstd")
-    tqdm.write(f"{len(tarefas)} tabelas atualizadas em {DESTINO}")
+        estrela.gravar(con, DESTINO)  # o painel lê só a estrela (fatos + dimensões)
 
 
 if __name__ == "__main__":
