@@ -213,9 +213,9 @@ flowchart LR
 
 | Workflow | Quando roda | O que faz | Grava em |
 |---|---|---|---|
-| `Dados` ([dados.yml](.github/workflows/dados.yml)) | push na `main` em coleta/ETL, segunda 03h, botão | `make rodada OFICIAL=1` na máquina do GitHub (sem conta no GCP), confere a ouro e chama o Painel | branch `data-view` (Parquet) |
+| `Dados` ([dados.yml](.github/workflows/dados.yml)) | todo dia 03h, push na `main` em coleta/ETL, botão | `make rodada OFICIAL=1` na máquina do GitHub (sem conta no GCP), confere a ouro e chama o Painel | branch `data-view` (Parquet) |
 | `Painel` ([painel.yml](.github/workflows/painel.yml)) | push em `app/`, botão, ou chamado pelo Dados | junta código (`main`) e dados (`data-view`), roda o contrato de dados (`automacao/validar_painel.py`), monta o pacote e publica | Plotly Cloud, artefato `painel` |
-| `Dados (Databricks)` ([dados-databricks.yml](https://github.com/perrijuan/pipeline-de-dados-/blob/dataview-databricks/.github/workflows/dados-databricks.yml)) | todo dia 03h30, botão, push na própria branch | dispara ou lê o job do Databricks, baixa o volume `painel`, roda o mesmo contrato de dados, faz commit e monta o painel | branch `dataview-databricks`, artefato `dados-databricks` |
+| `Dados (Databricks)` ([dados-databricks.yml](.github/workflows/dados-databricks.yml)) | todo dia 03h30 (depois do job das 02h), botão | dispara ou lê o job do Databricks, baixa o volume `painel`, roda o mesmo contrato de dados, faz commit e monta o painel | branch `dataview-databricks`, artefato `dados-databricks` |
 
 - **Segredos** (Settings → Secrets → Actions): `DATABRICKS_HOST` e `DATABRICKS_TOKEN` para a rota Databricks; `PLOTLY_API_KEY` para publicar sozinho (exige plano Pro do Plotly). Sem ele, o pacote pronto fica no artefato e a publicação é feita na máquina com `make painel-nuvem`.
 - **Mesmo contrato nas duas rotas**: arquivos, colunas, anos 2013–2023 e totais. Na rota Databricks o contrato passou com 0 erros: 773 municípios, R$ 192,6 bi e 76,19% exposto, iguais à rota principal, e os 4 CSV da conciliação idênticos.
@@ -259,7 +259,6 @@ flowchart LR
 - O Databricks Apps exige login no workspace, então não serve de link público. Por isso o painel da rota sai pelo GitHub para o Plotly Cloud.
 - Power BI em nuvem: compartilhar no Service exige licença; "Publicar na web" depende de o administrador do tenant liberar. A ligação Power BI ↔ Databricks é proposta e **não foi testada** aqui; hoje o `.pbip` lê os Parquet locais.
 - Free Edition tem cotas de computação, e o token precisa ser renovado.
-- O workflow `Dados (Databricks)` está na branch `dataview-databricks`; agenda e botão "Run workflow" só valem quando ele estiver na branch padrão.
 
 ## Três formas de executar: contêiner, GitHub Actions e Databricks
 
@@ -270,7 +269,7 @@ O código roda **num contêiner** (Docker + Airflow, `Dockerfile` e `compose.yam
 | | 1. Contêiner (local) | 2. GitHub Actions (remoto) | 3. Databricks (remoto) |
 |---|---|---|---|
 | Onde roda | Docker no seu computador | máquina `ubuntu-latest` do GitHub | Databricks Free Edition, Serverless |
-| Como dispara | `make airflow-up` (Airflow em `127.0.0.1:8080`); sem contêiner: `make rodada` | push na `main`, segunda 03h ou botão "Run workflow" | job `ps impacta - etl diario` às 02h ou "Run now"; o `dados-databricks.yml` busca o resultado às 03h30 |
+| Como dispara | `make airflow-up` (Airflow em `127.0.0.1:8080`); sem contêiner: `make rodada` | todo dia às 03h, push na `main` ou botão "Run workflow" | job `ps impacta - etl diario` às 02h ou "Run now"; o `dados-databricks.yml` busca o resultado às 03h30 |
 | O que roda | DAG `impacta_etl_diario`: buscar → bronze → prata → ouro → conciliar → marts → conferir → painel | `make rodada OFICIAL=1` (sem conta no Google Cloud), depois o contrato de dados | `0_validar > 1_bronze > 2_prata > 3_ouro > 3b_conciliar > 4_conferir > 5_exportar`, em PySpark |
 | O que precisa | Docker e a credencial do Google em `.env` | nada (o `PLOTLY_API_KEY` só para publicar sozinho) | workspace e `DATABRICKS_HOST`/`DATABRICKS_TOKEN` nos segredos |
 | Duração medida | 1 min 38 s com lote já baixado | 35 min com a coleta dos sites oficiais (08/12/2026) | 7 min 0 s (07/12/2026) |

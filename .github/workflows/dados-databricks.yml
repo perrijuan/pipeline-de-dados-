@@ -1,0 +1,118 @@
+name: Dados (Databricks)
+
+# Caminho alternativo ao workflow Dados: o job "ps impacta - etl diario" do Databricks
+# (0_validar > 1_bronze > 2_prata > 3_ouro > 3b_conciliar > 4_conferir > 5_exportar) gera a ouro;
+# aqui baixamos o volume painel, conferimos com o mesmo contrato de dados e atualizamos a cópia
+# do painel em databricks/dashboard/dados (branch dataview-databricks). Só commits novos, nunca force-push.
+#
+# Segredos (Settings > Secrets and variables > Actions): DATABRICKS_HOST e DATABRICKS_TOKEN.
+# Variáveis opcionais: DATABRICKS_JOB_ID (padrão no script) e DATABRICKS_APP_SOURCE
+# (pasta do app no workspace; se vazia, o deploy no Databricks Apps é pulado).
+# Este arquivo fica na main (branch padrão), porque o GitHub só agenda e mostra "Run workflow" daqui;
+# o código e os dados vêm da branch dataview-databricks (checkout abaixo).
+# Agenda diária: job do Databricks às 02h -> este workflow às 03h30 (o Dados da rota principal roda às 03h).
+on:
+  schedule:
+    - cron: "30 6 * * *"   # 03h30 de Brasília, depois do job das 02h no Databricks
+  workflow_dispatch:
+    inputs:
+      rodar_job:
+        description: "Rodar o job do Databricks antes (senão usa a última exportação)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: dados-databricks
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # commit na dataview-databricks
+
+jobs:
+  databricks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      DATABRICKS_JOB_ID: ${{ vars.DATABRICKS_JOB_ID }}
+      DATABRICKS_APP_SOURCE: ${{ vars.DATABRICKS_APP_SOURCE }}
+      PLOTLY_API_KEY: ${{ secrets.PLOTLY_API_KEY }}   # vazio = publicação pulada; o pacote fica no artefato
+      PLOTLY_TOML: ${{ vars.PLOTLY_TOML }}            # vazio = app ps-impacta-databricks-extra (link separado do Painel)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dataview-databricks
+
+      - name: Conferir segredos
+        run: |
+          if [ -z "$DATABRICKS_HOST" ] || [ -z "$DATABRICKS_TOKEN" ]; then
+            echo "::error::Faltam os segredos DATABRICKS_HOST e DATABRICKS_TOKEN"; exit 1
+          fi
+          [ -n "$DATABRICKS_JOB_ID" ] || echo "DATABRICKS_JOB_ID=595236979209161" >> "$GITHUB_ENV"
+
+      - uses: databricks/setup-cli@main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar ferramentas
+        run: pip install duckdb tqdm pyarrow pandas
+
+      - name: Job do Databricks, download e contrato de dados
+        run: |
+          python -m automacao.painel_databricks ${{ (github.event_name == 'workflow_dispatch' && inputs.rodar_job) && '--rodar' || '' }} 2>&1 | tee databricks.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Commit na dataview-databricks (sem force)
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f databricks/dashboard/dados   # -f: o .gitignore ignora */dados/
+          if git diff --cached --quiet; then echo "mudou=nao" >> "$GITHUB_OUTPUT"; echo "Nada mudou."; exit 0; fi
+          git commit -q -m "dados: exportação do Databricks de $(date -u +%F)" \
+            -m "Co-authored-by: OpenBot <335604065+openbotgit[bot]@users.noreply.github.com>"
+          git push origin HEAD:dataview-databricks || { git pull --rebase origin dataview-databricks && git push origin HEAD:dataview-databricks; }
+          echo "mudou=sim" >> "$GITHUB_OUTPUT"
+
+      - name: Publicar no Databricks Apps
+        if: steps.commit.outputs.mudou == 'sim' && env.DATABRICKS_APP_SOURCE != ''
+        run: |
+          databricks sync databricks/dashboard "$DATABRICKS_APP_SOURCE"
+          databricks apps deploy ps-impacta-painel --source-code-path "$DATABRICKS_APP_SOURCE"
+
+      # Rota alternativa do link público: app próprio no Plotly Cloud (ps-impacta-databricks-extra),
+      # separado do link do workflow Painel, com o código de databricks/dashboard e os dados do Databricks.
+      - name: Montar o painel (rota Databricks)
+        run: python -m automacao.montar_painel --codigo databricks/dashboard --dados databricks/dashboard/dados --saida build/painel-databricks
+
+      - name: Publicar no Plotly Cloud (link público)
+        if: env.PLOTLY_API_KEY != '' && (steps.commit.outputs.mudou == 'sim' || github.event_name == 'workflow_dispatch')
+        run: |
+          pip install "dash[cloud]"
+          python -m automacao.montar_painel --codigo databricks/dashboard --dados databricks/dashboard/dados \
+            --saida build/painel-databricks --toml "${PLOTLY_TOML:-databricks/dashboard/plotly-cloud.toml}" --publicar
+
+      - name: Guardar log, contrato e pacote do painel
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dados-databricks
+          path: |
+            databricks.log
+            build/databricks/contrato_dados.json
+            build/painel-databricks
+          retention-days: 14
+
+      - name: Resumo
+        if: always()
+        run: |
+          {
+            echo "### Dados (Databricks)"
+            echo "- Job: \`$DATABRICKS_JOB_ID\`, dados mudaram: ${{ steps.commit.outputs.mudou || 'não conferido' }}"
+            if [ -n "$PLOTLY_API_KEY" ]; then echo "- Link público (Plotly Cloud): publicado pela rota Databricks"; else echo "- Link público: pulado (sem PLOTLY_API_KEY). Pacote pronto no artefato \`dados-databricks\`."; fi
+            [ -f build/databricks/contrato_dados.json ] && python -c "import json;d=json.load(open('build/databricks/contrato_dados.json'));t=d['totais'];print(f\"- Contrato: {'aprovado' if d['aprovado'] else 'REPROVADO'}, {t.get('municipios')} municípios, R\$ {t.get('universo_reais',0)/1e9:,.1f} bi\")"
+          } >> "$GITHUB_STEP_SUMMARY"
+

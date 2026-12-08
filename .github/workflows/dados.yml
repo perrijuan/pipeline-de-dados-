@@ -6,7 +6,7 @@ name: Dados
 # e chama o workflow Painel, que confere, monta e publica.
 on:
   schedule:
-    - cron: "0 6 * * 1"   # segunda, 03h de Brasília (só roda com o workflow na branch padrão)
+    - cron: "0 6 * * *"   # todo dia, 03h de Brasília (só roda com o workflow na branch padrão)
   workflow_dispatch:
   push:
     branches: [main]
