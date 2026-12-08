@@ -87,11 +87,11 @@ def conferir(dados: pathlib.Path) -> list[str]:
     return erros
 
 
-def montar(dados: pathlib.Path, saida: pathlib.Path) -> None:
+def montar(dados: pathlib.Path, saida: pathlib.Path, codigo: pathlib.Path = pathlib.Path("app")) -> None:
     if saida.exists():
         shutil.rmtree(saida)
     passos = [
-        ("código do painel", lambda: shutil.copytree("app", saida, ignore=IGNORAR)),
+        ("código do painel", lambda: shutil.copytree(codigo, saida, ignore=IGNORAR)),
         ("dados em Parquet", lambda: shutil.copytree(dados, saida / "dados", ignore=shutil.ignore_patterns("MANIFESTO.json"))),
         ("requirements.txt", lambda: (saida / "requirements.txt").stat()),  # vem na cópia do código; falha se sumir
     ]
@@ -102,8 +102,7 @@ def montar(dados: pathlib.Path, saida: pathlib.Path) -> None:
     tqdm.write(f"Pacote em {saida} ({tamanho:.1f} MiB; limite da CLI: 200 MiB)")
 
 
-def publicar(saida: pathlib.Path, nome: str) -> None:
-    toml_repo = RAIZ / "app" / "plotly-cloud.toml"
+def publicar(saida: pathlib.Path, nome: str, toml_repo: pathlib.Path = RAIZ / "app" / "plotly-cloud.toml") -> None:
     if not shutil.which("plotly"):
         sys.exit('CLI plotly não encontrada: pip install "dash[cloud]"')
     cmd = ["plotly", "app", "publish", "--entrypoint-module", "app:app", "--project-path", str(saida)]
@@ -119,7 +118,7 @@ def publicar(saida: pathlib.Path, nome: str) -> None:
         sys.exit("Falha ao publicar no Plotly Cloud")
     if (saida / "plotly-cloud.toml").is_file() and not toml_repo.is_file():
         shutil.copy(saida / "plotly-cloud.toml", toml_repo)
-        tqdm.write("Criado app/plotly-cloud.toml: versione este arquivo para o Actions atualizar o mesmo app")
+        tqdm.write(f"Criado {toml_repo}: versione este arquivo para o Actions atualizar o mesmo app")
 
 
 def main() -> None:
@@ -128,6 +127,9 @@ def main() -> None:
     p.add_argument("--saida", default="build/painel", help="pasta do pacote (padrão: build/painel)")
     p.add_argument("--nome", default=NOME_PADRAO, help="nome do app no Plotly Cloud, na primeira publicação")
     p.add_argument("--publicar", action="store_true", help="publica no Plotly Cloud depois de montar")
+    # rota alternativa (Databricks): --codigo databricks/dashboard --toml databricks/dashboard/plotly-cloud.toml
+    p.add_argument("--codigo", default="app", help="pasta do código do painel (padrão: app)")
+    p.add_argument("--toml", default=str(RAIZ / "app" / "plotly-cloud.toml"), help="qual app do Plotly Cloud atualizar")
     a = p.parse_args()
 
     dados, saida = pathlib.Path(a.dados), pathlib.Path(a.saida)
@@ -137,9 +139,9 @@ def main() -> None:
             tqdm.write(f"ERRO {e}")
         sys.exit(f"Dados reprovados ({len(erros)} problema(s)): nada foi montado nem publicado")
     tqdm.write("Dados aprovados.")
-    montar(dados, saida)
+    montar(dados, saida, pathlib.Path(a.codigo))
     if a.publicar:
-        publicar(saida, a.nome)
+        publicar(saida, a.nome, pathlib.Path(a.toml))
 
 
 if __name__ == "__main__":

@@ -39,6 +39,8 @@ jobs:
       DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
       DATABRICKS_JOB_ID: ${{ vars.DATABRICKS_JOB_ID }}
       DATABRICKS_APP_SOURCE: ${{ vars.DATABRICKS_APP_SOURCE }}
+      PLOTLY_API_KEY: ${{ secrets.PLOTLY_API_KEY }}   # vazio = publicação pulada; o pacote fica no artefato
+      PLOTLY_TOML: ${{ vars.PLOTLY_TOML }}            # outro app do Plotly; vazio = o mesmo link público do Painel
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,7 +85,19 @@ jobs:
           databricks sync databricks/dashboard "$DATABRICKS_APP_SOURCE"
           databricks apps deploy ps-impacta-painel --source-code-path "$DATABRICKS_APP_SOURCE"
 
-      - name: Guardar log e contrato
+      # Rota alternativa do link público: mesmo pacote e mesmo app do Plotly Cloud do workflow Painel,
+      # mas com o código de databricks/dashboard e os dados processados no Databricks.
+      - name: Montar o painel (rota Databricks)
+        run: python -m automacao.montar_painel --codigo databricks/dashboard --dados databricks/dashboard/dados --saida build/painel-databricks
+
+      - name: Publicar no Plotly Cloud (link público)
+        if: env.PLOTLY_API_KEY != '' && (steps.commit.outputs.mudou == 'sim' || github.event_name == 'workflow_dispatch')
+        run: |
+          pip install "dash[cloud]"
+          python -m automacao.montar_painel --codigo databricks/dashboard --dados databricks/dashboard/dados \
+            --saida build/painel-databricks --toml "${PLOTLY_TOML:-app/plotly-cloud.toml}" --publicar
+
+      - name: Guardar log, contrato e pacote do painel
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -91,6 +105,7 @@ jobs:
           path: |
             databricks.log
             build/databricks/contrato_dados.json
+            build/painel-databricks
           retention-days: 14
 
       - name: Resumo
@@ -99,5 +114,6 @@ jobs:
           {
             echo "### Dados (Databricks)"
             echo "- Job: \`$DATABRICKS_JOB_ID\`, dados mudaram: ${{ steps.commit.outputs.mudou || 'não conferido' }}"
+            if [ -n "$PLOTLY_API_KEY" ]; then echo "- Link público (Plotly Cloud): publicado pela rota Databricks"; else echo "- Link público: pulado (sem PLOTLY_API_KEY). Pacote pronto no artefato \`dados-databricks\`."; fi
             [ -f build/databricks/contrato_dados.json ] && python -c "import json;d=json.load(open('build/databricks/contrato_dados.json'));t=d['totais'];print(f\"- Contrato: {'aprovado' if d['aprovado'] else 'REPROVADO'}, {t.get('municipios')} municípios, R\$ {t.get('universo_reais',0)/1e9:,.1f} bi\")"
           } >> "$GITHUB_STEP_SUMMARY"
