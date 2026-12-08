@@ -9,8 +9,8 @@ Complementa automacao/montar_painel.conferir (formato: arquivo, colunas, anos) c
 integridade. O MANIFESTO.json da data-view continua sendo gerado por automacao/publicar_dados.py.
 
 Falha (código 1) quando alguma regra de integridade quebra: arquivo ausente, coluna faltando,
-chave duplicada, percentual fora de 0–100, soma das partes diferente do total, ano fora de
-2013–2023 ou totais que não batem entre tabelas. Diferença frente aos números já publicados
+chave duplicada, fato sem par na dimensão (a ouro do painel é uma estrela), percentual fora de
+0–100, soma das partes diferente do total, ano fora de 2013–2023 ou totais que não batem entre tabelas. Diferença frente aos números já publicados
 (referência) vira AVISO, porque o Sicor é revisado e uma rodada nova pode mudar o total.
 
 O relatório (opcional) registra, para cada arquivo, linhas, colunas e sha256, mais os
@@ -41,51 +41,49 @@ REFERENCIA = {
     "exposto_pct_principal": 76.19,
 }
 
+# Ouro do painel em esquema estrela (automacao/estrela.py): dimensões + fatos.
 CONTRATO = {
-    "mapa_municipio": {
-        "colunas": ["id_municipio", "nome_municipio", "sigla_uf", "ano", "definicao", "contratos",
-                    "valor_nominal", "valor_exposto", "valor_nao_exposto", "valor_sem_dado",
-                    "valor_fora_do_bioma", "exposto_pct", "cobertura_prodes_pct", "status"],
+    "dim_municipio": {"colunas": ["id_municipio", "nome_municipio", "sigla_uf"],
+                      "chave": ["id_municipio"], "pct": [], "valores": []},
+    "dim_ano": {"colunas": ["ano", "periodo", "janela_cpi"], "chave": ["ano"], "pct": [], "valores": []},
+    "dim_definicao": {
+        "colunas": ["definicao", "janela_anos", "unidade", "bioma", "limiar", "recente", "principal"],
+        "chave": ["definicao"], "pct": [], "valores": [],
+    },
+    "dim_categoria": {"colunas": ["id_categoria", "dimensao", "categoria"],
+                      "chave": ["id_categoria"], "pct": [], "valores": []},
+    "fato_municipio_ano": {
+        "colunas": ["id_municipio", "ano", "definicao", "contratos", "valor_nominal", "valor_exposto",
+                    "valor_nao_exposto", "valor_sem_dado", "valor_fora_do_bioma", "exposto_pct",
+                    "cobertura_prodes_pct", "status"],
         "chave": ["id_municipio", "ano", "definicao"],
         "pct": ["exposto_pct", "cobertura_prodes_pct"],
         "valores": ["valor_nominal", "valor_exposto", "valor_nao_exposto", "valor_sem_dado",
                     "valor_fora_do_bioma"],
     },
-    "recortes": {
-        "colunas": ["definicao", "ano", "dimensao", "categoria", "parcelas", "valor_nominal",
-                    "valor_exposto", "exposto_pct", "cobertura_pct"],
-        "chave": ["definicao", "ano", "dimensao", "categoria"],
+    "fato_recortes": {
+        "colunas": ["definicao", "ano", "id_categoria", "parcelas", "valor_nominal", "valor_exposto",
+                    "exposto_pct", "cobertura_pct"],
+        "chave": ["definicao", "ano", "id_categoria"],
         "pct": ["exposto_pct", "sem_dado_pct", "fora_do_bioma_pct",
                 "exposto_entre_classificaveis_pct", "cobertura_pct"],
         "valores": ["valor_nominal", "valor_exposto", "valor_nao_exposto", "valor_sem_dado",
                     "valor_fora_do_bioma"],
     },
-    "cobertura": {
-        "colunas": ["ano", "dimensao", "categoria", "valor_9_ufs", "valor_no_universo",
-                    "valor_sem_municipio", "cobertura_pct"],
-        "chave": ["ano", "dimensao", "categoria"],
+    "fato_cobertura": {
+        "colunas": ["ano", "id_categoria", "valor_9_ufs", "valor_no_universo", "valor_sem_municipio",
+                    "cobertura_pct"],
+        "chave": ["ano", "id_categoria"],
         "pct": ["cobertura_pct", "sem_municipio_pct"],
         "valores": ["valor_9_ufs", "valor_no_universo", "valor_sem_municipio"],
     },
-    "concentracao": {
-        "colunas": ["definicao", "id_municipio", "valor_exposto", "posicao", "acumulado_pct"],
-        "chave": ["definicao", "id_municipio"],
-        "pct": ["acumulado_pct"],
-        "valores": ["valor_exposto", "valor_exposto_acumulado"],
-    },
-    "definicao": {
-        "colunas": ["definicao", "janela_anos", "unidade", "bioma", "limiar", "recente", "principal"],
-        "chave": ["definicao"],
-        "pct": [],
-        "valores": [],
-    },
-    "sensibilidade": {
+    "fato_sensibilidade": {
         "colunas": ["definicao", "unidade", "limiar", "valor_nominal", "valor_exposto", "exposto_pct"],
         "chave": ["definicao", "unidade", "limiar"],
         "pct": ["exposto_pct"],
         "valores": ["valor_nominal", "valor_exposto"],
     },
-    "comparacao_cpi": {
+    "fato_comparacao_cpi": {
         "colunas": ["definicao", "valor_real_jul2024", "valor_exposto_real_jul2024",
                     "exposto_real_pct", "exposto_nominal_pct"],
         "chave": ["definicao"],
@@ -98,6 +96,15 @@ CONTRATO = {
         "pct": [],
         "valores": ["desmate_km2", "area_celula_km2"],
     },
+}
+
+# fato -> [(coluna, dimensão)]: estrela, cada fato liga direto às dimensões
+LIGACOES = {
+    "fato_municipio_ano": [("id_municipio", "dim_municipio"), ("ano", "dim_ano"), ("definicao", "dim_definicao")],
+    "fato_recortes": [("definicao", "dim_definicao"), ("ano", "dim_ano"), ("id_categoria", "dim_categoria")],
+    "fato_cobertura": [("ano", "dim_ano"), ("id_categoria", "dim_categoria")],
+    "fato_sensibilidade": [("definicao", "dim_definicao")],
+    "fato_comparacao_cpi": [("definicao", "dim_definicao")],
 }
 
 
@@ -163,77 +170,68 @@ def regras_genericas(nome: str, df: pd.DataFrame, regra: dict, r: Relatorio):
             r.erro(f"{nome}: anos fora de 2013–2023 {extra}")
 
 
-def regras_mapa(df: pd.DataFrame, r: Relatorio, ctx: dict):
-    ids = df["id_municipio"].astype(str)
+def regras_estrela(t: dict, r: Relatorio):
+    """Chave estrangeira: todo valor de ligação do fato existe na dimensão (sem órfão)."""
+    for fato, ligs in LIGACOES.items():
+        for col, dim in ligs:
+            orfaos = int((~t[fato][col].isin(t[dim][col])).sum())
+            if orfaos:
+                r.erro(f"{fato}.{col}: {orfaos} linhas sem par em {dim}")
+
+
+def regras_mapa(t: dict, r: Relatorio, ctx: dict):
+    ids = t["dim_municipio"]["id_municipio"].astype(str)
     if not ids.str.fullmatch(r"\d{7}").all():
-        r.erro("mapa_municipio: id_municipio fora do padrão IBGE de 7 dígitos")
+        r.erro("dim_municipio: id_municipio fora do padrão IBGE de 7 dígitos")
     n_mun = ids.nunique()
     if n_mun > MAX_MUNICIPIOS:
-        r.erro(f"mapa_municipio: {n_mun} municípios, acima de {MAX_MUNICIPIOS}")
+        r.erro(f"dim_municipio: {n_mun} municípios, acima de {MAX_MUNICIPIOS}")
     ctx["municipios"] = int(n_mun)
 
-    v = {c: num(df[c]) for c in CONTRATO["mapa_municipio"]["valores"]}
+    df = t["fato_municipio_ano"]
+    v = {c: num(df[c]) for c in CONTRATO["fato_municipio_ano"]["valores"]}
     partes = v["valor_exposto"] + v["valor_nao_exposto"] + v["valor_sem_dado"] + v["valor_fora_do_bioma"]
     quebra = int(((partes - v["valor_nominal"]).abs() > 0.02).sum())
     if quebra:
-        r.erro(f"mapa_municipio: {quebra} linhas em que exposto+não exposto+sem dado+fora do bioma ≠ crédito")
+        r.erro(f"fato_municipio_ano: {quebra} linhas em que exposto+não exposto+sem dado+fora do bioma ≠ crédito")
     if int((v["valor_exposto"] > v["valor_nominal"] + 0.02).sum()):
-        r.erro("mapa_municipio: valor exposto maior que o crédito")
-
-    # linha total (ano nulo) = soma dos anos, por município e regra
-    ano = num(df["ano"])
-    tot = df[ano.isna()].assign(v=v["valor_nominal"][ano.isna()]).set_index(["id_municipio", "definicao"])["v"]
-    anual = (df[ano.notna()].assign(v=v["valor_nominal"][ano.notna()])
-             .groupby(["id_municipio", "definicao"])["v"].sum())
-    dif = (tot.reindex(anual.index).fillna(0) - anual).abs()
-    if int((dif > 0.05).sum()):
-        r.erro(f"mapa_municipio: {int((dif > 0.05).sum())} totais por município diferentes da soma dos anos")
-
+        r.erro("fato_municipio_ano: valor exposto maior que o crédito")
     # valor sem dado do Prodes: medido e reportado (não é desmatamento zero)
-    ctx["valor_sem_dado_total"] = float(v["valor_sem_dado"][ano.isna()].sum())
+    ctx["valor_sem_dado_total"] = float(v["valor_sem_dado"].sum())
 
 
 def regras_cruzadas(t: dict, r: Relatorio, ctx: dict):
-    d = t["definicao"]
+    d = t["dim_definicao"]
     principal = d.loc[d["principal"].astype(bool), "definicao"].tolist()
     if len(principal) != 1:
-        r.erro(f"definicao: esperava 1 regra principal, há {len(principal)}")
+        r.erro(f"dim_definicao: esperava 1 regra principal, há {len(principal)}")
         return
     if int(d["recente"].astype(bool).sum()) < 2:
-        r.erro("definicao: o case pede ao menos duas regras de exposição comparáveis")
+        r.erro("dim_definicao: o case pede ao menos duas regras de exposição comparáveis")
     p = principal[0]
     ctx["regra_principal"] = p
     ctx["regras"] = d["definicao"].tolist()
 
-    m = t["mapa_municipio"]
-    tot = m[num(m["ano"]).isna()]
-    por_regra = tot.assign(n=num(tot["valor_nominal"]), e=num(tot["valor_exposto"])).groupby("definicao")[["n", "e"]].sum()
+    m = t["fato_municipio_ano"]  # total = soma dos anos (a estrela não guarda linha de total)
+    por_regra = m.assign(n=num(m["valor_nominal"]), e=num(m["valor_exposto"])).groupby("definicao")[["n", "e"]].sum()
     if not por_regra["n"].round(0).nunique() == 1:
-        r.erro("mapa_municipio: o universo de crédito muda entre regras (deveria ser o mesmo denominador)")
+        r.erro("fato_municipio_ano: o universo de crédito muda entre regras (deveria ser o mesmo denominador)")
     universo = float(por_regra["n"].iloc[0])
     ctx["universo_reais"] = round(universo, 2)
     ctx["exposto_pct_por_regra"] = {k: round(100 * row.e / row.n, 2) for k, row in por_regra.iterrows()}
 
-    s = t["sensibilidade"]
+    s = t["fato_sensibilidade"]
     s_univ = num(s["valor_nominal"]).unique()
     if not all(perto(x, universo, 1e-4) for x in s_univ):
-        r.erro(f"sensibilidade: universo {s_univ.max():,.2f} ≠ mapa {universo:,.2f}")
+        r.erro(f"fato_sensibilidade: universo {s_univ.max():,.2f} ≠ fato município-ano {universo:,.2f}")
     for (regra, unid), g in s.assign(l=num(s["limiar"]), x=num(s["exposto_pct"])).groupby(["definicao", "unidade"]):
         g = g.sort_values("l")
         if (g["x"].diff().dropna() > 1e-6).any():
-            r.erro(f"sensibilidade {regra}/{unid}: exposição sobe com limiar maior")
+            r.erro(f"fato_sensibilidade {regra}/{unid}: exposição sobe com limiar maior")
 
-    c = t["concentracao"]
-    for regra, g in c.assign(a=num(c["acumulado_pct"])).groupby("definicao"):
-        g = g.sort_values("posicao")
-        if list(g["posicao"]) != list(range(1, len(g) + 1)):
-            r.erro(f"concentracao {regra}: posições não contíguas")
-        if (g["a"].diff().dropna() < -1e-9).any() or not perto(g["a"].iloc[-1], 100.0, 1e-6):
-            r.erro(f"concentracao {regra}: acumulado não é crescente até 100%")
-
-    cob = t["cobertura"]
+    cob = t["fato_cobertura"]
     if int((num(cob["valor_no_universo"]) > num(cob["valor_9_ufs"]) + 0.02).sum()):
-        r.erro("cobertura: valor no universo maior que o total das 9 UFs")
+        r.erro("fato_cobertura: valor no universo maior que o total das 9 UFs")
 
     # Referência publicada: só aviso
     if not perto(universo / 1e9, REFERENCIA["universo_bi"], 5e-4):
@@ -268,7 +266,8 @@ def validar(pasta: pathlib.Path, relatorio: pathlib.Path | None = None) -> Relat
 
     ctx: dict = {}
     if not r.erros:
-        regras_mapa(tabelas["mapa_municipio"], r, ctx)
+        regras_estrela(tabelas, r)
+        regras_mapa(tabelas, r, ctx)
         regras_cruzadas(tabelas, r, ctx)
 
     total_mib = sum(a["bytes"] for a in arquivos.values()) / 2**20

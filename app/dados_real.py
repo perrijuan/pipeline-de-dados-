@@ -1,6 +1,9 @@
 """Carga da camada ouro REAL (somente leitura) a partir de app/dados/*.parquet, no formato que o painel usa.
 
-Os parquets são exportados pela pipeline (ouro) e atualizados automaticamente por ela; o painel só lê.
+A ouro do painel está em esquema estrela (automacao/estrela.py): fatos com chaves e medidas
+(fato_municipio_ano, fato_recortes, fato_cobertura, fato_comparacao_cpi) e dimensões ligadas direto a
+eles (dim_municipio, dim_ano, dim_definicao, dim_categoria). Cada leitura junta o fato às dimensões
+de que precisa. Os parquets são gravados pela pipeline; o painel só lê.
 Mapeamento das definições do painel para as da ouro:
   area -> A-área (desmate no ano > 1 km² por 1.000 km², principal)
   limiar -> A (desmate no ano > 1 km²)
@@ -23,7 +26,16 @@ DIM_OURO = {"finalidade": "finalidade", "porte": "porte", "tipo_instituicao": "i
 
 
 def disponivel() -> bool:
-    return (PASTA / "mapa_municipio.parquet").exists() and not os.environ.get("PS_MOCK")
+    return (PASTA / "fato_municipio_ano.parquet").exists() and not os.environ.get("PS_MOCK")
+
+
+def _ler(nome: str) -> pd.DataFrame:
+    return pd.read_parquet(PASTA / f"{nome}.parquet")
+
+
+@lru_cache(maxsize=1)
+def _categoria() -> pd.DataFrame:
+    return _ler("dim_categoria")
 
 
 @lru_cache(maxsize=1)
@@ -39,8 +51,8 @@ def geo() -> gpd.GeoDataFrame:
 
 @lru_cache(maxsize=1)
 def mapa_municipio() -> pd.DataFrame:
-    """Linhas município–ano da ouro, com valores monetários originais."""
-    mapa = pd.read_parquet(PASTA / "mapa_municipio.parquet").dropna(subset=["ano"])
+    """Fato município–ano–definição junto à dimensão município (nome e UF), com valores originais."""
+    mapa = _ler("fato_municipio_ano").merge(_ler("dim_municipio"), on="id_municipio", how="left")
     return mapa.astype({"ano": int, "id_municipio": str})
 
 
@@ -66,8 +78,7 @@ def base_real() -> pd.DataFrame:
 
 @lru_cache(maxsize=1)
 def recortes() -> pd.DataFrame:
-    r = pd.read_parquet(PASTA / "recortes.parquet")
-    r = r[r["ano"].notna()].copy()
+    r = _ler("fato_recortes").merge(_categoria(), on="id_categoria", how="left")
     r["ano"] = r["ano"].astype(int)
     return r
 
@@ -85,8 +96,8 @@ def por_dimensao_real(anos: tuple[int, int], col_dim: str, definicao: str) -> pd
 
 @lru_cache(maxsize=1)
 def cobertura_anual() -> pd.DataFrame:
-    c = pd.read_parquet(PASTA / "cobertura.parquet")
-    c = c[(c["dimensao"] == "total") & c["ano"].notna()].copy()
+    c = _ler("fato_cobertura").merge(_categoria(), on="id_categoria", how="left")
+    c = c[c["dimensao"] == "total"].copy()
     c["ano"] = c["ano"].astype(int)
     for k in ["valor_9_ufs", "valor_no_universo", "valor_sem_municipio"]:
         c[k] = c[k].astype(float)
@@ -95,15 +106,15 @@ def cobertura_anual() -> pd.DataFrame:
 
 @lru_cache(maxsize=1)
 def cobertura_uf() -> pd.DataFrame:
-    c = pd.read_parquet(PASTA / "cobertura.parquet")
-    c = c[(c["dimensao"] == "UF") & c["ano"].notna()].copy()
+    c = _ler("fato_cobertura").merge(_categoria(), on="id_categoria", how="left")
+    c = c[c["dimensao"] == "UF"].copy()
     c["ano"] = c["ano"].astype(int)
     return c[["ano", "categoria", "cobertura_pct"]]
 
 
 @lru_cache(maxsize=1)
 def comparacao_cpi() -> pd.DataFrame:
-    return pd.read_parquet(PASTA / "comparacao_cpi.parquet")
+    return _ler("fato_comparacao_cpi")
 
 
 # ---- Conciliação com a MDCR (Banco Central), saída de conciliacao/conciliar.py ----

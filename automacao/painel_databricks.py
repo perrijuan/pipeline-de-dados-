@@ -5,7 +5,8 @@ Uso (na raiz; credencial pelo perfil do CLI ou DATABRICKS_HOST/DATABRICKS_TOKEN 
   python -m automacao.painel_databricks --rodar    # antes roda o job inteiro (0_validar ... 5_exportar)
 
 Passos: (job) -> baixa /Volumes/<catálogo>/<schema>/painel -> monta build/databricks/dados
-(Parquet iguais, conciliação em CSV com DuckDB) -> contrato de dados (validar_painel) -> só se passar,
+(estrela do painel com automacao/estrela.py, a mesma da rota principal; conciliação em CSV com DuckDB)
+-> contrato de dados (validar_painel) -> só se passar,
 copia para o destino (padrão: databricks/dashboard/dados, a cópia do painel). prodes_h3 e o GeoJSON são fixos.
 """
 import argparse
@@ -22,6 +23,8 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 os.chdir(RAIZ)
 sys.path.insert(0, str(RAIZ / "databricks"))
 from config import CATALOGO, SCHEMA  # noqa: E402  (mesmo catálogo/schema dos notebooks)
+sys.path.insert(0, str(RAIZ))
+from automacao import estrela  # noqa: E402  (mesma estrela da rota principal)
 
 JOB = os.getenv("DATABRICKS_JOB_ID") or "595236979209161"  # "ps impacta - etl diario"
 VOLUME = f"dbfs:/Volumes/{CATALOGO}/{SCHEMA}/painel"
@@ -66,14 +69,15 @@ def main() -> int:
         cli("fs", "cp", f"{VOLUME}/{nome}.parquet", str(baixados / f"{nome}.parquet"), "--overwrite")
 
     with duckdb.connect() as con:
-        for nome in tqdm(TABELAS + CONCILIACAO + FIXOS, desc="Montando dados", unit="arquivo"):
+        for nome in tqdm(CONCILIACAO + FIXOS, desc="Montando dados", unit="arquivo"):
             if nome in FIXOS:
                 shutil.copyfile(ORIGEM_FIXOS / nome, montado / nome)
-            elif nome in CONCILIACAO and nome not in TABELAS:
+            else:
                 origem = (baixados / f"conciliacao_{nome}.parquet").as_posix()
                 con.execute(f"COPY (SELECT * FROM '{origem}' ORDER BY {ORDEM[nome]}) TO '{(montado / 'conciliacao' / f'{nome}.csv').as_posix()}' (HEADER)")
-            else:
-                shutil.copyfile(baixados / f"{nome}.parquet", montado / f"{nome}.parquet")
+        # as tabelas planas do volume viram a estrela do painel (confere chaves e somas antes de gravar)
+        estrela.abrir_planas(con, baixados)
+        estrela.gravar(con, montado)
 
     tqdm.write("→ contrato de dados (o mesmo da data-view)")
     if subprocess.run([sys.executable, "-m", "automacao.validar_painel", "--pasta", str(montado),

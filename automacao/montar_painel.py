@@ -26,15 +26,17 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 os.chdir(RAIZ)
 
 # tabela -> colunas que o painel lê (conferência mínima do formato)
-PARQUETS = {
-    "cobertura": ["ano", "dimensao", "categoria"],
-    "comparacao_cpi": ["definicao", "exposto_real_pct"],
-    "concentracao": ["definicao", "id_municipio", "valor_exposto", "posicao"],
-    "definicao": ["definicao", "janela_anos", "limiar", "principal"],
-    "mapa_municipio": ["id_municipio", "ano", "definicao", "valor_nominal", "valor_exposto"],
+PARQUETS = {  # ouro do painel em esquema estrela (automacao/estrela.py)
+    "dim_municipio": ["id_municipio", "nome_municipio", "sigla_uf"],
+    "dim_ano": ["ano", "periodo"],
+    "dim_definicao": ["definicao", "janela_anos", "limiar", "principal"],
+    "dim_categoria": ["id_categoria", "dimensao", "categoria"],
+    "fato_municipio_ano": ["id_municipio", "ano", "definicao", "valor_nominal", "valor_exposto"],
+    "fato_recortes": ["definicao", "ano", "id_categoria", "valor_nominal", "valor_exposto"],
+    "fato_cobertura": ["ano", "id_categoria", "cobertura_pct"],
+    "fato_sensibilidade": ["definicao", "limiar", "exposto_pct"],
+    "fato_comparacao_cpi": ["definicao", "exposto_real_pct"],
     "prodes_h3": ["res", "h3_cell", "ano_prodes", "desmate_km2"],
-    "recortes": ["definicao", "ano", "dimensao", "categoria", "valor_nominal", "valor_exposto"],
-    "sensibilidade": ["definicao", "limiar", "exposto_pct"],
 }
 CONCILIACAO = ["ano", "exposicao", "fonte", "uf_ano"]
 NOME_PADRAO = "ps-impacta-dashboard"
@@ -70,7 +72,7 @@ def conferir(dados: pathlib.Path) -> list[str]:
             faltam = [c for c in PARQUETS[nome] if c not in tabela.column_names]
             if faltam:
                 erros.append(f"{item}: faltam colunas {faltam}")
-            if nome == "mapa_municipio" and "ano" in tabela.column_names and tabela.num_rows:
+            if nome == "fato_municipio_ano" and "ano" in tabela.column_names and tabela.num_rows:
                 anos = tabela["ano"].drop_null()
                 if (pc.min(anos).as_py(), pc.max(anos).as_py()) != (2013, 2023):
                     erros.append(f"{item}: anos fora de 2013 a 2023")
