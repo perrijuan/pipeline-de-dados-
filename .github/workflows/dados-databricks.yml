@@ -13,7 +13,7 @@ name: Dados (Databricks)
 on:
   push:
     branches: [dataview-databricks]
-    paths: [".github/workflows/dados-databricks.yml"]   # roda ao editar este arquivo (teste na branch, antes de ir à branch padrão)
+    paths: [".github/workflows/dados-databricks.yml"]   # roda ao editar este arquivo (teste na branch, antes de ir à branch padrão; segredos conferidos de novo)
   schedule:
     - cron: "30 6 * * *"   # 03h30 de Brasília, depois do job das 02h no Databricks
   workflow_dispatch:
