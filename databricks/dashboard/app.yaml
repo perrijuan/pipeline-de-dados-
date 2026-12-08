@@ -1,0 +1,6 @@
+# Databricks Apps: cópia do painel Dash do PS Impacta (origem: app/ da branch main).
+# O Databricks Apps espera o app na porta 8000 e instala o requirements.txt desta pasta.
+command: ["python", "app.py"]
+env:
+  - name: PORT
+    value: "8000"

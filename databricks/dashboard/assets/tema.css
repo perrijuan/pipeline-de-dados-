@@ -1,0 +1,121 @@
+/* A paleta também é usada nos estilos inline e no conteúdo das abas. */
+#app-root {
+    --impacta-canvas: #f9fbf3;
+    --impacta-surface: #ffffff;
+    --impacta-text: #333333;
+    --impacta-heading: #122517;
+    --impacta-secondary: #0e3058;
+    --impacta-muted: #5a655d;
+    --impacta-link: #008b78;
+    --impacta-border: #dce5d8;
+    --impacta-info: #e8f6f3;
+    --impacta-highlight: #eff8f5;
+    --impacta-label-bg: #e6f7f4;
+}
+
+#app-root.theme-dark {
+    --impacta-canvas: #0c1712;
+    --impacta-surface: #14231d;
+    --impacta-text: #e7f3eb;
+    --impacta-heading: #f1f9f3;
+    --impacta-secondary: #b4d2ff;
+    --impacta-muted: #b7cbbe;
+    --impacta-link: #70e2ce;
+    --impacta-border: #31463c;
+    --impacta-info: #19352b;
+    --impacta-highlight: #203e32;
+    --impacta-label-bg: #214338;
+    --bs-body-bg: var(--impacta-surface);
+    --bs-body-color: var(--impacta-text);
+    --bs-border-color: var(--impacta-border);
+    --bs-secondary-color: var(--impacta-muted);
+}
+
+html[data-bs-theme="dark"] {
+    color-scheme: dark;
+    --Dash-Fill-Inverse-Strong: #14231d;
+    --Dash-Fill-Inverse-strong: #14231d;
+    --Dash-Fill-Inverse-Weak: #203e32;
+    --Dash-Fill-Disabled: #354d42;
+    --Dash-Fill-Interactive-Strong: #70e2ce;
+    --Dash-Fill-Primary-Active: #70e2ce;
+    --Dash-Stroke-Weak: #31463c;
+    --Dash-Stroke-Strong: #597265;
+    --Dash-Text-Strong: #e7f3eb;
+    --Dash-Text-Weak: #b7cbbe;
+    --Dash-Text-Disabled: #aabfb2;
+}
+
+.theme-dark .bg-white,
+.theme-dark .card,
+.theme-dark .gg-card {
+    background-color: var(--impacta-surface) !important;
+    color: var(--impacta-text);
+}
+
+.theme-dark .alert-light {
+    --bs-alert-bg: var(--impacta-highlight);
+    --bs-alert-color: var(--impacta-text);
+}
+.theme-dark .border,
+.theme-dark .border-bottom,
+.theme-dark .border-top,
+.theme-dark .border-end {
+    border-color: var(--impacta-border) !important;
+}
+
+#app-root .capitulo,
+#app-root .gg-card { background-color: var(--impacta-surface); }
+#app-root .gg-card { border-color: var(--impacta-border); }
+#app-root .capitulo .rotulo { color: var(--impacta-link); }
+#app-root .capitulo .pergunta { color: var(--impacta-heading); }
+#app-root .capitulo .resposta { color: var(--impacta-text); }
+
+.theme-dark #tabs-principais .tab {
+    background-color: var(--impacta-surface) !important;
+    border-color: var(--impacta-border) !important;
+    color: var(--impacta-muted);
+}
+.theme-dark #tabs-principais .tab--selected {
+    background-color: var(--impacta-highlight) !important;
+    border-top-color: #00c2a8 !important;
+    color: var(--impacta-heading);
+}
+
+.theme-dark input:not([type="checkbox"]),
+.theme-dark .Select-control,
+.theme-dark .Select-menu-outer,
+.theme-dark .Select-menu,
+.theme-dark .VirtualizedSelectOption {
+    background-color: var(--impacta-surface);
+    border-color: var(--impacta-border);
+    color: var(--impacta-text);
+}
+.theme-dark .Select-value-label,
+.theme-dark .Select-placeholder,
+.theme-dark .rc-slider-mark-text { color: var(--impacta-muted) !important; }
+.theme-dark .VirtualizedSelectFocusedOption,
+.theme-dark .Select-option.is-focused {
+    background-color: var(--impacta-highlight);
+    color: var(--impacta-heading);
+}
+.theme-dark .Select--multi .Select-value {
+    background-color: var(--impacta-highlight);
+    border-color: var(--impacta-border);
+}
+.theme-dark .rc-slider-rail { background-color: var(--impacta-border); }
+.theme-dark .rc-slider-track { background-color: var(--impacta-link); }
+.theme-dark .rc-slider-dot { background-color: var(--impacta-surface); }
+
+.theme-dark .dash-table-container .dash-spreadsheet-container .dash-spreadsheet-inner td {
+    background-color: var(--impacta-surface);
+    border-color: var(--impacta-border) !important;
+    color: var(--impacta-text);
+}
+.theme-dark .dash-table-container .dash-spreadsheet-container .dash-spreadsheet-inner th {
+    border-color: var(--impacta-border) !important;
+}
+.theme-dark .dash-table-container .dash-spreadsheet-container .dash-spreadsheet-inner td:hover {
+    background-color: var(--impacta-highlight);
+}
+.theme-dark a { color: var(--impacta-link); }
