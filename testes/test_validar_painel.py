@@ -20,10 +20,13 @@ def copia(tmp_path):
 
 
 @precisa_dados
-def test_dados_atuais_passam(copia):
-    r = vp.validar(copia, manifesto=True)
+def test_dados_atuais_passam(copia, tmp_path):
+    rel = tmp_path / "contrato.json"
+    r = vp.validar(copia, relatorio=rel)
     assert r.erros == []
-    assert (copia / "manifesto.json").exists()
+    assert rel.exists()
+    assert not (copia / "manifesto.json").exists()  # não mexe na pasta de dados
+    assert "aprovado" in vp.resumo_markdown(r)
 
 
 @precisa_dados
@@ -31,13 +34,13 @@ def test_chave_duplicada_falha(copia):
     f = copia / "mapa_municipio.parquet"
     df = pd.read_parquet(f)
     pd.concat([df, df.head(1)]).to_parquet(f, index=False)
-    assert any("duplicada" in e for e in vp.validar(copia, manifesto=False).erros)
+    assert any("duplicada" in e for e in vp.validar(copia).erros)
 
 
 @precisa_dados
 def test_arquivo_ausente_falha(copia):
     (copia / "recortes.parquet").unlink()
-    assert any("ausente" in e for e in vp.validar(copia, manifesto=False).erros)
+    assert any("ausente" in e for e in vp.validar(copia).erros)
 
 
 @precisa_dados
@@ -46,4 +49,4 @@ def test_percentual_fora_da_faixa_falha(copia):
     df = pd.read_parquet(f)
     df.loc[0, "exposto_pct"] = 140.0
     df.to_parquet(f, index=False)
-    assert any("fora de 0–100" in e for e in vp.validar(copia, manifesto=False).erros)
+    assert any("fora de 0–100" in e for e in vp.validar(copia).erros)

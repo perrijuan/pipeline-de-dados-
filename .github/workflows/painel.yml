@@ -8,6 +8,7 @@ on:
     paths:
       - "app/**"
       - "automacao/montar_painel.py"
+      - "automacao/validar_painel.py"
       - ".github/workflows/painel.yml"
   workflow_dispatch:
 
@@ -45,7 +46,10 @@ jobs:
           cache-dependency-path: app/requirements.txt
 
       - name: Instalar ferramentas da conferência
-        run: pip install pyarrow tqdm
+        run: pip install pyarrow pandas tqdm
+
+      - name: Contrato de dados (chaves, somas, faixas e totais)
+        run: python -m automacao.validar_painel --pasta _dados/dados --relatorio build/contrato_dados.json
 
       - name: Conferir os dados e montar o pacote
         run: python -m automacao.montar_painel --dados _dados/dados --saida build/painel
@@ -54,7 +58,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: painel
-          path: build/painel
+          path: |
+            build/painel
+            build/contrato_dados.json
           retention-days: 14
 
       - name: Publicar no Plotly Cloud

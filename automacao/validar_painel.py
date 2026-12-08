@@ -1,16 +1,20 @@
 """Contrato de dados dos Parquet do painel (app/dados) antes de publicar na branch data-view.
 
 Uso:
-    python -m automacao.validar_painel                 # valida app/dados e grava app/dados/manifesto.json
-    python -m automacao.validar_painel --pasta X --sem-manifesto
+    python -m automacao.validar_painel                          # valida app/dados
+    python -m automacao.validar_painel --pasta _dados/dados     # dados vindos da data-view (Actions)
+    python -m automacao.validar_painel --relatorio build/contrato_dados.json
+
+Complementa automacao/montar_painel.conferir (formato: arquivo, colunas, anos) com regras de
+integridade. O MANIFESTO.json da data-view continua sendo gerado por automacao/publicar_dados.py.
 
 Falha (código 1) quando alguma regra de integridade quebra: arquivo ausente, coluna faltando,
 chave duplicada, percentual fora de 0–100, soma das partes diferente do total, ano fora de
 2013–2023 ou totais que não batem entre tabelas. Diferença frente aos números já publicados
 (referência) vira AVISO, porque o Sicor é revisado e uma rodada nova pode mudar o total.
 
-O manifesto registra, para cada arquivo, linhas, colunas e sha256, mais os totais-chave,
-para que qualquer versão do painel seja auditável a partir do commit da data-view.
+O relatório (opcional) registra, para cada arquivo, linhas, colunas e sha256, mais os
+totais-chave e o resultado de cada regra; no Actions ele vai para o artefato e para o resumo.
 """
 from __future__ import annotations
 
@@ -101,6 +105,7 @@ class Relatorio:
     def __init__(self):
         self.erros: list[str] = []
         self.avisos: list[str] = []
+        self.totais: dict = {}
 
     def erro(self, msg):
         self.erros.append(msg)
@@ -246,7 +251,7 @@ def commit_atual() -> str | None:
         return os.getenv("GITHUB_SHA")
 
 
-def validar(pasta: pathlib.Path, manifesto: bool = True) -> Relatorio:
+def validar(pasta: pathlib.Path, relatorio: pathlib.Path | None = None) -> Relatorio:
     r = Relatorio()
     tabelas: dict[str, pd.DataFrame] = {}
     arquivos = {}
@@ -271,7 +276,8 @@ def validar(pasta: pathlib.Path, manifesto: bool = True) -> Relatorio:
     if total_mib > 70:  # Plotly Cloud aceita até 80 MiB pelo site e 200 MiB pela CLI
         r.aviso(f"Parquet somam {total_mib:.1f} MiB, perto do limite de 80 MiB do Plotly Cloud")
 
-    if manifesto:
+    r.totais = ctx
+    if relatorio:
         doc = {
             "gerado_em": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "commit_codigo": commit_atual(),
@@ -282,18 +288,35 @@ def validar(pasta: pathlib.Path, manifesto: bool = True) -> Relatorio:
             "totais": ctx,
             "arquivos": arquivos,
         }
-        (pasta / "manifesto.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
-        tqdm.write(f"manifesto gravado em {pasta / 'manifesto.json'}")
+        relatorio.parent.mkdir(parents=True, exist_ok=True)
+        relatorio.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+        tqdm.write(f"relatório gravado em {relatorio}")
     return r
+
+
+def resumo_markdown(r: Relatorio) -> str:
+    t = getattr(r, "totais", {})
+    linhas = ["### Contrato de dados do painel",
+              f"- Resultado: {'aprovado' if not r.erros else 'REPROVADO'} "
+              f"({len(r.erros)} erro(s), {len(r.avisos)} aviso(s))"]
+    if "universo_reais" in t:
+        linhas.append(f"- Universo: R$ {t['universo_reais'] / 1e9:,.2f} bi em {t.get('municipios')} municípios")
+        regras = ", ".join(f"{k} {v:.1f}%" for k, v in t.get("exposto_pct_por_regra", {}).items())
+        linhas.append(f"- Exposição por regra: {regras} (principal: {t.get('regra_principal')})")
+    linhas += [f"- ERRO: {e}" for e in r.erros] + [f"- Aviso: {a}" for a in r.avisos]
+    return "\n".join(linhas) + "\n"
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--pasta", default=os.getenv("PS_OURO_DADOS", str(RAIZ / "app" / "dados")))
-    ap.add_argument("--sem-manifesto", action="store_true")
+    ap.add_argument("--relatorio", type=pathlib.Path, help="grava o relatório JSON neste caminho")
     a = ap.parse_args(argv)
-    r = validar(pathlib.Path(a.pasta), manifesto=not a.sem_manifesto)
+    r = validar(pathlib.Path(a.pasta), relatorio=a.relatorio)
     tqdm.write(f"resultado: {len(r.erros)} erro(s), {len(r.avisos)} aviso(s)")
+    if os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(resumo_markdown(r))
     return 1 if r.erros else 0
 
 
