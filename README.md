@@ -19,6 +19,7 @@ Pela regra principal, **76,2% do valor analisável** (R$ 146,8 bi de R$ 192,6 bi
 | agendar todo dia às 02h no meu computador | Airflow no Docker: `make airflow-up` | [guia visual do Airflow](wiki-conhecimento/docs/etl/pipeline/airflow-guia-visual.md) |
 | rodar na nuvem, pelo navegador | job `ps impacta - etl diario`, botão Run now | [guia visual do Databricks](wiki-conhecimento/docs/etl/pipeline/databricks-guia-visual.md) |
 | ver o painel | `python app/app.py` e abrir http://localhost:8050 | [app/README.md](app/README.md) |
+| ver o painel publicado | [link público](https://1e749734-f8cf-49fe-bdbc-ad0adf9467a8.plotly.app) (rota Databricks: [link extra](https://55a02199-1295-4b54-8dd8-14b48331e5f2.plotly.app)) | [automação no GitHub](#automação-no-github-actions) |
 | abrir no Power BI | `powerbi/PS Impacta.pbip` | [powerbi/README.md](powerbi/README.md) |
 | consultar por SQL | `data/ouro/marts.duckdb` (DuckDB) | [marts.md](wiki-conhecimento/docs/etl/pipeline/marts.md) |
 
@@ -156,14 +157,78 @@ flowchart LR
 
 Detalhes, diferenças e o teste completo: [fallback.md](wiki-conhecimento/docs/etl/pipeline/fallback.md).
 
-## Automação diária: Airflow ou Databricks
+## Automação no GitHub Actions
+
+Três workflows ligam o pipeline ao painel publicado, sem servidor próprio. Cada um só avança se a conferência anterior passar, e nenhum faz force-push.
+
+```mermaid
+flowchart LR
+  subgraph R1[Rota principal: data lake em arquivos]
+    D1[Dados<br/>dados.yml] -->|Parquet aprovados| DV[(branch data-view)] --> P1[Painel<br/>painel.yml] --> L1[Plotly Cloud<br/>ps-impacta-dashboard]
+  end
+  subgraph R2[Rota alternativa: 100% nuvem]
+    J[Job Databricks<br/>02h] --> VOL[(volume painel)] --> D2[Dados Databricks<br/>dados-databricks.yml] -->|contrato aprovado| DD[(branch dataview-databricks)] --> L2[Plotly Cloud<br/>ps-impacta-databricks-extra]
+  end
+```
+
+| Workflow | Quando roda | O que faz | Grava em |
+|---|---|---|---|
+| `Dados` ([dados.yml](.github/workflows/dados.yml)) | push na `main` em coleta/ETL, segunda 03h, botão | `make rodada OFICIAL=1` na máquina do GitHub (sem conta no GCP), confere a ouro e chama o Painel | branch `data-view` (Parquet) |
+| `Painel` ([painel.yml](.github/workflows/painel.yml)) | push em `app/`, botão, ou chamado pelo Dados | junta código (`main`) e dados (`data-view`), roda o contrato de dados (`automacao/validar_painel.py`), monta o pacote e publica | Plotly Cloud, artefato `painel` |
+| `Dados (Databricks)` ([dados-databricks.yml](https://github.com/perrijuan/pipeline-de-dados-/blob/dataview-databricks/.github/workflows/dados-databricks.yml)) | todo dia 03h30, botão, push na própria branch | dispara ou lê o job do Databricks, baixa o volume `painel`, roda o mesmo contrato de dados, faz commit e monta o painel | branch `dataview-databricks`, artefato `dados-databricks` |
+
+- **Segredos** (Settings → Secrets → Actions): `DATABRICKS_HOST` e `DATABRICKS_TOKEN` para a rota Databricks; `PLOTLY_API_KEY` para publicar sozinho (exige plano Pro do Plotly). Sem ele, o pacote pronto fica no artefato e a publicação é feita na máquina com `make painel-nuvem`.
+- **Mesmo contrato nas duas rotas**: arquivos, colunas, anos 2013–2023 e totais. Na rota Databricks o contrato passou com 0 erros: 773 municípios, R$ 192,6 bi e 76,19% exposto, iguais à rota principal, e os 4 CSV da conciliação idênticos.
+- **Links públicos**: [painel principal](https://1e749734-f8cf-49fe-bdbc-ad0adf9467a8.plotly.app) e [painel da rota Databricks](https://55a02199-1295-4b54-8dd8-14b48331e5f2.plotly.app) (app separado, para não misturar as rotas).
+
+## Rota alternativa 100% em nuvem: Databricks e Power BI
+
+A rota principal usa o **data lake em arquivos** (Delta na bronze, Iceberg na ouro, DuckDB nas marts), que roda igual no computador e no GitHub Actions. A alternativa faz o mesmo caminho **inteiro em serviços gerenciados**: processamento no Databricks e consumo pelo Power BI.
+
+```mermaid
+flowchart LR
+  COL[Colab<br/>envia o lote] --> VI[(volume insercao)] --> JOB[Job Databricks Serverless<br/>validar → bronze → prata → ouro → conciliar → conferir → exportar]
+  JOB --> UC[(Unity Catalog<br/>workspace.ps_impacta)]
+  UC --> VP[(volume painel)] --> GH[GitHub Actions<br/>contrato de dados] --> PL[Plotly Cloud<br/>link público]
+  UC -. conector Databricks .-> PBI[Power BI Service<br/>proposta, não testada]
+```
+
+| | Rota principal (data lake em arquivos) | Alternativa (100% nuvem) |
+|---|---|---|
+| Processamento | Python + DuckDB/Polars, um processo | Spark Serverless no Databricks |
+| Armazenamento | Delta (bronze), Iceberg (ouro), Parquet | tabelas Delta no Unity Catalog e volumes |
+| Orquestração | `make rodada`, Airflow no Docker ou GitHub Actions | job agendado do Databricks (02h) + GitHub Actions |
+| Consumo | Dash e `.pbip` lendo Parquet locais | Plotly Cloud (via GitHub) e Power BI ligado ao catálogo |
+| Custo e conta | zero; sem login (com `OFICIAL=1`) | Free Edition, com cotas; precisa de token |
+| Reprodução pelo avaliador | `git clone` + `make rodada` | precisa de workspace próprio |
+
+**Por que a principal é a de arquivos (motivos técnicos)**
+- **Volume pequeno**: a ouro cabe em memória (cerca de 510 KB de Parquet no Power BI; 14 MiB no pacote do painel). Spark distribuído não traz ganho nesse tamanho, e o job leva 7 min contra menos de 2 min na rota local.
+- **Reprodutibilidade**: tudo roda com `requirements.txt` e arquivos versionados, sem conta, token ou cota. Formatos abertos (Delta, Iceberg, Parquet) são lidos por DuckDB, Spark e Power BI sem conversão.
+- **Auditoria**: cada snapshot do Iceberg registra versão e código, e os Parquet publicados ficam no histórico do Git (`data-view`).
+- **Sem dependência de fornecedor**: o mesmo código roda no notebook, no Docker e no Actions.
+
+**Por que manter a alternativa em nuvem (motivos técnicos)**
+- **Escala**: o Sicor tem granularidade diária. Se o recorte crescer (Brasil inteiro, mais anos, nível de operação), o Spark escala sem trocar de máquina.
+- **Agenda sem computador ligado**: o job roda às 02h em Serverless; o Airflow local depende da máquina.
+- **Governança**: o Unity Catalog guarda permissões, linhagem e histórico das tabelas em um lugar só.
+- **Consumo corporativo**: o Power BI tem conector nativo para o Databricks (SQL Warehouse), o que dispensa exportar Parquet e permite atualização agendada no Power BI Service.
+- **Prova de consistência**: duas implementações independentes chegaram aos mesmos números, o que valida as regras de negócio, não só o código.
+
+**Limites da alternativa**
+- O Databricks Apps exige login no workspace, então não serve de link público. Por isso o painel da rota sai pelo GitHub para o Plotly Cloud.
+- Power BI em nuvem: compartilhar no Service exige licença; "Publicar na web" depende de o administrador do tenant liberar. A ligação Power BI ↔ Databricks é proposta e **não foi testada** aqui; hoje o `.pbip` lê os Parquet locais.
+- Free Edition tem cotas de computação, e o token precisa ser renovado.
+- O workflow `Dados (Databricks)` está na branch `dataview-databricks`; agenda e botão "Run workflow" só valem quando ele estiver na branch padrão.
+
+### Automação diária: Airflow ou Databricks
 
 ![Do dado bruto ao painel: fluxo da automação](wiki-conhecimento/docs/diagramas/automacao-previa.png)
 
 | | Airflow (recomendado) | Databricks (alternativa) |
 |---|---|---|
 | Onde roda | Docker no computador (`make airflow-up`, painel em `127.0.0.1:8080`) | nuvem, Free Edition, Serverless |
-| O que roda | DAG `impacta_etl_diario`: buscar → bronze → prata → ouro → conciliar → marts → conferir → painel | job `ps impacta - etl diario`: `0_validar > 1_bronze > 2_prata > 3_ouro > 3b_conciliar > 4_conferir` |
+| O que roda | DAG `impacta_etl_diario`: buscar → bronze → prata → ouro → conciliar → marts → conferir → painel | job `ps impacta - etl diario`: `0_validar > 1_bronze > 2_prata > 3_ouro > 3b_conciliar > 4_conferir > 5_exportar` |
 | Agenda | 02h, com o computador ligado | 02h, na nuvem (já rodou pela agenda) |
 | Duração medida | 1 min 38 s com lote já baixado | 7 min 0 s (execução de 07/12/2026) |
 | Saída | `data/ouro`, lida direto pelo Dash e pelo Power BI | Unity Catalog `workspace.ps_impacta` (50 tabelas), precisa baixar |
@@ -174,12 +239,12 @@ Detalhes, diferenças e o teste completo: [fallback.md](wiki-conhecimento/docs/e
 - Testes úteis: `make airflow-teste` roda a DAG inteira agora com `data/insercao`, sem custo no BigQuery; `make airflow-check` mostra erros de importação.
 - Diagramas interativos feitos com o [Archify](https://github.com/tt-a1i/archify): [fluxo da automação](wiki-conhecimento/docs/diagramas/automacao.html) e [cronograma](wiki-conhecimento/docs/diagramas/cronograma.html) (baixe o HTML e abra no navegador).
 
-Ainda não validado: a coleta completa pela rede dentro do Airflow (custo e duração da busca no BigQuery) e a atualização automática do painel publicado.
+Ainda não validado: a coleta completa pela rede dentro do Airflow (custo e duração da busca no BigQuery) e a publicação automática no Plotly Cloud (precisa do segredo `PLOTLY_API_KEY`, plano Pro; a montagem do pacote já roda no Actions).
 
 ## Painel e Power BI
 
 - **Dash** (`app/`): mapa por município, recortes e conciliação. Local: `python app/app.py` e http://localhost:8050. Publicação: `render.yaml` (serviço `ps-impacta-dashboard`, `gunicorn`). Os dados vêm de `app/dados`, atualizados pelo passo Painel.
-- **Power BI** (`powerbi/`): abra `PS Impacta.pbip`, aponte o parâmetro `PastaDados` para `powerbi/dados` e atualize ([passo a passo](powerbi/README.md)).
+- **Power BI** (`powerbi/`): abra `PS Impacta.pbip`, aponte o parâmetro `PastaDados` para `powerbi/dados` e atualize ([passo a passo](powerbi/README.md)). Versão em nuvem (Power BI Service ligado ao Databricks): ver a [rota alternativa](#rota-alternativa-100-em-nuvem-databricks-e-power-bi).
 
 ## Base de conhecimento (`wiki-conhecimento/`)
 
