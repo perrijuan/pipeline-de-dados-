@@ -53,3 +53,6 @@ app/mock_ouro/
 powerbi/**/.pbi/localSettings.json
 powerbi/**/.pbi/cache.abf
 *.pbix
+
+# pacote do painel montado por automacao/montar_painel.py
+build/

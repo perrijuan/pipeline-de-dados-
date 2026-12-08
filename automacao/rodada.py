@@ -4,6 +4,7 @@ Uso (na raiz do repositório):
   python -m automacao.rodada                  # coleta nova no BigQuery
   python -m automacao.rodada data/insercao    # usa um lote já baixado (pula a inserção)
   python -m automacao.rodada --oficial        # sem Google Cloud: baixa dos sites oficiais e converte
+  python -m automacao.rodada --publicar       # ao final, envia os Parquet à branch data-view (aciona o painel)
 
 Na primeira vez pede as credenciais e as salva em .env (fora do Git). Com --oficial não pede o projeto
 do Google nem faz login: a inserção vai direto aos sites do BCB, INPE e IBGE.
@@ -25,7 +26,8 @@ PY = sys.executable
 
 args = sys.argv[1:]
 oficial = "--oficial" in args          # modo sem Google Cloud
-args = [a for a in args if a != "--oficial"]
+publicar = "--publicar" in args        # no fim, envia os dados à data-view e aciona o workflow do painel
+args = [a for a in args if a not in ("--oficial", "--publicar")]
 
 # 1. Credenciais: lê o .env; o que faltar é perguntado uma vez e salvo.
 cred = dict(l.split("=", 1) for l in ENV.read_text().splitlines() if "=" in l) if ENV.exists() else {}
@@ -61,6 +63,8 @@ passos = [
     ("dash", [PY, "-m", "automacao.painel"]),
     ("power bi", [cred["PS_IMPACTA_PY_PAINEL"], "powerbi/scripts/exportar_dados.py", "data/ouro", "app/dados", "powerbi/dados"]),
 ]
+if publicar:
+    passos.append(("data-view", [PY, "-m", "automacao.publicar_dados"]))
 if lote:
     passos = passos[1:]
 

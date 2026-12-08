@@ -2,7 +2,7 @@ PYTHON ?= python3
 VENV ?= .venv
 PY = "$(VENV)/bin/python"
 
-.PHONY: install run insercao oficial mdcr validar-insercao bronze prata ouro conciliar marts grafico test conferir-ouro rodada
+.PHONY: install run insercao oficial mdcr validar-insercao bronze prata ouro conciliar marts grafico test conferir-ouro rodada publicar-dados painel painel-nuvem
 
 install:
 	$(PYTHON) -m venv "$(VENV)"
@@ -56,7 +56,16 @@ conferir-ouro:
 	$(PY) etl/ouro/conferir.py
 
 rodada:  ## roda tudo em ordem até o Power BI; credenciais em .env. Ex.: make rodada LOTE=data/insercao | sem GCP: make rodada OFICIAL=1
-	$(PY) -m automacao.rodada $(if $(OFICIAL),--oficial) $(LOTE)
+	$(PY) -m automacao.rodada $(if $(OFICIAL),--oficial) $(if $(PUBLICAR),--publicar) $(LOTE)
+
+publicar-dados:  ## envia app/dados (Parquet) para a branch data-view e aciona o workflow Painel. Teste: make publicar-dados SIMULAR=1
+	$(PY) -m automacao.publicar_dados $(if $(SIMULAR),--simular)
+
+painel:  ## confere os dados e monta o pacote do painel em build/painel
+	$(PY) -m automacao.montar_painel
+
+painel-nuvem:  ## monta e publica no Plotly Cloud (antes, uma vez: plotly user login)
+	$(PY) -m automacao.montar_painel --publicar
 
 # ---------------- Airflow (ETL diário às 02h, em Docker) ----------------
 # Credencial do Google: a do `gcloud auth application-default login`.

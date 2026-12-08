@@ -1,0 +1,78 @@
+name: Painel
+
+# Junta o código (main) com os dados em Parquet (branch data-view), confere e publica o painel Dash.
+# Roda quando o painel muda na main ou quando os dados são enviados (make publicar-dados aciona este workflow).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "automacao/montar_painel.py"
+      - ".github/workflows/painel.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: painel
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # segredos ficam em Settings > Secrets and variables > Actions; vazios = o passo é pulado
+      PLOTLY_API_KEY: ${{ secrets.PLOTLY_API_KEY }}
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Código (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Dados (data-view)
+        uses: actions/checkout@v4
+        with:
+          ref: data-view
+          path: _dados
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+
+      - name: Instalar ferramentas da conferência
+        run: pip install pyarrow tqdm
+
+      - name: Conferir os dados e montar o pacote
+        run: python -m automacao.montar_painel --dados _dados/dados --saida build/painel
+
+      - name: Guardar o pacote (artefato)
+        uses: actions/upload-artifact@v4
+        with:
+          name: painel
+          path: build/painel
+          retention-days: 14
+
+      - name: Publicar no Plotly Cloud
+        if: env.PLOTLY_API_KEY != ''
+        run: |
+          pip install "dash[cloud]"
+          python -m automacao.montar_painel --dados _dados/dados --saida build/painel --publicar
+
+      - name: Avisar o Render (reserva)
+        if: env.RENDER_DEPLOY_HOOK_URL != ''
+        run: curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+
+      - name: Resumo
+        run: |
+          {
+            echo "### Painel"
+            echo "- Dados: \`data-view@$(git -C _dados rev-parse --short HEAD)\`, código: \`main@$(git rev-parse --short HEAD)\`"
+            echo "- Conferência dos dados: aprovada"
+            if [ -n "$PLOTLY_API_KEY" ]; then echo "- Plotly Cloud: publicado"; else echo "- Plotly Cloud: pulado (sem o segredo PLOTLY_API_KEY, que exige plano Pro). O pacote pronto está no artefato \`painel\`."; fi
+            if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then echo "- Render: deploy pedido"; fi
+          } >> "$GITHUB_STEP_SUMMARY"

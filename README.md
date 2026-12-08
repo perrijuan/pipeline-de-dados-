@@ -11,6 +11,7 @@ Pela regra principal, **76,2% do valor analisável** (R$ 146,8 bi de R$ 192,6 bi
 | Quero… | Faça | Guia |
 |---|---|---|
 | rodar tudo, da coleta ao Power BI | `make rodada` | [rodada.md](wiki-conhecimento/docs/etl/pipeline/rodada.md) |
+| publicar o painel (dados na `data-view`, GitHub Actions) | `make rodada PUBLICAR=1` | [publicacao-painel.md](wiki-conhecimento/docs/etl/pipeline/publicacao-painel.md) |
 | rodar com um lote já baixado (sem custo no BigQuery) | `make rodada LOTE=data/insercao` | idem |
 | rodar **sem Google Cloud** (só sites oficiais) | `make rodada OFICIAL=1` | [fallback.md](wiki-conhecimento/docs/etl/pipeline/fallback.md) |
 | rodar **uma etapa só** | `make bronze`, `make prata`… | [tabela abaixo](#pipeline) |
