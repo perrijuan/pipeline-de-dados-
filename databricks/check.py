@@ -1,4 +1,4 @@
-"""Checagens de qualidade: as mesmas de prata/check.py, em Spark SQL."""
+"""Checagens de qualidade: as mesmas de etl/prata/check.py, em Spark SQL."""
 resultados = []  # (tabela, checagem, linhas, falhas)
 
 

@@ -13,7 +13,7 @@ Os analistas podem alterar e usar estes notebooks à vontade. A única regra é 
 | `1_bronze.py` | Lê Parquet, CSV e JSON e grava 10 tabelas `bronze_*` (incluindo `bronze_bcb_mdcr`) com o arquivo de origem e o lote. |
 | `2_prata.py` | Limpa e tipa pelo contrato, separa `quarentena_*` e reconcilia linhas e valores. Inclui `prata_mdcr`, uma linha por chave, com reconciliação do valor. |
 | `3_ouro.py` | Grava as 13 tabelas `ouro_*` a partir de `ouro.sql` e `ouro_base.py`. |
-| `3b_conciliar.py` | Mesmo `ouro/conciliar.py`: compara MDCR, prata e ouro e grava 7 tabelas `ouro_conciliacao_*` (ano, uf, uf_ano, mun_ano, mun_resumo, fonte, exposicao). |
+| `3b_conciliar.py` | Mesmo `etl/ouro/conciliar.py`: compara MDCR, prata e ouro e grava 7 tabelas `ouro_conciliacao_*` (ano, uf, uf_ano, mun_ano, mun_resumo, fonte, exposicao). |
 | `4_conferir.py` | Roda as seis checagens de `checagens.sql`, confere os anos de 2013 a 2023 e o total de R$ 445,20 bi. |
 | `check.py` | Checks de unicidade, nulos, tipos, grão e reconciliação. Um `[FAIL]` para a etapa. |
 | `config.py` | Catálogo, schema e Volume. Para usar outro catálogo, troque só aqui. |

@@ -2,26 +2,26 @@
 from pathlib import Path
 import duckdb, polars as pl, pytest
 from deltalake import DeltaTable
-from bronze import carregar, ultimo_lote, FONTES, INSERCAO
+from bronze import carregar, ultimo_lote, arquivos, origem, FONTES, INSERCAO
 
 @pytest.fixture(scope="module")
 def pasta(tmp_path_factory):
-    origem = Path(INSERCAO)
+    pasta_insercao = Path(INSERCAO)
     faltantes = [
         padrao for _, padrao, _ in FONTES.values()
-        if not any(arquivo.is_file() for arquivo in origem.glob(padrao))
+        if not any(arquivo.is_file() for arquivo in arquivos(padrao))  # GCP (bigquery/) ou sites oficiais (oficial/)
     ]
-    if len(faltantes) == len(FONTES) and (not origem.is_dir() or not any(origem.iterdir())):
-        pytest.skip(f"{origem} sem dados: rode `make insercao` antes")
+    if len(faltantes) == len(FONTES) and (not pasta_insercao.is_dir() or not any(pasta_insercao.iterdir())):
+        pytest.skip(f"{pasta_insercao} sem dados: rode `make insercao` antes")
     if faltantes:
-        pytest.fail(f"Inserção incompleta em {origem}: {', '.join(faltantes)}")
+        pytest.fail(f"Inserção incompleta em {pasta_insercao}: {', '.join(faltantes)}")
     saida, _ = carregar(tmp_path_factory.mktemp("bronze"))
     return saida
 
 def test_copia_fiel(pasta):  # a bronze não perde nem cria linhas em relação à inserção
     for nome, (leitor, padrao, _) in FONTES.items():
-        origem = duckdb.execute(f"SELECT count(*) FROM {leitor.format(f'{INSERCAO}/{padrao}')}").fetchone()[0]
-        assert pl.scan_delta(str(pasta / nome)).select(pl.len()).collect().item() == origem, nome
+        linhas = duckdb.execute(f"SELECT count(*) FROM {origem(leitor, padrao)}").fetchone()[0]
+        assert pl.scan_delta(str(pasta / nome)).select(pl.len()).collect().item() == linhas, nome
 
 def test_idempotencia(pasta):  # rodar de novo com a mesma origem não cria versão nova
     antes = {n: DeltaTable(pasta / n).version() for n in FONTES}

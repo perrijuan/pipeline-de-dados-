@@ -23,7 +23,7 @@ Resultado de referência (05/12/2026, no Fedora, com as camadas reais, commit 4c
 - **`conftest.py`:** põe as pastas das camadas no `sys.path` e entrega as camadas reais (`bronze_real`, `prata_real`, `ouro_real`). Outra pasta de dados: `PS_IMPACTA_INSERCAO`, `PS_IMPACTA_DELTA`, `PS_IMPACTA_PRATA`, `PS_IMPACTA_OURO`.
 - **Invariantes, não números copiados:** os testes conferem somas que fecham e limites. Se os dados mudam, o teste continua valendo, e se uma regra quebra ele reprova.
 - **Idempotência:** roda a camada duas vezes e compara `count(*)` e `sum(hash(linha))` de cada arquivo. Na bronze, compara a versão Delta de cada tabela.
-- **Mesmas checagens do pipeline:** o contrato usa `prata/check.py` e `ouro.checar_saida`, as mesmas funções que a prata e a ouro rodam ao gravar.
+- **Mesmas checagens do pipeline:** o contrato usa `etl/prata/check.py` e `ouro.checar_saida`, as mesmas funções que a prata e a ouro rodam ao gravar.
 
 ## Dados de exemplo ficam fora do GitHub
 Uma suíte extra com dados inventados (57 testes, roda sem dados reais e em ~20 s) pode ficar em `testes/sinteticos/`. Essa pasta está no `.gitignore`: existe só no computador de quem a criou e nunca vai para o GitHub. Para o GitHub e a documentação, valem só os testes sobre as camadas reais.

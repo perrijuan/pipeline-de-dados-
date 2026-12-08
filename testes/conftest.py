@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
-for camada in ("insercao", "bronze", "prata", "ouro"):
+for camada in ("insercao", "etl/bronze", "etl/prata", "etl/ouro"):
     sys.path.insert(0, str(RAIZ / camada))
 
 

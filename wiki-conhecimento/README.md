@@ -8,7 +8,7 @@ Esta pasta guarda **toda a documentação** do projeto: relatórios, calendário
 
 | Pasta | O que tem |
 |---|---|
-| `insercao/`, `bronze/`, `prata/`, `ouro/` | código das quatro camadas do pipeline (na raiz do repositório) |
+| `insercao/`, `etl/bronze/`, `etl/prata/`, `etl/ouro/` | código das quatro camadas do pipeline (na raiz do repositório) |
 | `automacao/`, `testes/`, `Makefile`, `requirements.txt` | validações, testes (pytest) e comandos |
 | `notebooks/` | estudos exploratórios por conjunto de dados (não fazem parte do `make run`) |
 | `app/`, `assets/` | painel com mapa (em construção) |

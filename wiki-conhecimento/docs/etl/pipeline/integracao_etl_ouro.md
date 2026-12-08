@@ -1,4 +1,4 @@
-> **Atualização de 04/12/2026:** `ouro/`, `automacao/`, `Makefile` e `requirements.txt` já estão na [`data-etl-elt`](https://github.com/perrijuan/pipeline-de-dados-/tree/data-etl-elt) (commit 118c08a). O que resta é juntar as branches na `main` e organizar `notebooks/` e `docs/`, que ficam com quem faz o merge. Os testes ficam em `testes/` ([testes.md](testes.md)): `make test` cobre inserção, bronze, prata e ouro.
+> **Atualização de 04/12/2026:** `etl/ouro/`, `automacao/`, `Makefile` e `requirements.txt` já estão na [`data-etl-elt`](https://github.com/perrijuan/pipeline-de-dados-/tree/data-etl-elt) (commit 118c08a). O que resta é juntar as branches na `main` e organizar `notebooks/` e `docs/`, que ficam com quem faz o merge. Os testes ficam em `testes/` ([testes.md](testes.md)): `make test` cobre inserção, bronze, prata e ouro.
 
 # Integração da camada ouro | PS Impacta
 
@@ -18,8 +18,8 @@ Na prata, a parcela já tem município e ciclo Prodes, quando identificáveis. A
 
 | Destino | Origem |
 |---|---|
-| `insercao/`, `bronze/`, `prata/` | `data-etl-elt`, com os testes de cada etapa |
-| `ouro/` e `automacao/` | Pacote local, com o código analítico, a checagem de entrada e as consultas |
+| `insercao/`, `etl/bronze/`, `etl/prata/` | `data-etl-elt`, com os testes de cada etapa |
+| `etl/ouro/` e `automacao/` | Pacote local, com o código analítico, a checagem de entrada e as consultas |
 | `notebooks/por-conjunto/` | 14 notebooks de `analise-de-dados`, com seu ambiente |
 | `notebooks/granularidade/` | 5 notebooks movidos para a wiki (hoje `wiki-conhecimento/`), com links atualizados em `docs/` |
 | `notebooks/analise-por-conjunto/` | 6 estudos exploratórios locais, se selecionados para a entrega. Inclua `comum.py` e revise caminhos e saídas antes de versionar. |

@@ -23,6 +23,6 @@ inserção (arquivos como chegaram)  →  bronze (Delta, versionada)  →  prata
 - **Idempotência:** cada versão guarda o `lote`, uma impressão digital dos arquivos de origem. Se a inserção não mudou, a carga não cria versão nova.
 
 ```bash
-python bronze/bronze.py   # PS_IMPACTA_INSERCAO = pasta da inserção (padrão data/insercao); PS_IMPACTA_DELTA = saída (padrão data/bronze)
+python etl/bronze/bronze.py   # PS_IMPACTA_INSERCAO = pasta da inserção (padrão data/insercao); PS_IMPACTA_DELTA = saída (padrão data/bronze)
 pytest testes/test_bronze.py # sobre data/insercao: cópia fiel (mesmas linhas), idempotência, versão e time travel; pula se não existir
 ```

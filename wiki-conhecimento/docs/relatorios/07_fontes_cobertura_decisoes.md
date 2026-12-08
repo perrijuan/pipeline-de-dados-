@@ -88,6 +88,6 @@ MDCR (validar totais do Sicor), IF.data (tipo de instituição pelo CNPJ).
 
 - Medir a cobertura de 2013–2022.
 - Aplicar a lista oficial da Amazônia Legal e contar os municípios.
-- Validar totais com a MDCR em recorte compatível. Feito em `ouro/conciliar.py`.
+- Validar totais com a MDCR em recorte compatível. Feito em `etl/ouro/conciliar.py`.
 - De-para de CNPJ para tipo de instituição.
 - Regra de crédito subsidiado (fontes e programas).

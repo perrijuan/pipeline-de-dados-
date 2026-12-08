@@ -1,9 +1,9 @@
 # Data marts da ouro
 
-Views em estrela sobre a camada ouro: dimensões compartilhadas (`dim`) e três marts com os nomes do que o case avalia. Cada view lê só a ouro que já passou nas checagens. Nenhuma regra é recalculada fora de `ouro/ouro.sql`.
+Views em estrela sobre a camada ouro: dimensões compartilhadas (`dim`) e três marts com os nomes do que o case avalia. Cada view lê só a ouro que já passou nas checagens. Nenhuma regra é recalculada fora de `etl/ouro/ouro.sql`.
 
 ```bash
-make marts            # ou: python ouro/marts.py (depois de ouro.py e conciliar.py)
+make marts            # ou: python etl/ouro/marts.py (depois de ouro.py e conciliar.py)
 ```
 
 | Saída | Para quê |
@@ -11,7 +11,7 @@ make marts            # ou: python ouro/marts.py (depois de ouro.py e conciliar.
 | `data/ouro/marts.duckdb` | Banco DuckDB com as views em 4 schemas. Abra a partir da raiz do repositório. |
 | `data/ouro/marts/<schema>/<view>.parquet` | Cada view em Parquet zstd. Serve para Power BI, Excel e notebooks. |
 
-Código: [`ouro/marts.sql`](../../../../ouro/marts.sql) e [`ouro/marts.py`](../../../../ouro/marts.py). Testes: `testes/test_marts.py`. Dicionário: seção `marts` de `ouro/dicionario.json`. A DAG das 02h roda os marts depois da conciliação: `ouro → conciliar → marts → conferir`.
+Código: [`etl/ouro/marts.sql`](../../../../etl/ouro/marts.sql) e [`etl/ouro/marts.py`](../../../../etl/ouro/marts.py). Testes: `testes/test_marts.py`. Dicionário: seção `marts` de `etl/ouro/dicionario.json`. A DAG das 02h roda os marts depois da conciliação: `ouro → conciliar → marts → conferir`.
 
 > **Leitura correta.** A exposição é **territorial**: o crédito conta como exposto quando o **município** passa o limiar. Não diz que a operação ou o imóvel financiado desmatou. O universo é o Sicor com município identificado, Amazônia Legal, 2013–2023, e cobre **43,8% da MDCR** do BCB. Finalidade, porte e instituição não se cruzam, porque a fonte não as cruza.
 

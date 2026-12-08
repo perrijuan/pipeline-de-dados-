@@ -61,11 +61,11 @@ A medida identifica a coincidência geográfica entre crédito contratado e supr
 
 Assunção et al. (2020) usam a mudança de regras de crédito em 2008 para estimar efeito causal em um recorte específico. Ruggiero et al. (2026) mostram que efeitos de crédito à pecuária e à lavoura variam por contexto da fronteira agrícola. A ouro responde à pergunta de exposição municipal. Ela não estima nenhum dos mecanismos desses trabalhos. [Assunção et al. (2020)](https://doi.org/10.1093/ej/uez060) · [Ruggiero et al. (2026)](https://doi.org/10.1073/pnas.2516366123)
 
-As consultas do [dicionário da ouro](../etl/pipeline/ouro.md) reproduzem os números. As seis checagens estão em `ouro/checagens.sql` (na `data-etl-elt`), para executar com `make conferir-ouro`.
+As consultas do [dicionário da ouro](../etl/pipeline/ouro.md) reproduzem os números. As seis checagens estão em `etl/ouro/checagens.sql` (na `data-etl-elt`), para executar com `make conferir-ouro`.
 
 ## 7. Conciliação com a MDCR
 
-A Matriz de Dados do Crédito Rural (MDCR) do BCB passa pela inserção, pela bronze, pela prata e pela ouro, e `ouro/conciliar.py` compara a ouro com ela. A saída fica em `data/ouro/conciliacao` (fora do Git). A conciliação roda na DAG do Airflow e na rota `databricks/`, e foi aprovada pelo revisor.
+A Matriz de Dados do Crédito Rural (MDCR) do BCB passa pela inserção, pela bronze, pela prata e pela ouro, e `etl/ouro/conciliar.py` compara a ouro com ela. A saída fica em `data/ouro/conciliacao` (fora do Git). A conciliação roda na DAG do Airflow e na rota `databricks/`, e foi aprovada pelo revisor.
 
 | Medida | Ouro (Sicor) | MDCR |
 |---|---|---|

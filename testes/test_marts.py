@@ -1,4 +1,4 @@
-"""Testes de conciliação dos data marts (ouro/marts.py) sobre a ouro real. Pulados se a ouro não existir.
+"""Testes de conciliação dos data marts (etl/ouro/marts.py) sobre a ouro real. Pulados se a ouro não existir.
 Cada mart precisa fechar com o total da ouro (crédito e % exposto da definição principal)."""
 import duckdb
 import pytest
@@ -11,9 +11,9 @@ p = lambda caminho: str(caminho).replace("\\", "/")
 @pytest.fixture(scope="module")
 def banco(ouro_real):
     if not (ouro_real / "conciliacao" / "uf_ano.csv").is_file():
-        pytest.skip("rode ouro/conciliar.py antes")
+        pytest.skip("rode etl/ouro/conciliar.py antes")
     marts.OURO = ouro_real
-    marts.SQL = (marts.pathlib.Path("ouro/marts.sql").read_text(encoding="utf-8")
+    marts.SQL = (marts.pathlib.Path("etl/ouro/marts.sql").read_text(encoding="utf-8")
                  .replace("{OURO}", p(ouro_real)))
     marts.main()
     with duckdb.connect(str(ouro_real / "marts.duckdb"), read_only=True) as con:

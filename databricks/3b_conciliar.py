@@ -1,7 +1,7 @@
 # Databricks notebook source
 # MAGIC %md
 # MAGIC # Conciliar com a MDCR
-# MAGIC Mesmo `ouro/conciliar.py`: compara a MDCR (BCB) com a prata e a ouro, 9 UFs da Amazônia Legal, 2013-2023.
+# MAGIC Mesmo `etl/ouro/conciliar.py`: compara a MDCR (BCB) com a prata e a ouro, 9 UFs da Amazônia Legal, 2013-2023.
 # MAGIC Lê `prata_mdcr`, `prata_fonte_recurso` e as tabelas `ouro_*`; grava cada resultado como tabela Delta `ouro_conciliacao_<nome>`.
 # MAGIC Valores nominais em R$. Única diferença do DuckDB: `quantile_cont` vira `percentile`.
 

@@ -6,10 +6,10 @@ Leituras que sustentam as escolhas do pipeline do PS Impacta (camadas, orquestra
 
 | Referência | Ideia principal | Onde aparece no projeto |
 |---|---|---|
-| Databricks. [What is the medallion lakehouse architecture?](https://docs.databricks.com/aws/en/lakehouse/medallion) | Dados passam por bronze (bruto), prata (limpo e conformado) e ouro (pronto para análise), com qualidade crescente a cada camada. | `bronze/`, `prata/`, `ouro/` e a rota em `databricks/` |
+| Databricks. [What is the medallion lakehouse architecture?](https://docs.databricks.com/aws/en/lakehouse/medallion) | Dados passam por bronze (bruto), prata (limpo e conformado) e ouro (pronto para análise), com qualidade crescente a cada camada. | `etl/bronze/`, `etl/prata/`, `etl/ouro/` e a rota em `databricks/` |
 | Armbrust et al. (2020). [Delta Lake: High-Performance ACID Table Storage over Cloud Object Stores](https://www.vldb.org/pvldb/vol13/p3411-armbrust.pdf). PVLDB 13(12). | Transações ACID e histórico de versões sobre arquivos em nuvem tornam cargas repetíveis e auditáveis. | Bronze em Delta |
 | Armbrust, Ghodsi, Xin e Zaharia (2021). [Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics](https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf). CIDR. | Um mesmo armazenamento aberto atende análise SQL e ciência de dados, sem cópias divergentes. | Desenho geral bronze, prata, ouro |
-| Apache Iceberg. [Table spec](https://iceberg.apache.org/spec/) | Formato de tabela com snapshots e evolução de esquema, que permite ler uma versão anterior da ouro. | Ouro publicada em Iceberg (`ouro/iceberg.py`) |
+| Apache Iceberg. [Table spec](https://iceberg.apache.org/spec/) | Formato de tabela com snapshots e evolução de esquema, que permite ler uma versão anterior da ouro. | Ouro publicada em Iceberg (`etl/ouro/iceberg.py`) |
 | DuckDB. [Why DuckDB](https://duckdb.org/why_duckdb) | Banco analítico embutido, sem servidor, adequado para volumes que cabem em uma máquina. | Notebooks e auditoria local ([pesquisa DuckDB × PySpark](../relatorios/05_pesquisa_duckdb_vs_pyspark.md)) |
 
 ## Orquestração e automação
@@ -27,7 +27,7 @@ Leituras que sustentam as escolhas do pipeline do PS Impacta (camadas, orquestra
 |---|---|---|
 | Breck et al. (2019). [Data Validation for Machine Learning](https://proceedings.mlsys.org/paper_files/paper/2019/hash/928f1160e52192e3e0017fb63ab65391-Abstract.html). MLSys. | Validar esquema e distribuição a cada carga barra dados ruins antes de chegarem ao uso final. | Contrato e quarentena da prata, seis checagens da ouro |
 | Sculley et al. (2015). [Hidden Technical Debt in Machine Learning Systems](https://papers.nips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). NeurIPS. | Dependências de dados sem checagem viram dívida técnica que quebra o sistema em silêncio. | Testes em `testes/` e checagens que param a execução |
-| Great Expectations. [Documentação](https://docs.greatexpectations.io/docs/) | Expectativas declarativas (nulos, unicidade, faixas) rodando como passo do pipeline. | Modelo para `prata/check.py` e `ouro/checagens.sql` |
+| Great Expectations. [Documentação](https://docs.greatexpectations.io/docs/) | Expectativas declarativas (nulos, unicidade, faixas) rodando como passo do pipeline. | Modelo para `etl/prata/check.py` e `etl/ouro/checagens.sql` |
 
 ## Agentes, pesquisa e interpretação com filtragem
 

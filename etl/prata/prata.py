@@ -2,7 +2,7 @@
 Nada some: cada linha vai para a tabela ou para data/prata/_quarentena/<tabela>.parquet, com o motivo.
 Não agrega nem decide regra do case (universo, exposição, limiar, deflação): isso é ouro.
 Idempotente: sobrescreve cada arquivo (nunca append). Código 1 se alguma checagem falhar; grão quebrado para a carga.
-Uso: python prata/prata.py [--dicionario]   (PS_IMPACTA_DELTA = bronze, padrão data/bronze; PS_IMPACTA_PRATA = saída, padrão data/prata)"""
+Uso: python etl/prata/prata.py [--dicionario]   (PS_IMPACTA_DELTA = bronze, padrão data/bronze; PS_IMPACTA_PRATA = saída, padrão data/prata)"""
 import os, re, sys, unicodedata, duckdb
 from pathlib import Path
 from deltalake import DeltaTable
@@ -10,7 +10,7 @@ from tqdm import tqdm  # barra de progresso com tempo
 sys.path.insert(0, str(Path(__file__).parent))
 from check import checar, unico, checar_nulos, checar_tipos, um_valor_por_chave, reconciliar, parar_se_falhou, resultados
 
-RAIZ = Path(__file__).resolve().parents[1]  # raiz do repositório
+RAIZ = Path(__file__).resolve().parents[2]  # raiz do repositório
 UFS = "('AC','AM','AP','MA','MT','PA','RO','RR','TO')"  # os 9 estados com território na Amazônia Legal
 PERIODO = "ano_emissao BETWEEN 2013 AND 2023"  # recorte do case: o que fica fora é contado, não é erro
 DATA_BCB = "'%d/%m/%Y'"  # formato das datas nas tabelas de códigos do BCB

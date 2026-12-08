@@ -51,7 +51,7 @@ O julgamento é o que separa um resultado produzido de um resultado aceito. Ele 
 
 Exemplos do projeto:
 
-- **Conciliação com a MDCR.** A MDCR passou por todas as camadas e `ouro/conciliar.py` comparou a ouro com ela. O revisor aprovou: exposição de 76,19% na ouro contra 73,80% na MDCR, cobertura de 43,8% (62,1% em 2013, 31,1% em 2023). Por ano, o total da MDCR por UF bate com o da prata.
+- **Conciliação com a MDCR.** A MDCR passou por todas as camadas e `etl/ouro/conciliar.py` comparou a ouro com ela. O revisor aprovou: exposição de 76,19% na ouro contra 73,80% na MDCR, cobertura de 43,8% (62,1% em 2013, 31,1% em 2023). Por ano, o total da MDCR por UF bate com o da prata.
 - **Instrumento 99.** O Termo de Adesão ao Proagro não é crédito e saiu do universo, decisão registrada no [mapeamento da demanda](../etl/pipeline/MAPEAMENTO_DEMANDA.md).
 - **Referência da CPI.** Os 36% da CPI medem crédito subsidiado por imóvel com CAR; o resultado do projeto é municipal. A comparação fica como diferença de método, não como contradição ([relatório da ouro, seção 5](../relatorios/08_resultados_ouro.md)).
 - **IA no painel.** O texto gerado por IA no painel nasce recolhido, com o selo "texto gerado por IA, não auditado", e só recebe os números agregados do recorte ativo. A leitura principal é calculada por regra, sem modelo (registro em `app/USO_DE_IA.md` na branch `data-view`).

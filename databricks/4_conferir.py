@@ -1,7 +1,7 @@
 # Databricks notebook source
 # MAGIC %md
 # MAGIC # Conferir
-# MAGIC Mesmo `ouro/conferir.py`: remonta a ouro a partir da prata e roda as seis checagens de `checagens.sql`.
+# MAGIC Mesmo `etl/ouro/conferir.py`: remonta a ouro a partir da prata e roda as seis checagens de `checagens.sql`.
 # MAGIC Cada linha devolvida é uma falha.
 
 # COMMAND ----------

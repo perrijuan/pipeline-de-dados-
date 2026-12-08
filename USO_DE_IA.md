@@ -51,9 +51,9 @@ As questões mínimas de verificação do futuro assistente de estudo são estas
 
 ## Estrutura executável
 
-- Os agentes escreveram o código do pipeline (`insercao/`, `bronze/`, `prata/`, `ouro/`), os testes, o `Makefile`, o Docker e a DAG do Airflow das 02h, sob pedido e revisão do candidato no canal do projeto.
+- Os agentes escreveram o código do pipeline (`insercao/`, `etl/bronze/`, `etl/prata/`, `etl/ouro/`), os testes, o `Makefile`, o Docker e a DAG do Airflow das 02h, sob pedido e revisão do candidato no canal do projeto.
 - Dados sintéticos ou de exemplo não vão para o GitHub. Os testes rodam sobre as camadas reais e são pulados quando a camada não existe.
-- A conciliação com a MDCR (`ouro/conciliar.py`) mede a cobertura e a perda do cruzamento. Suas saídas estão descritas em `ouro/dicionario.json`, na seção `conciliacao_mdcr`.
+- A conciliação com a MDCR (`etl/ouro/conciliar.py`) mede a cobertura e a perda do cruzamento. Suas saídas estão descritas em `etl/ouro/dicionario.json`, na seção `conciliacao_mdcr`.
 - A seção de limitações é escrita pelo candidato.
 
 ## Sources

@@ -44,32 +44,33 @@ def etl_diario():
             lote = f"{CODIGO}/data/coletas/{agora}"
             rodar("-m insercao.insercao", lote)
         rodar("-m insercao.baixar_mdcr", lote)  # só baixa o que ainda não está no lote
+        rodar("-m insercao.oficial", lote)       # reserva: converte o que veio dos sites oficiais (nada se veio do GCP)
         rodar("-m automacao.validar_insercao", lote)
         return lote
 
     @task
     def bronze(lote):
-        rodar("bronze/bronze.py", lote)
+        rodar("etl/bronze/bronze.py", lote)
 
     @task
     def prata():
-        rodar("prata/prata.py")
+        rodar("etl/prata/prata.py")
 
     @task
     def ouro():
-        rodar("ouro/ouro.py")
+        rodar("etl/ouro/ouro.py")
 
     @task
     def conciliar():
-        rodar("ouro/conciliar.py")
+        rodar("etl/ouro/conciliar.py")
 
     @task
     def marts():
-        rodar("ouro/marts.py")
+        rodar("etl/ouro/marts.py")
 
     @task
     def conferir():
-        rodar("ouro/conferir.py")
+        rodar("etl/ouro/conferir.py")
 
     @task
     def painel():  # só depois da conferência: atualiza app/dados, que o Dash lê

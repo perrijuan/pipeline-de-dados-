@@ -57,7 +57,7 @@ Sicor operação (1 linha = 1 operação) ──REF_BACEN+NU_ORDEM──> Sicor 
 O Sicor só traz o `CNPJ_IF`. Para classificar em banco público, privado ou cooperativa, é preciso um de-para. As opções são: (a) o segmento por IF da API Olinda/SICOR (`SegmentoIF`), que hoje deu erro 500; (b) o IF.data do BCB; (c) uma classificação manual dos maiores CNPJs, que cobrem quase todo o valor.
 
 ## 5. Atualização de 03/12: bronze local, grão de cada conjunto e prata
-Fonte: notebooks de granularidade (nesta wiki, em `docs/etl/pipeline/granularidade/`) e camada prata da branch `data-etl-elt` (`prata/`), rodados no Fedora sobre a bronze da Base dos Dados (Parquet). Cada conjunto foi analisado sozinho, sem juntar com os outros. Não foi reexecutado por mim; os números são os relatados pelo ml engineer e pelo Data Analyst.
+Fonte: notebooks de granularidade (nesta wiki, em `docs/etl/pipeline/granularidade/`) e camada prata da branch `data-etl-elt` (`etl/prata/`), rodados no Fedora sobre a bronze da Base dos Dados (Parquet). Cada conjunto foi analisado sozinho, sem juntar com os outros. Não foi reexecutado por mim; os números são os relatados pelo ml engineer e pelo Data Analyst.
 
 Os nomes de colunas da bronze seguem a Base dos Dados, não o BCB original: `id_referencia_bacen` (`#REF_BACEN`), `numero_ordem` (`NU_ORDEM`), `valor_parcela_credito` (`VL_PARC_CREDITO`), `id_empreendimento`, `id_categoria_emitente`, `id_instrumento_credito` e `cnpj_basico_instituicao_financeira`.
 
@@ -72,7 +72,7 @@ Os nomes de colunas da bronze seguem a Base dos Dados, não o BCB original: `id_
 
 **Regra:** tabelas de grãos diferentes não se juntam na prata. O crédito é somado por município e ano na camada ouro, antes de encontrar o desmatamento do ano anterior (município-ano com município-ano).
 
-### Prata (`prata/`, grava em `data/prata/`, fora do Git)
+### Prata (`etl/prata/`, grava em `data/prata/`, fora do Git)
 | Tabela | Grão | O que faz |
 |---|---|---|
 | `municipio` | `id_municipio` | só a Amazônia Legal (773) |
@@ -105,7 +105,7 @@ A seção 5 descreve a prata de 03/12 (3 tabelas). Desde então ela cresceu e ga
 ## Próximos passos de engenharia
 1. ~~Baixar o complemento e validar o join~~ feito na prata: junção 1 para 1; 25,3% das parcelas ficam sem município.
 2. ~~Lista oficial da Amazônia Legal~~ resolvida pela bronze (773 municípios). Falta conferir os 772 × 773 entre IBGE e Prodes.
-3. Validar os totais por UF e por ano contra a Matriz de Dados do Crédito Rural (MDCR) do BCB. **Feito**: `ouro/conciliar.py` dá 76,19% de exposição na ouro contra 73,80% na MDCR, aprovado pelo revisor ([seção 7 do relatório da ouro](08_resultados_ouro.md)).
+3. Validar os totais por UF e por ano contra a Matriz de Dados do Crédito Rural (MDCR) do BCB. **Feito**: `etl/ouro/conciliar.py` dá 76,19% de exposição na ouro contra 73,80% na MDCR, aprovado pelo revisor ([seção 7 do relatório da ouro](08_resultados_ouro.md)).
 4. Confirmar os códigos de porte (`id_categoria_emitente`) e de programa (Pronamp) no dicionário do Sicor.
 5. ~~Colocar finalidade, porte e instituição na prata~~ feito em 04/12 (dimensões `empreendimento`, `categoria_emitente`, `instituicao`).
 6. Decidir o tratamento das datas inválidas (viram `NULL`) e das parcelas sem município na ouro.

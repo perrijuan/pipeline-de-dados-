@@ -12,6 +12,9 @@ Pela regra principal, **76,2% do valor analisável** (R$ 146,8 bi de R$ 192,6 bi
 |---|---|---|
 | rodar tudo, da coleta ao Power BI | `make rodada` | [rodada.md](wiki-conhecimento/docs/etl/pipeline/rodada.md) |
 | rodar com um lote já baixado (sem custo no BigQuery) | `make rodada LOTE=data/insercao` | idem |
+| rodar **sem Google Cloud** (só sites oficiais) | `make rodada OFICIAL=1` | [fallback.md](wiki-conhecimento/docs/etl/pipeline/fallback.md) |
+| rodar **uma etapa só** | `make bronze`, `make prata`… | [tabela abaixo](#pipeline) |
+| ver os diagramas do projeto | (só leitura) | [diagramas/projeto.md](wiki-conhecimento/docs/diagramas/projeto.md) |
 | agendar todo dia às 02h no meu computador | Airflow no Docker: `make airflow-up` | [guia visual do Airflow](wiki-conhecimento/docs/etl/pipeline/airflow-guia-visual.md) |
 | rodar na nuvem, pelo navegador | job `ps impacta - etl diario`, botão Run now | [guia visual do Databricks](wiki-conhecimento/docs/etl/pipeline/databricks-guia-visual.md) |
 | ver o painel | `python app/app.py` e abrir http://localhost:8050 | [app/README.md](app/README.md) |
@@ -20,23 +23,31 @@ Pela regra principal, **76,2% do valor analisável** (R$ 146,8 bi de R$ 192,6 bi
 
 ## Pipeline
 
-```text
-inserção ─► validar ─► bronze (Delta) ─► prata (Parquet, contrato, quarentena) ─► ouro (Parquet + Iceberg, 13 tabelas)
-        ─► conciliar com a MDCR ─► marts (DuckDB) ─► conferir ─► Dash (app/dados) ─► Power BI (powerbi/dados)
+```mermaid
+flowchart LR
+  subgraph Fontes
+    BQ[(Base dos Dados<br/>BigQuery / GCP)]
+    SITES[Sites oficiais<br/>BCB, INPE, IBGE]
+  end
+  BQ --> I[Inserção]
+  SITES -- reserva --> I
+  I --> OF[oficial<br/>converte os sites] --> V{validar} --> B[Bronze<br/>Delta] --> P[Prata<br/>contrato e quarentena] --> O[Ouro<br/>13 tabelas]
+  O --> K[Conciliar<br/>MDCR] --> M[Marts<br/>DuckDB] --> C{conferir} --> D[Dash] --> PB[Power BI]
 ```
 
-O Sicor, o Prodes, o IBGE e a MDCR passam pelas mesmas camadas. A MDCR entra como base de validação: a ouro é conferida contra ela a cada execução.
+O Sicor, o Prodes, o IBGE e a MDCR passam pelas mesmas camadas. A MDCR entra como base de validação: a ouro é conferida contra ela a cada execução. Os seis diagramas do projeto (visão geral, pastas, três formas automáticas, etapas separadas, reserva sem GCP e filtros) estão em [diagramas/projeto.md](wiki-conhecimento/docs/diagramas/projeto.md).
 
 | Etapa | Onde | O que faz | Comando sozinho |
 |---|---|---|---|
-| Inserção | `insercao/` | baixa as fontes (site do BCB e Base dos Dados no BigQuery) | `make insercao`, `make mdcr` |
+| Inserção | `insercao/` | baixa as fontes: Base dos Dados no BigQuery primeiro, site oficial de reserva | `make insercao` (sem GCP: `make insercao OFICIAL=1`), `make mdcr` |
+| Oficial (reserva) | `insercao/oficial.py` | converte o que veio dos sites para o formato do GCP; nada a fazer se veio tudo do GCP | `make oficial` |
 | Validar | `automacao/validar_insercao.py` | recusa lote incompleto antes da bronze | `make validar-insercao` |
-| Bronze | `bronze/` | copia a inserção para tabelas Delta, sem limpar nada | `make bronze` |
-| Prata | `prata/` | limpa, tipa e confere o contrato; linhas rejeitadas vão para quarentena | `make prata` |
-| Ouro | `ouro/` | tabelas de exposição, recortes e sensibilidade, e as seis checagens | `make ouro` |
-| Conciliação | `ouro/conciliar.py` | compara cobertura e exposição da ouro com a MDCR; saída em `data/ouro/conciliacao` | `make conciliar` |
-| Marts | `ouro/marts.py` → `data/ouro/marts.duckdb` | views para risco, território e políticas públicas | `make marts` |
-| Conferir | `ouro/conferir.py` | confere a ouro (anos, totais, checagens) | `make conferir-ouro` |
+| Bronze | `etl/bronze/` | copia a inserção para tabelas Delta, sem limpar nada | `make bronze` |
+| Prata | `etl/prata/` | limpa, tipa e confere o contrato; linhas rejeitadas vão para quarentena | `make prata` |
+| Ouro | `etl/ouro/` | tabelas de exposição, recortes e sensibilidade, e as seis checagens | `make ouro` |
+| Conciliação | `etl/ouro/conciliar.py` | compara cobertura e exposição da ouro com a MDCR; saída em `data/ouro/conciliacao` | `make conciliar` |
+| Marts | `etl/ouro/marts.py` → `data/ouro/marts.duckdb` | views para risco, território e políticas públicas | `make marts` |
+| Conferir | `etl/ouro/conferir.py` | confere a ouro (anos, totais, checagens) | `make conferir-ouro` |
 | Painel | `automacao/painel.py` | copia da ouro as tabelas do Dash e monta o mapa; só roda se a conferência passar | (dentro da rodada) |
 | Power BI | `powerbi/scripts/` | exporta os Parquet que o `.pbip` lê | (dentro da rodada) |
 
@@ -48,14 +59,40 @@ Um comando roda todos os códigos acima em ordem, guarda as credenciais e para n
 make install                      # uma vez: cria .venv e instala requirements.txt
 make rodada                       # coleta nova (consulta o BigQuery)
 make rodada LOTE=data/insercao    # reaproveita um lote já baixado
+make rodada OFICIAL=1             # sem Google Cloud: baixa dos sites do BCB, INPE e IBGE
 ```
 
 - **Credenciais**: na primeira vez, pede o projeto do Google Cloud (`GOOGLE_CLOUD_PROJECT`) e o Python do painel (`PS_IMPACTA_PY_PAINEL`, o que tem geopandas; Enter usa o mesmo). Se faltar o login do Google, abre `gcloud auth application-default login`. As respostas ficam em `.env`, que **não vai para o Git**, e não são pedidas de novo.
-- **Passos**: inserção → MDCR → validar → bronze → prata → ouro → conciliar → marts → conferir → Dash → Power BI, com barra `tqdm`.
+- **Sem GCP**: com `OFICIAL=1` a rodada não pede projeto nem login do Google. Sem a opção, se o BigQuery falhar em algum item, a inserção baixa aquele item do site e o passo `oficial` o converte (ver [reserva sem GCP](#reserva-sem-google-cloud)).
+- **Passos**: inserção → MDCR → oficial → validar → bronze → prata → ouro → conciliar → marts → conferir → Dash → Power BI, com barra `tqdm`.
 - **Erro**: a rodada para com `Parou em: <passo>`. Corrija e rode de novo; as camadas anteriores continuam válidas.
 - Se faltar geopandas, o passo do Power BI é pulado com aviso (`pip install -r app/requirements.lock`).
 
 Diagrama e detalhes: [rodada.md](wiki-conhecimento/docs/etl/pipeline/rodada.md).
+
+## Reserva sem Google Cloud
+
+Se não houver login, projeto ou cota no Google Cloud, o pipeline roda com os arquivos dos sites oficiais.
+
+```mermaid
+flowchart LR
+  G{BigQuery<br/>funciona?} -- sim --> BQ[(bigquery/)]
+  G -- não --> S[site oficial<br/>httpx, depois urllib] --> OR[(original/)] --> C[oficial.py<br/>converte] --> OF[(oficial/)]
+  BQ --> V{validar} 
+  OF --> V
+  V --> B[bronze lê as duas pastas]
+```
+
+| Fonte | Site oficial | Conversão para o formato do GCP |
+|---|---|---|
+| Sicor operação | BCB, um `.gz` por ano, Brasil todo | filtra as 9 UFs, renomeia colunas, converte datas e números |
+| Sicor complemento | BCB, um `.gz` com todos os anos | filtra municípios das 9 UFs e pega o ano na operação |
+| Prodes | INPE, tabela por município e bioma | acumulado de cada ano = desmatamento até 2000 + incrementos até o ano |
+| IBGE | API de municípios + planilha da Amazônia Legal 2024 | marca os municípios da Amazônia Legal pela lista oficial |
+
+**Testado em 07/12/2026, sem GCP, numa pasta separada:** conversão em 1min28s, bronze até a conferência em cerca de 2 min, seis checagens sem falha. Universo de R$ 192,76 bi (GCP: R$ 192,60 bi, +0,08%), 773 municípios e exposição pela regra A de 92,18% (GCP: 92,18%).
+
+Detalhes, diferenças e o teste completo: [fallback.md](wiki-conhecimento/docs/etl/pipeline/fallback.md).
 
 ## Automação diária: Airflow ou Databricks
 
@@ -142,13 +179,14 @@ make rodada      # tudo, da coleta ao Power BI (ou: make run, só até a confer�
 make test        # pytest em testes/
 ```
 
-A inserção precisa de rede e, para o BigQuery, de login no Google Cloud (nunca versione credenciais; elas ficam em `.env`). Os dados ficam em `data/` e **não vão para o Git**. Os caminhos podem ser trocados por `PS_IMPACTA_INSERCAO`, `PS_IMPACTA_DELTA`, `PS_IMPACTA_PRATA` e `PS_IMPACTA_OURO`.
+A inserção precisa de rede e, para o BigQuery, de login no Google Cloud (nunca versione credenciais; elas ficam em `.env`). Sem conta no Google Cloud, use `make rodada OFICIAL=1`. Os dados ficam em `data/` e **não vão para o Git**. Os caminhos podem ser trocados por `PS_IMPACTA_INSERCAO`, `PS_IMPACTA_DELTA`, `PS_IMPACTA_PRATA` e `PS_IMPACTA_OURO`.
 
 ## Pastas
 
 | Pasta | Conteúdo |
 |---|---|
-| `insercao/ bronze/ prata/ ouro/` | uma pasta por etapa do pipeline |
+| `insercao/` | coleta (GCP ou sites oficiais) e MDCR; `insercao/oficial.py` é a reserva sem GCP |
+| `etl/` | as três camadas: `etl/bronze/`, `etl/prata/` e `etl/ouro/` (com conciliação, marts e conferência) |
 | `automacao/` | validação da inserção, `rodada.py` (tudo em ordem) e `painel.py` (dados do Dash) |
 | `dags/` | DAG diária do Airflow (`etl_diario.py`); `Dockerfile` e `compose.yaml` na raiz |
 | `databricks/` | rota alternativa em PySpark no Databricks, com notebook do Colab para enviar os dados |

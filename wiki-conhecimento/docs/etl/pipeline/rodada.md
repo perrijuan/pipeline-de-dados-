@@ -5,21 +5,25 @@
 ```mermaid
 flowchart LR
   C[Credenciais<br/>.env + gcloud] --> I[1 Inserção<br/>Sicor, Prodes, IBGE]
-  I --> M[2 MDCR] --> V[3 Validar] --> B[4 Bronze]
-  B --> P[5 Prata] --> O[6 Ouro] --> K[7 Conciliar]
-  K --> MT[8 Marts] --> CF[9 Conferir] --> D[10 Dash<br/>app/dados] --> PB[11 Power BI<br/>powerbi/dados]
+  I --> M[2 MDCR] --> OF[3 Oficial<br/>converte os sites] --> V[4 Validar] --> B[5 Bronze]
+  B --> P[6 Prata] --> O[7 Ouro] --> K[8 Conciliar]
+  K --> MT[9 Marts] --> CF[10 Conferir] --> D[11 Dash<br/>app/dados] --> PB[12 Power BI<br/>powerbi/dados]
 ```
 
-O passo 10 (`automacao/painel.py`) só roda se a conferência passar. Ele copia da ouro as tabelas do Dash e monta `mapa_municipio` e `concentracao` com o mesmo SQL da rota Databricks. A DAG do Airflow também termina nesse passo.
+O passo 11 (`automacao/painel.py`) só roda se a conferência passar. Ele copia da ouro as tabelas do Dash e monta `mapa_municipio` e `concentracao` com o mesmo SQL da rota Databricks. A DAG do Airflow também termina nesse passo.
 
 ## Passo a passo
 
 1. Prepare o ambiente uma vez: `make install`.
-2. Rode a rodada: `make rodada`. Para usar um lote já baixado, sem consultar o BigQuery: `make rodada LOTE=data/insercao`.
+2. Rode a rodada: `make rodada`. Para usar um lote já baixado, sem consultar o BigQuery: `make rodada LOTE=data/insercao`. Sem conta no Google Cloud: `make rodada OFICIAL=1` (não pede projeto nem login; baixa dos sites do BCB, INPE e IBGE, ver [fallback.md](fallback.md)).
 3. Na primeira vez, o script pede o projeto do Google Cloud e o Python do painel (o que tem geopandas; Enter usa o mesmo Python). Se faltar o login do Google, ele abre o `gcloud auth application-default login`. As respostas ficam em `.env`, que não vai para o Git, e não são pedidas de novo.
-4. Acompanhe a barra: inserção → MDCR → validar → bronze → prata → ouro → conciliar → marts → conferir → Dash → Power BI.
+4. Acompanhe a barra: inserção → MDCR → oficial → validar → bronze → prata → ouro → conciliar → marts → conferir → Dash → Power BI.
 5. Se algum passo falhar, a rodada para com "Parou em: <passo>". Corrija e rode de novo.
 6. Se faltar geopandas, o passo do Power BI é pulado com aviso. Instale com `pip install -r app/requirements.lock`.
+
+O passo `oficial` (`insercao/oficial.py`) é a reserva: converte para o formato do GCP o que a inserção baixou dos sites. Quando tudo veio do GCP, ele só avisa que não há nada a converter.
+
+Cada passo também roda sozinho com `make` (`make insercao`, `make oficial`, `make bronze`…): ver a tabela em [diagramas/projeto.md](../../diagramas/projeto.md#4-cada-etapa-separada).
 
 ## Airflow ou Databricks
 

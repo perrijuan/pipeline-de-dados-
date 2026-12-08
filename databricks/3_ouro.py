@@ -1,7 +1,7 @@
 # Databricks notebook source
 # MAGIC %md
 # MAGIC # Ouro
-# MAGIC Mesmo `ouro/ouro.py`: roda `ouro.sql` sobre a prata e grava cada saída como tabela Delta `ouro_<nome>`.
+# MAGIC Mesmo `etl/ouro/ouro.py`: roda `ouro.sql` sobre a prata e grava cada saída como tabela Delta `ouro_<nome>`.
 # MAGIC Depois confere chave única e nulos de cada saída, com o mesmo contrato. Se algo falhar, o notebook falha.
 
 # COMMAND ----------

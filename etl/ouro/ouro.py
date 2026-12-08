@@ -14,10 +14,10 @@ from tqdm import tqdm
 
 
 PASTA = Path(__file__).resolve().parent
-RAIZ = PASTA.parent
+RAIZ = PASTA.parents[1]  # raiz do repositório (etl/ouro -> raiz)
 PRATA = RAIZ / "data" / "prata"
 OURO = RAIZ / "data" / "ouro"
-sys.path.insert(0, str(RAIZ / "prata"))
+sys.path.insert(0, str(PASTA.parent / "prata"))
 from check import checar, checar_nulos, resultados, unico  # mesmas checagens da prata
 from iceberg import publicar  # ouro checada -> Apache Iceberg
 

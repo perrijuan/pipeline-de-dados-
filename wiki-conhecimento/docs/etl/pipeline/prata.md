@@ -3,8 +3,8 @@
 Recebe a bronze Delta como chegou e entrega tabelas tipadas, com nomes padronizados, **uma linha por chave** e **nenhuma linha apagada em silêncio**. Regra do case (universo final, exposição, limiar, deflação, junção crédito × Prodes) fica para a ouro.
 
 ```bash
-python prata/prata.py                # sai com código 1 se alguma checagem falhar; grão quebrado para a carga
-python prata/prata.py --dicionario   # imprime o dicionário de dados (gerado do contrato)
+python etl/prata/prata.py                # sai com código 1 se alguma checagem falhar; grão quebrado para a carga
+python etl/prata/prata.py --dicionario   # imprime o dicionário de dados (gerado do contrato)
 pytest testes/test_prata.py            # confere a prata real (contrato, nada some, domínios, idempotência); pula se data/prata não existir
 ```
 Entrada `PS_IMPACTA_DELTA` (padrão `data/bronze`), saída `PS_IMPACTA_PRATA` (padrão `data/prata`). Uma barra `tqdm` pelas 9 tabelas mostra o tempo; as linhas `[PASS]`/`[INFO]` saem acima dela. A camada seguinte, a [ouro](ouro.md), lê só estes Parquets.

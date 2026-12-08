@@ -1,9 +1,9 @@
 """Ouro: conciliação da ouro com a MDCR (BCB), 9 UFs da Amazônia Legal, 2013-2023.
 Entradas: data/prata/mdcr.parquet (MDCR tipada), data/prata/fonte_recurso.parquet e data/ouro/*.parquet.
 Saídas: data/ouro/conciliacao/*.csv. Valores nominais em R$.
-Uso: python ouro/conciliar.py   (depois de ouro/ouro.py)"""
+Uso: python etl/ouro/conciliar.py   (depois de etl/ouro/ouro.py)"""
 import os, pathlib, duckdb
-os.chdir(pathlib.Path(__file__).resolve().parents[1])  # caminhos relativos à raiz do repositório
+os.chdir(pathlib.Path(__file__).resolve().parents[2])  # caminhos relativos à raiz do repositório
 S = pathlib.Path("data/ouro/conciliacao"); S.mkdir(parents=True, exist_ok=True)
 c = duckdb.connect()
 c.sql("""

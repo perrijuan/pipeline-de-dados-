@@ -2,7 +2,7 @@ PYTHON ?= python3
 VENV ?= .venv
 PY = "$(VENV)/bin/python"
 
-.PHONY: install run insercao mdcr validar-insercao bronze prata ouro conciliar marts grafico test conferir-ouro rodada
+.PHONY: install run insercao oficial mdcr validar-insercao bronze prata ouro conciliar marts grafico test conferir-ouro rodada
 
 install:
 	$(PYTHON) -m venv "$(VENV)"
@@ -11,6 +11,7 @@ install:
 run:  ## a mesma ordem da DAG das 02h
 	$(MAKE) insercao
 	$(MAKE) mdcr
+	$(MAKE) oficial
 	$(MAKE) bronze
 	$(MAKE) prata
 	$(MAKE) ouro
@@ -18,41 +19,44 @@ run:  ## a mesma ordem da DAG das 02h
 	$(MAKE) marts
 	$(MAKE) conferir-ouro
 
-insercao:
-	$(PY) insercao/insercao.py
+insercao:  ## GCP primeiro, site oficial de reserva. Sem GCP: make insercao OFICIAL=1
+	$(PY) insercao/insercao.py $(if $(OFICIAL),--oficial)
+
+oficial:  ## reserva sem GCP: converte os arquivos dos sites oficiais para o formato da bronze (nada a fazer se veio do GCP)
+	$(PY) -m insercao.oficial
 
 mdcr:
 	$(PY) -m insercao.baixar_mdcr
 
 conciliar:
-	$(PY) ouro/conciliar.py
+	$(PY) etl/ouro/conciliar.py
 
 marts:  ## views para risco, território e políticas públicas (data/ouro/marts.duckdb e marts/*.parquet)
-	$(PY) ouro/marts.py
+	$(PY) etl/ouro/marts.py
 
 validar-insercao:
 	$(PY) -m automacao.validar_insercao
 
 bronze: validar-insercao
-	$(PY) bronze/bronze.py
+	$(PY) etl/bronze/bronze.py
 
 prata:
-	$(PY) prata/prata.py
+	$(PY) etl/prata/prata.py
 
 ouro:
-	$(PY) ouro/ouro.py
+	$(PY) etl/ouro/ouro.py
 
 grafico:
-	$(PY) ouro/grafico.py
+	$(PY) etl/ouro/grafico.py
 
 test:
 	$(PY) -m pytest -q testes/
 
 conferir-ouro:
-	$(PY) ouro/conferir.py
+	$(PY) etl/ouro/conferir.py
 
-rodada:  ## roda tudo em ordem até o Power BI; credenciais em .env. Ex.: make rodada LOTE=data/insercao
-	$(PY) -m automacao.rodada $(LOTE)
+rodada:  ## roda tudo em ordem até o Power BI; credenciais em .env. Ex.: make rodada LOTE=data/insercao | sem GCP: make rodada OFICIAL=1
+	$(PY) -m automacao.rodada $(if $(OFICIAL),--oficial) $(LOTE)
 
 # ---------------- Airflow (ETL diário às 02h, em Docker) ----------------
 # Credencial do Google: a do `gcloud auth application-default login`.

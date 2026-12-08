@@ -8,9 +8,9 @@ Pesquisa para a centralização na `main`. Cada prática traz a fonte e a situa�
 
 | Prática | Fonte | Nosso repositório |
 |---|---|---|
-| Bronze guarda o dado bruto, como veio, de modo que dê para reconstruir as camadas seguintes | [Databricks: medallion architecture](https://www.databricks.com/glossary/medallion-architecture) | ✓ `bronze/bronze.py` copia a inserção para Delta sem limpar nada |
-| Prata é construída **a partir da bronze**, não direto da fonte | Databricks | ✓ `prata/prata.py` lê só a bronze |
-| Ouro é por assunto de negócio, pronta para análise | Databricks | ✓ `ouro/` gera 13 tabelas (Parquet e Iceberg) |
+| Bronze guarda o dado bruto, como veio, de modo que dê para reconstruir as camadas seguintes | [Databricks: medallion architecture](https://www.databricks.com/glossary/medallion-architecture) | ✓ `etl/bronze/bronze.py` copia a inserção para Delta sem limpar nada |
+| Prata é construída **a partir da bronze**, não direto da fonte | Databricks | ✓ `etl/prata/prata.py` lê só a bronze |
+| Ouro é por assunto de negócio, pronta para análise | Databricks | ✓ `etl/ouro/` gera 13 tabelas (Parquet e Iceberg) |
 | A medalhão é recomendação, não obrigação: adapte ao caso | Databricks | ✓ temos uma etapa extra, a `insercao/`, antes da bronze |
 
 ## 2. Dado bruto imutável e fora do Git
@@ -36,7 +36,7 @@ O código do Airflow e do Docker ainda não está na `main` (veja a seção 7).
 
 | Prática | Fonte | Nosso repositório |
 |---|---|---|
-| Contrato descreve o **esquema**; teste descreve os **dados**; teste unitário descreve a **lógica**; frescor descreve o **prazo** | [dbt: data tests e contracts](https://docs.getdbt.com/docs/build/data-tests) | ✓ contrato em `prata/check.py` e `ouro/ouro.py` (`CONTRATO`), testes em `testes/` |
+| Contrato descreve o **esquema**; teste descreve os **dados**; teste unitário descreve a **lógica**; frescor descreve o **prazo** | [dbt: data tests e contracts](https://docs.getdbt.com/docs/build/data-tests) | ✓ contrato em `etl/prata/check.py` e `etl/ouro/ouro.py` (`CONTRATO`), testes em `testes/` |
 | Portão de qualidade entre camadas: se falhar, a camada seguinte não roda | dbt, Databricks | ✓ `make run` termina em erro se a checagem falhar (código 1) |
 | Registro com falha vai para quarentena, não some | boa prática de dados | ✓ a prata separa linhas rejeitadas |
 | Teste de frescor (a fonte atualizou no prazo?) | dbt | ✗ não existe |

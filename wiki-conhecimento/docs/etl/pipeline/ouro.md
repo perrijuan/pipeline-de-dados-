@@ -1,4 +1,4 @@
-> Código na branch [`data-etl-elt`](https://github.com/perrijuan/pipeline-de-dados-/tree/data-etl-elt/ouro), pasta `ouro/` (`ouro.py`, `ouro.sql`, `checagens.sql`, `conferir.py`, `grafico.py`, `ipca_sgs_433.json`). Esta página é o README da camada, movido para a wiki. Publicada em 04/12/2026.
+> Código na branch [`data-etl-elt`](https://github.com/perrijuan/pipeline-de-dados-/tree/data-etl-elt/ouro), pasta `etl/ouro/` (`ouro.py`, `ouro.sql`, `checagens.sql`, `conferir.py`, `grafico.py`, `ipca_sgs_433.json`). Esta página é o README da camada, movido para a wiki. Publicada em 04/12/2026.
 
 # Camada ouro | PS Impacta
 
@@ -39,7 +39,7 @@ Campos comuns de crédito: `valor_nominal` soma `valor_parcela_brl` da prata. `v
 
 ## Ouro em Apache Iceberg
 
-Depois das checagens (`checar_saida`), `ouro/iceberg.py` publica cada saída numa tabela Iceberg. Se uma checagem falha, nada é publicado. O DuckDB faz as contas; o PyIceberg só grava.
+Depois das checagens (`checar_saida`), `etl/ouro/iceberg.py` publica cada saída numa tabela Iceberg. Se uma checagem falha, nada é publicado. O DuckDB faz as contas; o PyIceberg só grava.
 
 | Peça | Valor |
 |---|---|
@@ -48,7 +48,7 @@ Depois das checagens (`checar_saida`), `ouro/iceberg.py` publica cada saída num
 | Tabelas | namespace `ouro`, uma por saída, com o mesmo nome (`ouro.recortes`, `ouro.exposicao`, ...) |
 | Propriedades da tabela | `comment`, `ps_impacta.chave` (o grão), `ps_impacta.fonte` = `prata`, `ps_impacta.definicao_principal` = `A-área`, `ps_impacta.impressao` |
 | Propriedades do snapshot | commit do Git, impressão, data da execução, `ps_impacta.ipca_base` = `2024-07` |
-| Doc das colunas | `ouro/dicionario.json`, a mesma fonte dos comentários das tabelas |
+| Doc das colunas | `etl/ouro/dicionario.json`, a mesma fonte dos comentários das tabelas |
 
 **Sem mudança, sem snapshot.** A impressão é `count(*)` e `sum(hash(linha))` do Parquet. Se for igual à `ps_impacta.impressao` da tabela, ela é pulada, como o "sem mudança" da bronze Delta. Os dados e a impressão nova entram na mesma transação.
 

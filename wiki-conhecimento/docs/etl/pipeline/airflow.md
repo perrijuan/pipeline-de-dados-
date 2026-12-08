@@ -13,10 +13,10 @@ flowchart LR
 | Tarefa | Roda | Se falhar |
 |---|---|---|
 | `buscar` | Sem `lote`: busca o recorte no BigQuery numa pasta temporária em `data/coletas/` e roda o validador. A pasta só vira lote definitivo se o validador aprovar. Com `lote`: só valida a pasta informada | Tenta de novo 1 vez, 15 min depois. Nada é gravado nas camadas |
-| `bronze` | `bronze/bronze.py` (versão Delta nova se os arquivos mudaram) | Para a DAG |
-| `prata` | `prata/prata.py` | Para a DAG |
-| `ouro` | `ouro/ouro.py` (só substitui a ouro se as checagens passam) | Para a DAG; a ouro anterior fica |
-| `conferir` | `ouro/conferir.py` (as seis checagens do case) | DAG fica vermelha |
+| `bronze` | `etl/bronze/bronze.py` (versão Delta nova se os arquivos mudaram) | Para a DAG |
+| `prata` | `etl/prata/prata.py` | Para a DAG |
+| `ouro` | `etl/ouro/ouro.py` (só substitui a ouro se as checagens passam) | Para a DAG; a ouro anterior fica |
+| `conferir` | `etl/ouro/conferir.py` (as seis checagens do case) | DAG fica vermelha |
 
 Regras fixas da DAG:
 

@@ -14,7 +14,7 @@ FONTES = (
 
 
 def carregar_ipca(spark, arquivo=PASTA / "ipca_sgs_433.json"):
-    """Mesmo carregar_ipca de ouro/ouro.py: fator para levar cada mês a valores de jul/2024."""
+    """Mesmo carregar_ipca de etl/ouro/ouro.py: fator para levar cada mês a valores de jul/2024."""
     dados = {}
     for registro in json.loads(arquivo.read_text(encoding="utf-8")):
         data = datetime.strptime(registro["data"], "%d/%m/%Y")

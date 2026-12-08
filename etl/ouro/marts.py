@@ -1,13 +1,13 @@
 """Ouro: data marts em estrela (dim + exposicao, cobertura, referencia).
-Cria as views de ouro/marts.sql num banco DuckDB (data/ouro/marts.duckdb) e grava cada view
+Cria as views de etl/ouro/marts.sql num banco DuckDB (data/ouro/marts.duckdb) e grava cada view
 em Parquet (data/ouro/marts/<schema>/<view>.parquet) para Power BI e outras ferramentas.
-Uso: python ouro/marts.py   (depois de ouro/ouro.py e ouro/conciliar.py)"""
+Uso: python etl/ouro/marts.py   (depois de etl/ouro/ouro.py e etl/ouro/conciliar.py)"""
 import os, pathlib, duckdb
 from tqdm import tqdm  # regra do pipeline: barra de progresso com tempo
 
-os.chdir(pathlib.Path(__file__).resolve().parents[1])  # caminhos relativos à raiz do repositório
+os.chdir(pathlib.Path(__file__).resolve().parents[2])  # caminhos relativos à raiz do repositório
 OURO = pathlib.Path(os.getenv("PS_IMPACTA_OURO", "data/ouro"))
-SQL = pathlib.Path("ouro/marts.sql").read_text(encoding="utf-8").replace("{OURO}", OURO.as_posix())
+SQL = pathlib.Path("etl/ouro/marts.sql").read_text(encoding="utf-8").replace("{OURO}", OURO.as_posix())
 AREAS = ("dim", "exposicao", "cobertura", "referencia")
 
 

@@ -1,7 +1,7 @@
 # Databricks notebook source
 # MAGIC %md
 # MAGIC # Prata
-# MAGIC Mesmo `prata/prata.py`: lê a bronze e entrega tabelas tipadas, com nomes padronizados e uma linha por chave.
+# MAGIC Mesmo `etl/prata/prata.py`: lê a bronze e entrega tabelas tipadas, com nomes padronizados e uma linha por chave.
 # MAGIC Nada some: cada linha vai para `prata_<tabela>` ou para `quarentena_<tabela>`, com o motivo.
 # MAGIC Não agrega nem decide regra do case: isso é ouro. Se uma checagem falhar, o notebook falha e o job para.
 

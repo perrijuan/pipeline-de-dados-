@@ -35,4 +35,4 @@ Salve o bloco de código de `executar_notebooks.md` como `executar_notebooks.py`
 IMPACTA_OUTPUT=/caminho/para/saidas IMPACTA_NOTEBOOKS=/caminho/para/notebooks python executar_notebooks.py
 ```
 
-Valores nominais; leitura descritiva. Os totais são conciliados com a MDCR (Banco Central) em `ouro/conciliar.py`; veja a seção 7 do [relatório da ouro](../relatorios/08_resultados_ouro.md).
+Valores nominais; leitura descritiva. Os totais são conciliados com a MDCR (Banco Central) em `etl/ouro/conciliar.py`; veja a seção 7 do [relatório da ouro](../relatorios/08_resultados_ouro.md).
