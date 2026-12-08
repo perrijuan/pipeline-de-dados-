@@ -40,7 +40,7 @@ jobs:
       DATABRICKS_JOB_ID: ${{ vars.DATABRICKS_JOB_ID }}
       DATABRICKS_APP_SOURCE: ${{ vars.DATABRICKS_APP_SOURCE }}
       PLOTLY_API_KEY: ${{ secrets.PLOTLY_API_KEY }}   # vazio = publicação pulada; o pacote fica no artefato
-      PLOTLY_TOML: ${{ vars.PLOTLY_TOML }}            # outro app do Plotly; vazio = o mesmo link público do Painel
+      PLOTLY_TOML: ${{ vars.PLOTLY_TOML }}            # vazio = app ps-impacta-databricks-extra (link separado do Painel)
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,8 +85,8 @@ jobs:
           databricks sync databricks/dashboard "$DATABRICKS_APP_SOURCE"
           databricks apps deploy ps-impacta-painel --source-code-path "$DATABRICKS_APP_SOURCE"
 
-      # Rota alternativa do link público: mesmo pacote e mesmo app do Plotly Cloud do workflow Painel,
-      # mas com o código de databricks/dashboard e os dados processados no Databricks.
+      # Rota alternativa do link público: app próprio no Plotly Cloud (ps-impacta-databricks-extra),
+      # separado do link do workflow Painel, com o código de databricks/dashboard e os dados do Databricks.
       - name: Montar o painel (rota Databricks)
         run: python -m automacao.montar_painel --codigo databricks/dashboard --dados databricks/dashboard/dados --saida build/painel-databricks
 
@@ -95,7 +95,7 @@ jobs:
         run: |
           pip install "dash[cloud]"
           python -m automacao.montar_painel --codigo databricks/dashboard --dados databricks/dashboard/dados \
-            --saida build/painel-databricks --toml "${PLOTLY_TOML:-app/plotly-cloud.toml}" --publicar
+            --saida build/painel-databricks --toml "${PLOTLY_TOML:-databricks/dashboard/plotly-cloud.toml}" --publicar
 
       - name: Guardar log, contrato e pacote do painel
         if: always()
