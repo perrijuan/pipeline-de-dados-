@@ -11,6 +11,9 @@ name: Dados (Databricks)
 # O GitHub só agenda e mostra "Run workflow" para arquivos na branch padrão; antes disso,
 # rode na máquina: python -m automacao.painel_databricks --rodar
 on:
+  push:
+    branches: [dataview-databricks]
+    paths: [".github/workflows/dados-databricks.yml"]   # roda ao editar este arquivo (teste na branch, antes de ir à branch padrão)
   schedule:
     - cron: "30 6 * * *"   # 03h30 de Brasília, depois do job das 02h no Databricks
   workflow_dispatch:
