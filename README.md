@@ -15,7 +15,7 @@ Pela regra principal, **76,2% do valor analisável** (R$ 146,8 bi de R$ 192,6 bi
 | rodar com um lote já baixado (sem custo no BigQuery) | `make rodada LOTE=data/insercao` | idem |
 | rodar **sem Google Cloud** (só sites oficiais) | `make rodada OFICIAL=1` | [fallback.md](wiki-conhecimento/docs/etl/pipeline/fallback.md) |
 | entender **cada etapa** (entrada, saída, checagens) | (só leitura) | [ETAPAS.md](ETAPAS.md) |
-| ver a **modelagem do banco** (conceitual ER, relacional, lógico, físico) | `python -m modelagem.validar_modelo --dados data` | [modelagem/README.md](modelagem/README.md) |
+| ver a **modelagem do banco** (conceitual ER, relacional, lógico, físico), igual à do ETL | `python -m modelagem.validar_modelo --dados data` | [modelagem do banco](#modelagem-do-banco-a-mesma-do-etl) |
 | rodar **uma etapa só** | `make bronze`, `make prata`… | [tabela abaixo](#pipeline) |
 | ver os diagramas do projeto | (só leitura) | [diagramas/projeto.md](wiki-conhecimento/docs/diagramas/projeto.md) |
 | agendar todo dia às 02h no meu computador | Airflow no Docker: `make airflow-up` | [guia visual do Airflow](wiki-conhecimento/docs/etl/pipeline/airflow-guia-visual.md) |
@@ -54,6 +54,34 @@ O Sicor, o Prodes, o IBGE e a MDCR passam pelas mesmas camadas. A MDCR entra com
 | Conferir | `etl/ouro/conferir.py` | confere a ouro (anos, totais, checagens) | `make conferir-ouro` |
 | Painel | `automacao/painel.py` | copia da ouro as tabelas do Dash e monta o mapa; só roda se a conferência passar | (dentro da rodada) |
 | Power BI | `powerbi/scripts/` | exporta os Parquet que o `.pbip` lê | (dentro da rodada) |
+
+## Modelagem do banco: a mesma do ETL
+
+Os modelos conceitual (ER), relacional, lógico e físico **não são um desenho à parte**: eles descrevem as tabelas que o ETL grava. Cada tabela do modelo é um Parquet da prata ou da ouro, com as mesmas colunas, na mesma ordem, com os mesmos tipos e a mesma chave que a etapa confere antes de gravar. Explicação completa em [modelagem/README.md](modelagem/README.md).
+
+| Nível | O que mostra | De onde vem no ETL |
+|---|---|---|
+| Conceitual (ER) | as entidades (município, operação de crédito, banco, desmatamento, regra de exposição) e como se ligam | as fontes Sicor, Prodes, IBGE, MDCR e IPCA |
+| Relacional | as tabelas, chaves (PK), ligações (FK) e por que a prata está na 3ª forma normal | as tabelas da prata e da ouro |
+| Lógico | as colunas e o grão de cada tabela (o que uma linha representa), por camada | `etl/prata/prata.py`, `etl/ouro/ouro.sql`, `etl/ouro/marts.sql` |
+| Físico | tipos, arquivos, partições e o DDL em [`modelagem/fisico.sql`](modelagem/fisico.sql) | os Parquet em `data/prata` e `data/ouro` |
+
+**Onde o ETL define cada chave, e onde o modelo a repete**
+
+| Camada | O ETL declara a chave em | Tabelas | Exemplo |
+|---|---|---|---|
+| Prata | `TABELAS` em `etl/prata/prata.py` | 10 | `credito`: `id_referencia_bacen, numero_ordem, ano_emissao` |
+| Ouro | `CONTRATO` em `etl/ouro/ouro.py` | 11 | `exposicao`: município, ano, ciclo Prodes, finalidade, porte, tipo de instituição e definição |
+| Marts | views de `etl/ouro/marts.sql` sobre a ouro | 4 schemas | `exposicao.fato_municipio_ano` |
+
+**Como saber que continua igual.** `python -m modelagem.validar_modelo --dados data` faz quatro conferências e para com erro em qualquer diferença:
+
+1. **Mesmas tabelas:** todo Parquet que o ETL grava existe no modelo, e vice-versa.
+2. **Mesmas colunas:** nomes, ordem e tipos iguais aos dos Parquet.
+3. **Mesma chave:** lê as chaves direto do `prata.py` e do `ouro.py`, sem rodar o ETL, e compara com o DDL.
+4. **Dados reais:** carrega os Parquet no DDL; chave repetida, FK sem par ou valor fora da regra são recusados.
+
+Na última conferência, com a rodada completa de 07/12: 21 tabelas e 3,6 milhões de linhas, sem nenhuma diferença. Se o ETL mudar uma coluna ou uma chave, essa verificação falha até o modelo ser atualizado.
 
 ## Delta Lake, time travel e Iceberg
 
