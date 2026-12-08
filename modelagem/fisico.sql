@@ -1,6 +1,9 @@
 -- Modelo físico (DuckDB) das camadas prata e ouro do PS Impacta.
--- Tipos iguais aos dos Parquet gerados pelo pipeline; chaves e FKs conferidas por
--- modelagem/validar_modelo.py, que cria estas tabelas e carrega os Parquet reais.
+-- Espelha o ETL: uma tabela por Parquet gravado em data/prata e data/ouro, com as mesmas
+-- colunas, na mesma ordem e com os mesmos tipos. Cada PK (ou UNIQUE, quando a chave
+-- aceita nulo) é a chave que o próprio ETL checa: TABELAS em etl/prata/prata.py e
+-- CONTRATO em etl/ouro/ouro.py. modelagem/validar_modelo.py confere as duas coisas e
+-- carrega os Parquet reais nestas tabelas.
 -- Em produção os dados ficam em Parquet (prata e ouro) e Iceberg (ouro);
 -- este DDL é o contrato: o que os arquivos precisam respeitar.
 
@@ -74,7 +77,7 @@ CREATE TABLE prata.credito (              -- Sicor: uma linha por parcela de ope
                           CHECK (situacao_municipio IN ('amazonia_legal', 'fora_amazonia_legal', 'sem_complemento')),
   eh_termo_adesao_proagro BOOLEAN,
   ano_prodes_emissao      INTEGER,
-  PRIMARY KEY (id_referencia_bacen, numero_ordem)
+  PRIMARY KEY (id_referencia_bacen, numero_ordem, ano_emissao)  -- chave do ETL (prata.py)
 );
 
 CREATE TABLE prata.desmatamento (         -- Prodes: município × ciclo (todos os biomas)
@@ -105,7 +108,10 @@ CREATE TABLE prata.mdcr (                 -- BCB MDCR: agregado oficial, usado s
   valor_custeio DECIMAL(18,2), valor_investimento DECIMAL(18,2),
   valor_comercializacao DECIMAL(18,2), valor_industrializacao DECIMAL(18,2),
   valor DECIMAL(18,2),
-  _arquivo VARCHAR, _lote VARCHAR
+  _arquivo VARCHAR, _lote VARCHAR,
+  -- o ETL soma as linhas repetidas da fonte, então a combinação abaixo vira única;
+  -- sem FK para municipio: a MDCR é conciliada por código, não filtrada por ele
+  PRIMARY KEY (sigla_uf, id_municipio, ano, mes, id_programa, id_subprograma, id_fonte_recurso, atividade)
 );
 
 -- =========================== OURO (base analítica) ===========================
@@ -169,7 +175,7 @@ CREATE TABLE ouro.credito_mun_ano (       -- base município-ano pedida no case 
   desmatamento_no_ano_km2 DECIMAL(14,4),
   desmatamento_amazonia_no_ano_km2 DECIMAL(12,4),
   CHECK (total_finalidades = (finalidade IS NULL)),
-  UNIQUE (id_municipio, ano, finalidade)
+  UNIQUE (id_municipio, ano, total_finalidades, finalidade)  -- chave do ETL; finalidade nula na linha de total
 );
 
 CREATE TABLE ouro.exposicao (             -- credito_ref × definicao, com medida e status
@@ -182,4 +188,45 @@ CREATE TABLE ouro.exposicao (             -- credito_ref × definicao, com medid
   recente BOOLEAN, medida DOUBLE,
   status VARCHAR NOT NULL CHECK (status IN ('exposto', 'nao_exposto', 'sem_dado', 'fora_do_bioma')),
   PRIMARY KEY (id_municipio, ano, ano_prodes_ref, finalidade, porte, tipo_instituicao, definicao)
+);
+
+-- ---- Agregados que a ouro grava para o painel (mesmo contrato de chave do ETL) ----
+
+CREATE TABLE ouro.cobertura (             -- quanto do crédito das 9 UFs entra no universo
+  ano SMALLINT,                            -- nulo = período 2013–2023 inteiro
+  dimensao VARCHAR NOT NULL CHECK (dimensao IN ('total', 'UF', 'fonte')),
+  categoria VARCHAR NOT NULL,
+  parcelas_9_ufs BIGINT, contratos_9_ufs BIGINT,
+  parcelas_no_universo BIGINT, contratos_no_universo BIGINT,
+  valor_9_ufs DECIMAL(38,2), valor_no_universo DECIMAL(38,2), valor_sem_municipio DECIMAL(38,2),
+  cobertura_pct DOUBLE, sem_municipio_pct DOUBLE,
+  UNIQUE (ano, dimensao, categoria)        -- UNIQUE e não PK porque ano aceita nulo
+);
+
+CREATE TABLE ouro.recortes (              -- exposição por finalidade, porte e tipo de instituição
+  definicao VARCHAR NOT NULL REFERENCES ouro.definicao (definicao),
+  ano SMALLINT,                            -- nulo = período inteiro
+  dimensao VARCHAR NOT NULL CHECK (dimensao IN ('total', 'finalidade', 'porte', 'instituição')),
+  categoria VARCHAR NOT NULL,
+  parcelas BIGINT,
+  valor_nominal DECIMAL(38,2), valor_exposto DECIMAL(38,2), valor_nao_exposto DECIMAL(38,2),
+  valor_sem_dado DECIMAL(38,2), valor_fora_do_bioma DECIMAL(38,2),
+  exposto_pct DOUBLE, sem_dado_pct DOUBLE, fora_do_bioma_pct DOUBLE,
+  exposto_entre_classificaveis_pct DOUBLE,
+  valor_9_ufs DECIMAL(38,2), cobertura_pct DOUBLE,
+  UNIQUE (definicao, ano, dimensao, categoria)
+);
+
+CREATE TABLE ouro.sensibilidade (         -- exposição com outros limiares
+  definicao VARCHAR REFERENCES ouro.definicao (definicao),
+  unidade VARCHAR NOT NULL CHECK (unidade IN ('km2', 'km2_por_1000')),
+  limiar DECIMAL(11,1),
+  valor_nominal DECIMAL(38,2), valor_exposto DECIMAL(38,2), exposto_pct DOUBLE,
+  PRIMARY KEY (definicao, limiar)
+);
+
+CREATE TABLE ouro.comparacao_cpi (        -- recorte 2020–2023 em R$ de jul/2024, para comparar com a CPI
+  definicao VARCHAR PRIMARY KEY REFERENCES ouro.definicao (definicao),
+  valor_real_jul2024 DECIMAL(38,2), valor_exposto_real_jul2024 DECIMAL(38,2),
+  exposto_real_pct DOUBLE, exposto_nominal_pct DOUBLE, cobertura_real_pct DOUBLE
 );

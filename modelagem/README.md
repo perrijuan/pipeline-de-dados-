@@ -25,10 +25,10 @@ flowchart LR
 | `PK` | chave primária: identifica a linha, nunca repete nem é nula | `id_municipio` |
 | `FK` | chave estrangeira: aponta para a PK de outra tabela | `credito.id_municipio` → `municipio` |
 
-O modelo físico é **conferido contra os dados reais**: `python -m modelagem.validar_modelo --dados data`
-cria as tabelas de `fisico.sql` e carrega os Parquet do pipeline. Se uma chave duplicar,
-uma FK ficar órfã ou um `CHECK` falhar, a carga é recusada. Última rodada: 17 tabelas,
-3,6 milhões de linhas, **nenhuma violação**.
+**Os modelos são os do ETL, não um desenho à parte.** Cada tabela do modelo é um arquivo
+que o pipeline grava, com as mesmas colunas, tipos e chaves. `python -m modelagem.validar_modelo --dados data`
+confere isso direto no código do ETL e nos dados (detalhes na [seção 5](#5-como-o-modelo-bate-com-o-etl)).
+Última rodada: 21 tabelas, 3,6 milhões de linhas, **nenhuma diferença e nenhuma violação**.
 
 ---
 
@@ -92,34 +92,42 @@ Notação usada abaixo:
 |---|---|---|
 | Entidade forte (Município, Instituição…) | vira uma tabela, com o identificador natural como PK | `municipio(id_municipio)`, `instituicao(cnpj_basico_if)` |
 | Relação 1:N (Município recebe Operações) | a PK do lado "1" vai como FK no lado "N" | `credito.id_municipio → municipio` |
-| Entidade dependente (Parcela dentro do Contrato) | PK composta: identificador do pai + número próprio | `credito(id_referencia_bacen, numero_ordem)` |
+| Entidade dependente (Parcela dentro do Contrato) | PK composta: identificador do pai + número próprio | `credito(id_referencia_bacen, numero_ordem, ano_emissao)` |
 | Atributo que se repete no tempo (desmatamento por ciclo) | tabela própria com PK composta entidade + tempo | `desmatamento(id_municipio, ano_prodes)` |
 | Relação N:N (Exposição = célula de crédito × Definição) | tabela associativa com as duas chaves | `exposicao(…, definicao)` |
 | Domínio fechado (status, situação, unidade) | `CHECK` com a lista de valores, sem tabela | `status IN ('exposto', …)` |
 
 ### 2.2 Esquema relacional da prata (fonte normalizada)
 
+Todas as colunas que o ETL grava, na ordem do arquivo. Toda tabela da prata também tem
+`_arquivo` e `_lote` (linhagem), omitidas abaixo.
+
 ```text
-municipio          (id_municipio, nome_municipio, sigla_uf, id_municipio_bcb, eh_amazonia_legal)
+municipio          (id_municipio, nome_municipio, nome_municipio_norm, sigla_uf, id_municipio_bcb, eh_amazonia_legal)
 empreendimento     (id_empreendimento, finalidade, atividade, modalidade, produto, data_inicio, data_fim)
 categoria_emitente (id_categoria_emitente, descricao, porte, data_inicio, data_fim)
 instituicao        (cnpj_basico_if, nome_if, segmento_if, tipo_instituicao)
 fonte_recurso      (id_fonte_recurso, descricao, data_inicio, data_fim)
 programa           (id_programa, descricao, financiamento, data_inicio, data_fim)
 
-credito            (id_referencia_bacen, numero_ordem,
-                    ano_emissao, mes_emissao, data_emissao, valor_parcela_brl,
-                    id_municipio          → municipio,           -- nulo = sem complemento
+credito            (id_referencia_bacen, numero_ordem, ano_emissao,
+                    mes_emissao, data_emissao, sigla_uf,
                     id_empreendimento     → empreendimento,
                     id_categoria_emitente → categoria_emitente,
-                    cnpj_basico_if        → instituicao,
-                    id_fonte_recurso      → fonte_recurso,
                     id_programa           → programa,
+                    id_fonte_recurso      → fonte_recurso,
+                    id_tipo_seguro, id_instrumento_credito,
+                    cnpj_basico_if        → instituicao,
+                    valor_parcela_brl, data_inicio_plantio, data_fim_colheita,
+                    id_municipio          → municipio,           -- nulo = sem complemento
                     situacao_municipio, eh_termo_adesao_proagro, ano_prodes_emissao)
 
-desmatamento       (id_municipio → municipio, ano_prodes, area_total_km2, desmatado_acumulado_km2, incremento_km2)
-desmatamento_bioma (id_municipio → municipio, bioma, ano_prodes, area_total_km2, incremento_km2)
-mdcr               (sigla_uf, id_municipio, ano, mes, id_programa, id_fonte_recurso, atividade, valores…)
+desmatamento       (id_municipio → municipio, ano_prodes,
+                    area_total_km2, desmatado_acumulado_km2, incremento_km2, biomas_sem_incremento)
+desmatamento_bioma (id_municipio → municipio, bioma, ano_prodes,
+                    area_total_km2, desmatado_acumulado_km2, incremento_km2)
+mdcr               (sigla_uf, id_municipio, ano, mes, id_programa, id_subprograma, id_fonte_recurso, atividade,
+                    valor_custeio, valor_investimento, valor_comercializacao, valor_industrializacao, valor)
 ```
 
 | Tabela | Chave primária | Por que essa chave |
@@ -129,10 +137,10 @@ mdcr               (sigla_uf, id_municipio, ano, mes, id_programa, id_fonte_recu
 | `categoria_emitente` | <ins>id_categoria_emitente</ins> | código do BCB do porte do tomador |
 | `instituicao` | <ins>cnpj_basico_if</ins> | 8 primeiros dígitos do CNPJ: identificam o banco sem a filial |
 | `fonte_recurso`, `programa` | <ins>id_fonte_recurso</ins>, <ins>id_programa</ins> | códigos do BCB |
-| `credito` | <ins>id_referencia_bacen, numero_ordem</ins> | o contrato tem várias parcelas; só o par é único |
+| `credito` | <ins>id_referencia_bacen, numero_ordem, ano_emissao</ins> | o contrato tem várias parcelas; é a chave com que o ETL junta a operação ao complemento (município) e checa a unicidade. Nos dados atuais contrato + parcela já não repetem, e o ano entra porque o ETL usa as três colunas |
 | `desmatamento` | <ins>id_municipio, ano_prodes</ins> | uma medida por município e ciclo |
 | `desmatamento_bioma` | <ins>id_municipio, bioma, ano_prodes</ins> | um município pode estar em mais de um bioma |
-| `mdcr` | sem PK | é um total publicado pelo BCB, só usado para conciliar |
+| `mdcr` | <ins>sigla_uf, id_municipio, ano, mes, id_programa, id_subprograma, id_fonte_recurso, atividade</ins> | o ETL soma as linhas repetidas da fonte, então essa combinação fica única; sem FK, porque só serve para conciliar totais |
 
 **Integridade referencial conferida nos dados reais:** as 6 FKs de `credito` e as FKs de
 `desmatamento` têm **0 linhas órfãs** (toda FK aponta para uma linha que existe).
@@ -158,10 +166,22 @@ desmatamento_mun_ano (id_municipio → dim_municipio, ano_prodes, incremento_1, 
 credito_ref          (id_municipio → dim_municipio, ano, ano_prodes_ref, finalidade, porte, tipo_instituicao,
                       valor_nominal, valor_real_jul2024, parcelas, contratos, …)
 credito_mun_ano      (id_municipio → dim_municipio, ano, finalidade [nula = total], total_finalidades, valores…)
-                      UNIQUE (id_municipio, ano, finalidade)
+                      UNIQUE (id_municipio, ano, total_finalidades, finalidade)
 exposicao            (id_municipio → dim_municipio, ano, ano_prodes_ref, finalidade, porte, tipo_instituicao,
-                      definicao → definicao, medida, status)
+                      valor_nominal, valor_real_jul2024, parcelas, contratos,
+                      definicao → definicao, recente, medida, status)
+
+-- agregados gravados para o painel
+cobertura            (ano [nulo = período inteiro], dimensao, categoria, parcelas_9_ufs, …, cobertura_pct)
+                      UNIQUE (ano, dimensao, categoria)
+recortes             (definicao → definicao, ano [nulo = período inteiro], dimensao, categoria, valor_exposto, …)
+                      UNIQUE (definicao, ano, dimensao, categoria)
+sensibilidade        (definicao → definicao, limiar, unidade, valor_nominal, valor_exposto, exposto_pct)
+comparacao_cpi       (definicao → definicao, valor_real_jul2024, valor_exposto_real_jul2024, exposto_real_pct, …)
 ```
+
+Quando uma coluna da chave pode ser nula (o `ano` nulo quer dizer "2013–2023 inteiro"), a
+chave vira `UNIQUE` em vez de PK, porque PK não aceita nulo. É a mesma chave que o ETL checa.
 
 A ouro **desnormaliza de propósito**. Por exemplo, `credito_ref` já traz a finalidade e o porte
 como texto, e não como código. A ouro é só leitura: ninguém edita uma linha dela, e cada rodada
@@ -185,7 +205,14 @@ uma linha representa. Ele também diz em que camada a tabela fica. São duas par
 | `credito_mun_ano` | ouro | um município num ano (linha de total) ou num ano e finalidade |
 | `credito_ref` | ouro | município × ano × ciclo de referência × finalidade × porte × tipo de instituição |
 | `exposicao` | ouro | uma célula de `credito_ref` classificada por uma definição |
+| `cobertura` | ouro | um ano (ou o período) × um recorte de UF ou fonte |
+| `recortes` | ouro | uma definição × ano (ou período) × categoria de finalidade, porte ou instituição |
+| `sensibilidade` | ouro | uma definição com um limiar alternativo |
+| `comparacao_cpi` | ouro | uma definição no recorte 2020–2023 |
 | `fato_municipio_ano` | marts | um município, num ano, por uma definição |
+
+Os diagramas abaixo mostram as colunas principais; a lista completa está nos esquemas da
+seção 2 e em [`fisico.sql`](fisico.sql).
 
 ### 3.1 Prata: normalizada, grão da fonte
 
@@ -209,7 +236,7 @@ erDiagram
     credito {
         varchar id_referencia_bacen PK "contrato"
         varchar numero_ordem PK "parcela"
-        smallint ano_emissao
+        smallint ano_emissao PK
         tinyint mes_emissao
         varchar id_municipio FK "nulo = sem complemento"
         varchar id_empreendimento FK
@@ -259,8 +286,8 @@ erDiagram
     }
 ```
 
-`mdcr` (agregado oficial do BCB) fica fora do diagrama: não tem chave própria, porque é
-um total por UF × município × ano × mês × programa × subprograma × fonte × atividade, e só
+`mdcr` (agregado oficial do BCB) fica fora do diagrama porque não se liga às outras tabelas:
+a chave é UF × município × ano × mês × programa × subprograma × fonte × atividade, e ela só
 entra na conciliação de totais.
 
 ### 3.2 Ouro: base analítica
@@ -323,6 +350,7 @@ erDiagram
     exposicao {
         varchar id_municipio PK
         smallint ano PK
+        integer ano_prodes_ref PK
         varchar definicao PK
         varchar finalidade PK
         varchar porte PK
@@ -344,7 +372,8 @@ erDiagram
 - **`exposicao`** cruza cada célula com as 5 definições. `sem_dado` (sem Prodes) não é o
   mesmo que desmatamento zero.
 - As tabelas `cobertura`, `recortes`, `sensibilidade` e `comparacao_cpi` são agregações
-  dessas, gravadas para o painel.
+  dessas, gravadas para o painel. Estão no esquema da seção 2.4 e em `fisico.sql`, com as
+  chaves do ETL.
 
 ### 3.3 Marts: esquema estrela (consumo no painel e no Power BI)
 
@@ -417,15 +446,65 @@ Na rota Databricks a mesma ouro vira tabelas Delta no Unity Catalog; os tipos s�
 
 | Tabela | Linhas | Chave primária | Situação |
 |---|---:|---|---|
-| `prata.credito` | 2.514.059 | `id_referencia_bacen, numero_ordem` | sem duplicata; 0 FK órfã nas 6 FKs |
+| `prata.credito` | 2.514.059 | `id_referencia_bacen, numero_ordem, ano_emissao` | sem duplicata; 0 FK órfã nas 6 FKs |
 | `prata.municipio` | 809 | `id_municipio` | 9 UFs inteiras; 773 na Amazônia Legal |
 | `prata.desmatamento` | 12.120 | `id_municipio, ano_prodes` | ok |
 | `prata.desmatamento_bioma` | 14.115 | `id_municipio, bioma, ano_prodes` | ok |
-| `prata.mdcr` | 484.851 | — (agregado) | só conciliação |
+| `prata.mdcr` | 484.851 | 8 colunas (UF … atividade) | só conciliação |
 | `ouro.dim_municipio` | 773 | `id_municipio` | ok |
-| `ouro.credito_mun_ano` | 24.762 | `id_municipio, ano, finalidade` | 8.503 linhas de total (773 × 11) |
+| `ouro.desmatamento_mun_ano` | 11.595 | `id_municipio, ano_prodes` | ok |
+| `ouro.credito_mun_ano` | 24.762 | `id_municipio, ano, total_finalidades, finalidade` (UNIQUE) | 8.503 linhas de total (773 × 11) |
 | `ouro.credito_ref` | 87.406 | 6 colunas | ok |
 | `ouro.exposicao` | 437.030 | 7 colunas | `credito_ref` × 5 definições |
+| `ouro.cobertura` | 345 | `ano, dimensao, categoria` (UNIQUE) | ok |
+| `ouro.recortes` | 576 | `definicao, ano, dimensao, categoria` (UNIQUE) | ok |
+| `ouro.sensibilidade` | 26 | `definicao, limiar` | ok |
+| `ouro.comparacao_cpi` | 5 | `definicao` | ok |
 
 Situação do município nas parcelas da prata: 1.878.718 na Amazônia Legal, 173.559 fora e
 461.782 sem complemento (sem município identificável).
+
+---
+
+## 5. Como o modelo bate com o ETL
+
+O modelo não foi desenhado separado do pipeline: ele **descreve o que o ETL já grava**. Cada
+tabela do modelo é um arquivo Parquet de uma etapa, e cada chave é a que a própria etapa checa
+antes de gravar.
+
+| Camada | Quem grava | Onde o ETL declara a chave | Tabelas |
+|---|---|---|---|
+| Prata | [`etl/prata/prata.py`](../etl/prata/prata.py) | dicionário `TABELAS` (2º item de cada tabela), checado por `unico()` | 10 |
+| Ouro | [`etl/ouro/ouro.sql`](../etl/ouro/ouro.sql) + [`etl/ouro/ouro.py`](../etl/ouro/ouro.py) | dicionário `CONTRATO` (chave e política de nulos), checado por `checar_saida()` | 11 |
+| Marts | [`etl/ouro/marts.sql`](../etl/ouro/marts.sql) | views sobre a ouro (sem chave própria) | 4 schemas |
+
+```mermaid
+flowchart LR
+  E1[prata.py<br/>TABELAS] --> P[(data/prata/*.parquet)]
+  E2[ouro.py<br/>CONTRATO] --> O[(data/ouro/*.parquet)]
+  F[fisico.sql] --> V{validar_modelo.py}
+  E1 -. chaves .-> V
+  E2 -. chaves .-> V
+  P --> V
+  O --> V
+  V --> R[ok ou lista de diferenças]
+```
+
+**O que `validar_modelo.py` confere, nesta ordem** (qualquer diferença termina com erro):
+
+| # | Conferência | Pega, por exemplo |
+|---|---|---|
+| 1 | **Mesmas tabelas**: todo Parquet da prata e da ouro tem tabela no modelo, e vice-versa | o ETL passou a gravar uma saída nova e o modelo não foi atualizado |
+| 2 | **Mesmas colunas, ordem e tipos** que o Parquet | uma coluna renomeada no SQL ou um tipo que mudou de `DECIMAL` para `DOUBLE` |
+| 3 | **Mesma chave** que o ETL declara (lida do código, sem executar o ETL) | a PK do modelo com uma coluna a menos que a chave do `prata.py` |
+| 4 | **Dados reais** carregados no DDL: PK sem duplicata, FK sem órfã, `CHECK` respeitado | um status fora da lista ou um município que não existe na dimensão |
+
+**Ajustes feitos para alinhar com o ETL** (rodada de conferência):
+- `prata.credito`: a PK passou a ter `ano_emissao`, como a chave do `prata.py`.
+- `prata.mdcr`: ganhou a chave de 8 colunas que o ETL checa (antes estava sem PK).
+- `ouro.credito_mun_ano`: a `UNIQUE` passou a incluir `total_finalidades`, como no `CONTRATO`.
+- `ouro.cobertura`, `recortes`, `sensibilidade` e `comparacao_cpi`: entraram no modelo, porque o ETL as grava.
+- Diagramas: `exposicao` mostra `ano_prodes_ref` na chave, e os esquemas da seção 2 listam todas as colunas.
+
+Resultado: 21 tabelas, colunas e tipos idênticos aos Parquet, 21 chaves iguais às do ETL e
+nenhuma violação nos 3,6 milhões de linhas.
