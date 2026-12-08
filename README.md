@@ -14,6 +14,7 @@ Pela regra principal, **76,2% do valor analisável** (R$ 146,8 bi de R$ 192,6 bi
 | publicar o painel (dados na `data-view`, GitHub Actions) | `make rodada PUBLICAR=1` | [publicacao-painel.md](wiki-conhecimento/docs/etl/pipeline/publicacao-painel.md) |
 | rodar com um lote já baixado (sem custo no BigQuery) | `make rodada LOTE=data/insercao` | idem |
 | rodar **sem Google Cloud** (só sites oficiais) | `make rodada OFICIAL=1` | [fallback.md](wiki-conhecimento/docs/etl/pipeline/fallback.md) |
+| entender **cada etapa** (entrada, saída, checagens) | (só leitura) | [ETAPAS.md](ETAPAS.md) |
 | rodar **uma etapa só** | `make bronze`, `make prata`… | [tabela abaixo](#pipeline) |
 | ver os diagramas do projeto | (só leitura) | [diagramas/projeto.md](wiki-conhecimento/docs/diagramas/projeto.md) |
 | agendar todo dia às 02h no meu computador | Airflow no Docker: `make airflow-up` | [guia visual do Airflow](wiki-conhecimento/docs/etl/pipeline/airflow-guia-visual.md) |
