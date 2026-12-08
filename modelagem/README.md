@@ -1,12 +1,29 @@
 # Modelagem do banco de dados
 
-Três níveis, do mais abstrato ao que está gravado em disco:
+A modelagem vai do mais abstrato ao que está gravado em disco. Cada nível detalha o anterior:
 
-| Nível | Pergunta que responde | Onde está |
+```mermaid
+flowchart LR
+  C[1 Conceitual ER<br/>entidades e relações] --> R[2 Relacional<br/>tabelas, PK, FK, normalização]
+  R --> L[3 Lógico<br/>colunas, grão, camadas]
+  L --> F[4 Físico<br/>tipos, arquivos, DDL]
+```
+
+| Nível | Pergunta que responde | Para quem | Onde está |
+|---|---|---|---|
+| **Conceitual (ER)** | Que coisas do mundo real o estudo relaciona? | quem não é técnico | [seção 1](#1-modelo-conceitual-er) |
+| **Relacional** | Em que tabelas isso vira, e como elas se ligam por chaves? | quem vai consultar | [seção 2](#2-modelo-relacional) |
+| **Lógico** | Que colunas cada tabela tem, qual o grão, em que camada fica? | quem mantém o pipeline | [seção 3](#3-modelo-lógico) |
+| **Físico** | Como fica gravado: tipos, arquivos, partições, restrições? | quem roda e audita | [seção 4](#4-modelo-físico) e [`fisico.sql`](fisico.sql) |
+
+**Como ler os diagramas** (notação "pé de galinha" do Mermaid):
+
+| Símbolo | Lê-se | Exemplo |
 |---|---|---|
-| **Conceitual (ER)** | Que coisas do mundo real o estudo relaciona? | [seção 1](#1-modelo-conceitual-er) |
-| **Lógico** | Que tabelas, chaves e relações implementam isso? | [seção 2](#2-modelo-lógico) |
-| **Físico** | Como fica gravado: tipos, arquivos, partições, restrições? | [seção 3](#3-modelo-físico) e [`fisico.sql`](fisico.sql) |
+| `\|\|--o{` | um para zero ou muitos | um município recebe zero ou muitas operações |
+| `}o--\|\|` | muitos para exatamente um | muitas operações têm exatamente uma finalidade |
+| `PK` | chave primária: identifica a linha, nunca repete nem é nula | `id_municipio` |
+| `FK` | chave estrangeira: aponta para a PK de outra tabela | `credito.id_municipio` → `municipio` |
 
 O modelo físico é **conferido contra os dados reais**: `python -m modelagem.validar_modelo --dados data`
 cria as tabelas de `fisico.sql` e carrega os Parquet do pipeline. Se uma chave duplicar,
@@ -61,12 +78,116 @@ erDiagram
 
 ---
 
-## 2. Modelo lógico
+## 2. Modelo relacional
 
-Duas partes: a **prata**, normalizada (3ª forma normal, uma tabela por entidade, no grão da
-fonte), e a **ouro**, já desnormalizada para análise.
+O modelo relacional traduz as entidades do ER em **relações (tabelas)**. Cada linha é uma
+ocorrência, cada coluna é um atributo, a PK identifica a linha e a FK liga uma tabela a outra.
+Notação usada abaixo:
+- `→ tabela` é uma chave estrangeira.
+- Nos esquemas em texto, as colunas da chave primária vêm primeiro. Na tabela logo depois de cada esquema elas aparecem <ins>sublinhadas</ins>.
 
-### 2.1 Prata: normalizada, grão da fonte
+### 2.1 Do ER para tabelas: as regras aplicadas
+
+| Situação no ER | Regra de mapeamento | Como ficou |
+|---|---|---|
+| Entidade forte (Município, Instituição…) | vira uma tabela, com o identificador natural como PK | `municipio(id_municipio)`, `instituicao(cnpj_basico_if)` |
+| Relação 1:N (Município recebe Operações) | a PK do lado "1" vai como FK no lado "N" | `credito.id_municipio → municipio` |
+| Entidade dependente (Parcela dentro do Contrato) | PK composta: identificador do pai + número próprio | `credito(id_referencia_bacen, numero_ordem)` |
+| Atributo que se repete no tempo (desmatamento por ciclo) | tabela própria com PK composta entidade + tempo | `desmatamento(id_municipio, ano_prodes)` |
+| Relação N:N (Exposição = célula de crédito × Definição) | tabela associativa com as duas chaves | `exposicao(…, definicao)` |
+| Domínio fechado (status, situação, unidade) | `CHECK` com a lista de valores, sem tabela | `status IN ('exposto', …)` |
+
+### 2.2 Esquema relacional da prata (fonte normalizada)
+
+```text
+municipio          (id_municipio, nome_municipio, sigla_uf, id_municipio_bcb, eh_amazonia_legal)
+empreendimento     (id_empreendimento, finalidade, atividade, modalidade, produto, data_inicio, data_fim)
+categoria_emitente (id_categoria_emitente, descricao, porte, data_inicio, data_fim)
+instituicao        (cnpj_basico_if, nome_if, segmento_if, tipo_instituicao)
+fonte_recurso      (id_fonte_recurso, descricao, data_inicio, data_fim)
+programa           (id_programa, descricao, financiamento, data_inicio, data_fim)
+
+credito            (id_referencia_bacen, numero_ordem,
+                    ano_emissao, mes_emissao, data_emissao, valor_parcela_brl,
+                    id_municipio          → municipio,           -- nulo = sem complemento
+                    id_empreendimento     → empreendimento,
+                    id_categoria_emitente → categoria_emitente,
+                    cnpj_basico_if        → instituicao,
+                    id_fonte_recurso      → fonte_recurso,
+                    id_programa           → programa,
+                    situacao_municipio, eh_termo_adesao_proagro, ano_prodes_emissao)
+
+desmatamento       (id_municipio → municipio, ano_prodes, area_total_km2, desmatado_acumulado_km2, incremento_km2)
+desmatamento_bioma (id_municipio → municipio, bioma, ano_prodes, area_total_km2, incremento_km2)
+mdcr               (sigla_uf, id_municipio, ano, mes, id_programa, id_fonte_recurso, atividade, valores…)
+```
+
+| Tabela | Chave primária | Por que essa chave |
+|---|---|---|
+| `municipio` | <ins>id_municipio</ins> | código IBGE de 7 dígitos, único no país |
+| `empreendimento` | <ins>id_empreendimento</ins> | código do BCB que define finalidade, atividade e produto |
+| `categoria_emitente` | <ins>id_categoria_emitente</ins> | código do BCB do porte do tomador |
+| `instituicao` | <ins>cnpj_basico_if</ins> | 8 primeiros dígitos do CNPJ: identificam o banco sem a filial |
+| `fonte_recurso`, `programa` | <ins>id_fonte_recurso</ins>, <ins>id_programa</ins> | códigos do BCB |
+| `credito` | <ins>id_referencia_bacen, numero_ordem</ins> | o contrato tem várias parcelas; só o par é único |
+| `desmatamento` | <ins>id_municipio, ano_prodes</ins> | uma medida por município e ciclo |
+| `desmatamento_bioma` | <ins>id_municipio, bioma, ano_prodes</ins> | um município pode estar em mais de um bioma |
+| `mdcr` | sem PK | é um total publicado pelo BCB, só usado para conciliar |
+
+**Integridade referencial conferida nos dados reais:** as 6 FKs de `credito` e as FKs de
+`desmatamento` têm **0 linhas órfãs** (toda FK aponta para uma linha que existe).
+
+### 2.3 Normalização da prata (por que 3FN)
+
+| Forma normal | Regra | Como a prata atende |
+|---|---|---|
+| **1FN** | cada célula guarda um valor só, sem listas | datas, valores e códigos em colunas separadas; biomas em linhas, não em lista |
+| **2FN** | nenhuma coluna depende só de parte de uma PK composta | em `credito`, data, valor e códigos dependem da parcela inteira (contrato + número), não só do contrato |
+| **3FN** | nenhuma coluna depende de outra coluna que não é chave | a descrição da finalidade, o porte e o tipo de banco saem de `credito` e ficam nas tabelas de códigos; `credito` guarda só o código |
+
+Ganho prático: se o BCB corrigir o nome de uma finalidade, muda uma linha em `empreendimento`,
+e não 2,5 milhões de linhas em `credito`.
+
+### 2.4 Esquema relacional da ouro (base analítica)
+
+```text
+definicao            (definicao, janela_anos, unidade, bioma, limiar, recente, principal)
+ipca                 (ano, mes, ipca_pct, fator_jul2024)
+dim_municipio        (id_municipio, nome_municipio, sigla_uf, tem_prodes, tem_amazonia)
+desmatamento_mun_ano (id_municipio → dim_municipio, ano_prodes, incremento_1, incremento_3, …)
+credito_ref          (id_municipio → dim_municipio, ano, ano_prodes_ref, finalidade, porte, tipo_instituicao,
+                      valor_nominal, valor_real_jul2024, parcelas, contratos, …)
+credito_mun_ano      (id_municipio → dim_municipio, ano, finalidade [nula = total], total_finalidades, valores…)
+                      UNIQUE (id_municipio, ano, finalidade)
+exposicao            (id_municipio → dim_municipio, ano, ano_prodes_ref, finalidade, porte, tipo_instituicao,
+                      definicao → definicao, medida, status)
+```
+
+A ouro **desnormaliza de propósito**. Por exemplo, `credito_ref` já traz a finalidade e o porte
+como texto, e não como código. A ouro é só leitura: ninguém edita uma linha dela, e cada rodada
+grava tudo de novo a partir da prata. Assim, o risco de inconsistência que a 3FN evita não existe aqui, e o painel não
+precisa fazer junções.
+
+---
+
+## 3. Modelo lógico
+
+O modelo lógico detalha as colunas de cada tabela e o **grão** de cada uma, isto é, o que
+uma linha representa. Ele também diz em que camada a tabela fica. São duas partes: a
+**prata**, normalizada (3ª forma normal, uma tabela por entidade, no grão da fonte), e a
+**ouro**, já desnormalizada para análise.
+
+| Tabela | Camada | Grão (uma linha = …) |
+|---|---|---|
+| `credito` | prata | uma parcela de um contrato de crédito rural |
+| `desmatamento` | prata | um município num ciclo Prodes (agosto a julho) |
+| `desmatamento_bioma` | prata | um município, num bioma, num ciclo |
+| `credito_mun_ano` | ouro | um município num ano (linha de total) ou num ano e finalidade |
+| `credito_ref` | ouro | município × ano × ciclo de referência × finalidade × porte × tipo de instituição |
+| `exposicao` | ouro | uma célula de `credito_ref` classificada por uma definição |
+| `fato_municipio_ano` | marts | um município, num ano, por uma definição |
+
+### 3.1 Prata: normalizada, grão da fonte
 
 ```mermaid
 erDiagram
@@ -142,7 +263,7 @@ erDiagram
 um total por UF × município × ano × mês × programa × subprograma × fonte × atividade, e só
 entra na conciliação de totais.
 
-### 2.2 Ouro: base analítica
+### 3.2 Ouro: base analítica
 
 A ouro troca normalização por facilidade de análise: cada tabela já traz o que a pergunta
 precisa, sem junções no painel.
@@ -225,7 +346,7 @@ erDiagram
 - As tabelas `cobertura`, `recortes`, `sensibilidade` e `comparacao_cpi` são agregações
   dessas, gravadas para o painel.
 
-### 2.3 Marts: esquema estrela (consumo no painel e no Power BI)
+### 3.3 Marts: esquema estrela (consumo no painel e no Power BI)
 
 ```mermaid
 erDiagram
@@ -267,11 +388,11 @@ erDiagram
 
 ---
 
-## 3. Modelo físico
+## 4. Modelo físico
 
 O DDL completo, com tipos, PKs, FKs e `CHECK`s, está em [`fisico.sql`](fisico.sql).
 
-### 3.1 Armazenamento por camada
+### 4.1 Armazenamento por camada
 
 | Camada | Formato | Organização | Tamanho (rodada completa) |
 |---|---|---|---|
@@ -282,7 +403,7 @@ O DDL completo, com tipos, PKs, FKs e `CHECK`s, está em [`fisico.sql`](fisico.s
 
 Na rota Databricks a mesma ouro vira tabelas Delta no Unity Catalog; os tipos são os mesmos.
 
-### 3.2 Decisões físicas
+### 4.2 Decisões físicas
 
 - **Códigos como texto (`VARCHAR`)**: código IBGE, CNPJ e ids do BCB têm zeros à esquerda; como número, perderiam os zeros e as junções quebrariam.
 - **Dinheiro em `DECIMAL(18,2)`** na prata e `DECIMAL(38,2)` nas somas: sem erro de arredondamento de ponto flutuante. Percentuais ficam em `DOUBLE`.
@@ -292,7 +413,7 @@ Na rota Databricks a mesma ouro vira tabelas Delta no Unity Catalog; os tipos s�
 - **Sem índices manuais**: o DuckDB cria índice ART para PK e UNIQUE; o Parquet guarda min/max por bloco, que já filtram ano e município.
 - **Linhagem física**: `_arquivo` (de qual arquivo veio) e `_lote` (qual rodada) em toda linha da prata; snapshot do Iceberg na ouro.
 
-### 3.3 Volumes e chaves conferidos
+### 4.3 Volumes e chaves conferidos
 
 | Tabela | Linhas | Chave primária | Situação |
 |---|---:|---|---|
