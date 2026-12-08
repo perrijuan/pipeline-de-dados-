@@ -24,6 +24,7 @@ ouro/      → data/ouro       base município-ano, exposição, cobertura, reco
 | Docker | `Dockerfile`, `compose.yaml` | [docker.md](docker.md) | contêiner do Airflow, credencial só leitura, porta local |
 | Airflow | `dags/etl_diario.py` | [airflow.md](airflow.md) | DAG diária às 02h, com execução real e telas do painel |
 | Guia visual | (sem código) | [airflow-guia-visual.md](airflow-guia-visual.md) | Docker e Airflow em imagens: telas com marcações numeradas e execuções reais |
+| Guia visual Databricks | `databricks/` | [databricks-guia-visual.md](databricks-guia-visual.md) | o job no navegador, sem CLI: Run now, seis tarefas, conferência e catálogo, com a execução real de 07/12 |
 
 ## Como rodar (Fedora)
 

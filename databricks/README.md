@@ -20,7 +20,11 @@ Os analistas podem alterar e usar estes notebooks à vontade. A única regra é 
 
 Tudo fica salvo em Delta no Unity Catalog, no schema `workspace.ps_impacta`. Os arquivos brutos ficam no Volume `/Volumes/workspace/ps_impacta/insercao`.
 
-## Guia rápido para analistas
+## Guia visual (sem terminal)
+
+Prefere o navegador ao CLI? O [guia visual do Databricks](../wiki-conhecimento/docs/etl/pipeline/databricks-guia-visual.md) mostra, tela por tela e com marcações numeradas, como achar o job, clicar em Run now, acompanhar as seis tarefas, ler a conferência e ver as tabelas no catálogo (execução real de 07/12/2026, 7 min, todas `Succeeded`).
+
+## Guia rápido para analistas (CLI)
 
 > **Credenciais**: cada analista usa as próprias. Nenhuma credencial vem no repositório nem é compartilhada. No Colab, o login do Google é o da sua conta (o notebook pede ao rodar), e você cadastra em Secrets (ícone de chave) o `GOOGLE_CLOUD_PROJECT`, com o seu projeto do Google Cloud, e o `DATABRICKS_TOKEN`, um token pessoal gerado em Settings, Developer, Access tokens no seu workspace. Sem elas, o notebook não baixa nem envia os dados.
 
