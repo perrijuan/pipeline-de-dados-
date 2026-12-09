@@ -1,7 +1,7 @@
 # data-view — Camada de visualização (painel com mapa)
 
 Branch do **painel público com mapa** da trilha de Engenharia. Consome a base município × ano gerada na branch `data-etl-elt` e mostra a exposição do crédito rural ao desmatamento recente na Amazônia Legal.
-Planejamento fica em `planejamento` e o código do pipeline em `data-etl-elt`. Os papéis dos agentes e as propostas de automação ficam no [IDEAS.md da `main`](https://github.com/perrijuan/pipeline-de-dados-/blob/main/IDEAS.md).
+Planejamento fica em `planejamento` e o código do pipeline em `data-etl-elt`. Os papéis dos agentes e as propostas de automação ficam no [IDEAS.md da `main`](https://github.com/perrijuan/ps-impacta-trilha-engenharia/blob/main/IDEAS.md).
 
 ## O que o painel deve mostrar
 

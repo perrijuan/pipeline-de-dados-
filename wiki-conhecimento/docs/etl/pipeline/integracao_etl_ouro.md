@@ -1,4 +1,4 @@
-> **Atualização de 04/12/2026:** `etl/ouro/`, `automacao/`, `Makefile` e `requirements.txt` já estão na [`data-etl-elt`](https://github.com/perrijuan/pipeline-de-dados-/tree/data-etl-elt) (commit 118c08a). O que resta é juntar as branches na `main` e organizar `notebooks/` e `docs/`, que ficam com quem faz o merge. Os testes ficam em `testes/` ([testes.md](testes.md)): `make test` cobre inserção, bronze, prata e ouro.
+> **Atualização de 04/12/2026:** `etl/ouro/`, `automacao/`, `Makefile` e `requirements.txt` já estão na [`data-etl-elt`](https://github.com/perrijuan/ps-impacta-trilha-engenharia/tree/data-etl-elt) (commit 118c08a). O que resta é juntar as branches na `main` e organizar `notebooks/` e `docs/`, que ficam com quem faz o merge. Os testes ficam em `testes/` ([testes.md](testes.md)): `make test` cobre inserção, bronze, prata e ouro.
 
 # Integração da camada ouro | PS Impacta
 

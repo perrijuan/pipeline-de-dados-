@@ -1,4 +1,4 @@
-> Código na branch [`data-etl-elt`](https://github.com/perrijuan/pipeline-de-dados-/tree/data-etl-elt/ouro), pasta `etl/ouro/` (`ouro.py`, `ouro.sql`, `checagens.sql`, `conferir.py`, `grafico.py`, `ipca_sgs_433.json`). Esta página é o README da camada, movido para a wiki. Publicada em 04/12/2026.
+> Código na branch [`data-etl-elt`](https://github.com/perrijuan/ps-impacta-trilha-engenharia/tree/data-etl-elt/ouro), pasta `etl/ouro/` (`ouro.py`, `ouro.sql`, `checagens.sql`, `conferir.py`, `grafico.py`, `ipca_sgs_433.json`). Esta página é o README da camada, movido para a wiki. Publicada em 04/12/2026.
 
 # Camada ouro | PS Impacta
 

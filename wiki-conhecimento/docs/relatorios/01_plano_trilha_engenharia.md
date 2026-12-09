@@ -1,6 +1,6 @@
 # Trilha escolhida: Engenharia (painel publicado com mapa)
 
-Produto: painel público com mapa + repositório auditável (github.com/perrijuan/impacta---pipeline-de-dados-).
+Produto: painel público com mapa + repositório auditável (github.com/perrijuan/ps-impacta-trilha-engenharia).
 Fluxo: Sicor → Prodes → IBGE → base município-ano da Amazônia Legal (2013–2023) → duas definições de exposição → painel.
 Prazo assumido: e-mail da trilha em 01/12 → prazo final 09/12 (8 dias). Entregas diárias até 08/12 (um dia antes). Ajustar se a data do e-mail for outra.
 

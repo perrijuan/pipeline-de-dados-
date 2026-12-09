@@ -26,4 +26,4 @@ O canal usa Fedora no WSL. O Hermes recebe os relatos de progresso e bloqueios. 
 
 Essas ideias ficam registradas para avaliação do candidato. Atualize a tabela ao adicionar um agente ou mudar seu papel. Para uma nova ideia, registre o objetivo, o que a aciona, o resultado esperado e como conferir a entrega.
 
-O [histórico da documentação anterior](https://github.com/perrijuan/pipeline-de-dados-/tree/archive-agent-ai-and-eng-ai) preserva os rascunhos de prompts e automações.
+O [histórico da documentação anterior](https://github.com/perrijuan/ps-impacta-trilha-engenharia/tree/archive-agent-ai-and-eng-ai) preserva os rascunhos de prompts e automações.

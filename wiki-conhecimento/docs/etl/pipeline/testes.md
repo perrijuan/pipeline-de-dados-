@@ -1,4 +1,4 @@
-> Documentação da pasta [`testes/`](https://github.com/perrijuan/pipeline-de-dados-/tree/data-etl-elt/testes) da branch `data-etl-elt`. Atualizado em 04/12/2026.
+> Documentação da pasta [`testes/`](https://github.com/perrijuan/ps-impacta-trilha-engenharia/tree/data-etl-elt/testes) da branch `data-etl-elt`. Atualizado em 04/12/2026.
 
 # Testes do pipeline (pytest)
 

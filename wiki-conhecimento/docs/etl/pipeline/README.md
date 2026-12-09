@@ -1,4 +1,4 @@
-> Documentação da branch [`data-etl-elt`](https://github.com/perrijuan/pipeline-de-dados-/tree/data-etl-elt), mantida nesta wiki. Na `data-etl-elt` ficam só as pastas com código; os caminhos e comandos abaixo valem dentro dessa branch. Atualizado em 04/12/2026.
+> Documentação da branch [`data-etl-elt`](https://github.com/perrijuan/ps-impacta-trilha-engenharia/tree/data-etl-elt), mantida nesta wiki. Na `data-etl-elt` ficam só as pastas com código; os caminhos e comandos abaixo valem dentro dessa branch. Atualizado em 04/12/2026.
 
 # Pipeline de dados: inserção → bronze → prata → ouro
 

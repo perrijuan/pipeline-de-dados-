@@ -390,8 +390,8 @@ Ainda não automatizado: a atualização agendada da documentação e o RAG sobr
 Fedora ou Linux, Python 3.12 a 3.15, Git e GNU Make:
 
 ```bash
-git clone https://github.com/perrijuan/pipeline-de-dados-.git
-cd pipeline-de-dados-
+git clone https://github.com/perrijuan/ps-impacta-trilha-engenharia.git
+cd ps-impacta-trilha-engenharia
 make install     # cria .venv e instala requirements.txt
 make rodada      # tudo, da coleta ao Power BI (ou: make run, só até a conferência)
 make test        # pytest em testes/
