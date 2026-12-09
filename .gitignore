@@ -56,3 +56,6 @@ powerbi/**/.pbi/cache.abf
 
 # pacote do painel montado por automacao/montar_painel.py
 build/
+
+# gráficos intermediários gerados por automacao/gerar_apresentacao.py
+assets/apresentacao/

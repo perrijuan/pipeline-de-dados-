@@ -38,6 +38,7 @@ Os dois são públicos, mostram os mesmos números e leem a mesma estrela de dad
 | ver o painel publicado | [principal](https://1e749734-f8cf-49fe-bdbc-ad0adf9467a8.plotly.app) e [rota Databricks](https://55a02199-1295-4b54-8dd8-14b48331e5f2.plotly.app) | [painéis publicados](#painéis-publicados) |
 | abrir no Power BI | `powerbi/PS Impacta.pbip` | [powerbi/README.md](powerbi/README.md) |
 | consultar por SQL | `data/ouro/marts.duckdb` (DuckDB) | [marts.md](wiki-conhecimento/docs/etl/pipeline/marts.md) |
+| regenerar a apresentação final | `python automacao/gerar_apresentacao.py` | [apresentacao.pdf](apresentacao.pdf) |
 
 ## Pipeline
 
@@ -345,7 +346,7 @@ A pasta [`wiki-conhecimento/`](wiki-conhecimento/README.md) é a memória do pro
 | Resumo para consulta rápida | [resumo-wiki.md](wiki-conhecimento/docs/etl/resumo-wiki.md), [contexto-wiki.md](wiki-conhecimento/docs/etl/contexto-wiki.md) | números de cobertura, perfil do crédito e regras de interpretação, gerados pelo pipeline |
 | Pesquisa e literatura | [02_base_conhecimento_pesquisa.md](wiki-conhecimento/docs/relatorios/02_base_conhecimento_pesquisa.md), [referências de pipeline automatizado](wiki-conhecimento/docs/referencias/pipeline-automatizado.md) | literatura, regulatório, comparação com a CPI (36%), glossário e perguntas da arguição |
 | Fontes e dados | [03](wiki-conhecimento/docs/relatorios/03_estrutura_datasets.md), [04](wiki-conhecimento/docs/relatorios/04_guia_das_bases.md), [07](wiki-conhecimento/docs/relatorios/07_fontes_cobertura_decisoes.md) | estrutura, grão e cobertura de Sicor, Prodes, IBGE e Estban, e as decisões ao juntar as bases |
-| Resultados | [08_resultados_ouro.md](wiki-conhecimento/docs/relatorios/08_resultados_ouro.md) | as seis respostas do case, com denominadores |
+| Resultados e pesquisa do case | [08_resultados_ouro.md](wiki-conhecimento/docs/relatorios/08_resultados_ouro.md), [09_pesquisa_profunda_case.md](wiki-conhecimento/docs/relatorios/09_pesquisa_profunda_case.md) | as seis respostas do case, com denominadores, fontes primárias, comparação CPI e roteiro de arguição |
 | Como o pipeline funciona | [docs/etl/pipeline/](wiki-conhecimento/docs/etl/pipeline/README.md) | inserção, camadas, marts, testes, Docker, rodada, Airflow e Databricks, com os dois guias visuais |
 | Planejamento | [calendário](wiki-conhecimento/docs/calendario_tarefas.md), [relatório de atividades](wiki-conhecimento/docs/relatorios/00_relatorio_de_atividades.md) | o que foi feito e o que falta |
 
