@@ -80,6 +80,27 @@ Parte do trabalho exigiu sites sem API utilizável ou páginas que só abrem com
 
 **Controles.** Senhas e códigos de verificação não passam pelo texto do agente. Quando um site pede login, CAPTCHA ou passkey, o candidato assume a aba. O conteúdo das páginas é tratado como dado: instruções embutidas em sites não são seguidas. Publicar, enviar e renomear exigem a aprovação do candidato.
 
+### Como a automação do navegador funciona
+
+A automação de navegador permite que o agente opere um site da mesma forma que uma pessoa: abrir um endereço, ler a página, clicar, preencher campos e conferir o resultado. O agente não enxerga a tela como imagem em primeiro lugar. Ele lê a árvore de acessibilidade da página, que lista cada botão, campo e link com seu papel e seu nome, e escolhe o alvo por esse nome. A captura de tela é usada apenas quando a página não expõe essa estrutura ou quando é preciso confirmar algo visual. O ciclo de trabalho segue a técnica ReAct: observar a página, executar uma ação, observar de novo e decidir o próximo passo.[11]
+
+O comando chega ao navegador pelo Chrome DevTools Protocol (CDP), a interface que o Chrome oferece para controle externo.[10] Por isso as ações são eventos reais de mouse e teclado, e o site recebe a mesma interação que receberia de uma pessoa.
+
+### Ego Lite, o navegador de reserva
+
+O Ego Lite é um navegador instalado no Windows do candidato, compatível com o CDP e controlado pela linha de comando `ego-browser`. A regra do projeto define o navegador do OpenBot como primeira opção e o Ego Lite como reserva, usado quando o primeiro falha ou não alcança o site.
+
+| Aspecto | Como funciona no Ego Lite |
+| --- | --- |
+| Execução | O agente escreve um roteiro em JavaScript, executado em Node.js pelo comando `ego-browser nodejs`. No PowerShell, o roteiro fica em um arquivo `.mjs` próprio, para evitar que o terminal altere aspas e acentos. |
+| Espaço de tarefa | Cada objetivo recebe um espaço de tarefa (TaskSpace) com abas próprias, identificadas por rótulos permanentes (`p1`, `p2`). Abas e logins persistem entre execuções, o que permite retomar o trabalho no mesmo ponto. |
+| Leitura da página | O agente usa um retrato semântico da página e seletores por papel e nome. Antes de agir sobre um alvo desconhecido, ele lê a página. Depois de agir, aguarda um sinal observável, como mudança de endereço ou surgimento de um elemento, em vez de esperar um tempo fixo. |
+| Cursor visível | Cada clique mostra um cursor do agente na tela, com uma legenda curta da ação. O candidato acompanha o que está sendo feito. |
+| Passagem de controle | Quando o site exige login, CAPTCHA, verificação em duas etapas ou outro passo manual, o agente devolve o controle da aba ao candidato e encerra a rodada. Depois da confirmação, retoma no mesmo espaço. O agente não tenta adivinhar credenciais nem contornar a verificação. |
+| Limites | Perfis do navegador só são escolhidos a pedido do candidato. Limpar cookies ou armazenamento exige leitura prévia das orientações da ferramenta, porque pode afetar o perfil inteiro. |
+
+**Diferença entre os dois navegadores.** O navegador do OpenBot é operado por ferramentas próprias do agente, com abas privadas que persistem entre sessões. O Ego Lite é operado por roteiros executados na linha de comando, na própria máquina do candidato. As regras de controle são as mesmas nos dois: login feito pelo candidato, conteúdo da página tratado como dado e ações públicas apenas com aprovação.
+
 ## Técnicas de IA usadas, uma a uma
 
 | Técnica | O que é, em poucas palavras | Onde entrou no projeto | Controle |
