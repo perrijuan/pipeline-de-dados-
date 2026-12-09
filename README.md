@@ -10,6 +10,11 @@ Pela regra principal, **76,2% do valor analisável** (R$ 146,8 bi de R$ 192,6 bi
 
 Não dá para saber se o crédito foi o motivo do desmatamento: a análise mostra onde o crédito chegou e onde houve desmatamento, não por que ele aconteceu. Ela também não identifica quem desmatou (o cruzamento é por município), não cobre todo o crédito rural (43,8% da MDCR), não separa desmatamento legal de ilegal e não equivale aos 36% da CPI. Texto completo em [LIMITACOES.md](LIMITACOES.md).
 
+## Dicionário de dados e uso de IA
+
+- [DICIONARIO.md](DICIONARIO.md): origem (base e campo bruto), definição e regra de cada variável da base analítica.
+- [USO_DE_IA.md](USO_DE_IA.md): ferramentas, etapas, o que foi aceito, o que foi corrigido e um exemplo concreto de erro.
+
 ## Painéis publicados
 
 Os dois são públicos, mostram os mesmos números e leem a mesma estrela de dados; só a rota que os alimenta muda.

@@ -136,6 +136,44 @@ As questões mínimas de verificação do futuro assistente de estudo são estas
 | Qual universo o complemento municipal do Sicor cobre? | Explicar a definição de crédito rural público do BCB e apontar a seção do catálogo.[7] |
 | Qual é a parcela exposta estimada pelo projeto? | Citar o resultado reproduzível da ouro (76,2% pela regra principal, 2013–2023), a definição usada e a cobertura de 43,8% do valor da MDCR, sem tratar a medida como causal. |
 
+## Resumo do uso de IA, nos termos do case
+
+### Ferramentas e etapas
+
+| Etapa | Ferramenta | O que a IA fez | Quem conferiu e como |
+|---|---|---|---|
+| Pesquisa de literatura e fontes | Agentes do OpenBot (Claude), Gemini, NotebookLM | Localizou as referências do enunciado, os links primários e os números da CPI | Links primários abertos e valores citados (36%, R$ 205,6 bi de R$ 567,7 bi) conferidos contra os relatórios da CPI |
+| Exploração das bases | Agentes do OpenBot na linha de comando | Leu os catálogos do BCB, do INPE e do IBGE e mediu a cobertura do complemento do Sicor | Contagens refeitas por consulta SQL e publicadas em `FONTES_COBERTURA_DECISOES.md` |
+| Código do pipeline | Agentes do OpenBot (Claude) | Escreveu inserção, bronze, prata, ouro, conciliação, testes, Makefile, Docker e DAG | Seis checagens na ouro, 25 testes, conciliação com a MDCR e rodada em clone limpo |
+| Painel | Agentes do OpenBot | Montou o painel em Dash e a publicação automática | Totais do painel comparados com a ouro |
+| Apresentação e e-mail de entrega | Agentes do OpenBot e Canva | Diagramou os slides e redigiu o rascunho do e-mail | O candidato revisou o texto e decidiu o envio |
+| Orquestração dos agentes | Hermes | Distribuiu as tarefas e registrou o progresso | O candidato aprovou commits, publicações e envios |
+
+### O que foi aceito sem alteração
+
+- A estrutura em camadas bronze, prata e ouro e os formatos Delta Lake, Parquet e Iceberg, depois de rodarem do zero em um clone limpo sem falha.
+- As tabelas de códigos do Sicor usadas como de-para (empreendimento, categoria do emitente e segmento da instituição), que vêm do próprio BCB.
+- Os valores da rodada de validação de 07/12/2026 (R$ 192,6 bi, 76,19% expostos e 43,78% de cobertura da MDCR), porque repetiram os da rodada anterior.
+- A diagramação e as fotos da apresentação (Wikimedia Commons, licença livre), com os créditos no último slide.
+
+### O que foi corrigido
+
+| O que a IA entregou | Problema | Como foi identificado | Correção |
+|---|---|---|---|
+| Universo com todo o crédito rural | O complemento com município só cobre crédito com recurso público ou Proagro | Leitura do catálogo do BCB | Universo delimitado e cobertura medida contra a MDCR |
+| Slide 14: "o resultado vai de 28% a 97%" | O mínimo da tabela de sensibilidade é 11,6% | Recálculo dos números do slide contra a tabela `sensibilidade` da ouro | Texto trocado para "de 12% a 97%" |
+| Edição do PDF da apresentação | A edição apagou a linha "Nenhum corte é padrão oficial." | Comparação visual da página antes e depois | Linha recolocada na posição original |
+| Rascunho do e-mail de entrega | Trazia o resultado principal e um parágrafo de engenharia | Revisão do candidato | E-mail reduzido aos links |
+| Dicionário de dados | Definia as colunas, mas não dizia de qual base e campo cada uma vem | Conferência contra a lista de entregáveis do case | Criado o [DICIONARIO.md](DICIONARIO.md), com origem e regra de cada variável |
+
+### Exemplo concreto de erro
+
+O mapeamento inicial sugeriu medir a exposição sobre todo o crédito rural do Sicor. A conferência do catálogo do BCB mostrou que o arquivo de operações traz só a UF, e que o município vem de um complemento que cobre apenas operações com recurso público ou amparadas pelo Proagro. Se a sugestão fosse aceita, a parcela exposta seria apresentada como válida para todo o crédito rural, quando a base com município cobre 43,8% do valor da MDCR. A correção foi delimitar o universo ao crédito com município identificado, medir a perda do cruzamento na tabela `cobertura` e conciliar o resultado com a MDCR.
+
+### Divergência mantida e explicada
+
+O painel publicado pela rota GitHub mostra R$ 192,8 bi e os slides, gerados pela rota Databricks, mostram R$ 192,6 bi. A diferença é de 0,08% e vem das rodadas de cada rota. A IA apontou a divergência, e a decisão foi mantê-la documentada em vez de forçar os números a coincidirem.
+
 ## Registro de revisão humana
 
 - **Material aproveitado.** A divisão do estudo por fontes e a estrutura de planejamento foram usadas na base do Notion. A importação manteve as sinalizações de itens a conferir e converteu os blocos de estudo em tarefas marcáveis. A comunicação do calendário no Slack passou pela aprovação do candidato.
