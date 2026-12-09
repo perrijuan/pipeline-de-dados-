@@ -352,6 +352,15 @@ A pasta [`wiki-conhecimento/`](wiki-conhecimento/README.md) é a memória do pro
 
 Como a wiki vira contexto para os agentes, o loop de julgamento e o que cada agente entregou estão na [wiki dos agentes](wiki-conhecimento/docs/agentes/README.md).
 
+### Wiki do GitHub
+
+Além da pasta `wiki-conhecimento/`, o repositório tem uma [wiki do GitHub](https://github.com/perrijuan/ps-impacta-trilha-engenharia/wiki), pensada como porta de entrada para quem avalia o projeto e prefere ler no navegador, sem percorrer as pastas.
+
+- **Página inicial (Home):** resume o projeto, traz o resultado principal (R$ 192,6 bi analisáveis, 76,2% expostos pela regra A-área), os links dos dois painéis publicados, as três formas de executar e o índice das demais páginas.
+- **Demais páginas:** são cópias dos arquivos de `wiki-conhecimento/` e da raiz do repositório (uso de IA, agentes, relatórios de 00 a 08, coleta, ETL, painel e pipeline automatizado), organizadas por tema.
+- **Fonte de verdade:** a wiki não é editada à mão. A versão de referência é sempre a da branch `main`; quando um arquivo muda lá, a página correspondente deve ser regenerada.
+- **Como foi criada:** o GitHub só gera o repositório da wiki (`ps-impacta-trilha-engenharia.wiki.git`) depois da primeira página, criada pela tela. As páginas seguintes são enviadas por esse repositório, em commits novos, sem force.
+
 Fora do GitHub, o Notion organiza leitura e calendário, o Slack (canal ps impacta) registra pedidos e decisões, e o NotebookLM é o espaço de estudo das fontes. A regra é a mesma em todos: cada afirmação aponta para a fonte, e o que não foi confirmado em fonte primária fica marcado como **não verificado**.
 
 ## Agentes
