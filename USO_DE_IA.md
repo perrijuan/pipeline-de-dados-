@@ -26,6 +26,33 @@ Cada perfil tem um objetivo, entradas, ferramentas e uma entrega esperada. No PS
 
 A supervisão geral do time cabe ao perfil `hermes agent`. As evidências de trabalho documentado estão no [relatório de atividades](wiki-conhecimento/docs/relatorios/00_relatorio_de_atividades.md), no [plano de Engenharia](wiki-conhecimento/docs/relatorios/01_plano_trilha_engenharia.md), na [base de pesquisa](wiki-conhecimento/docs/relatorios/02_base_conhecimento_pesquisa.md) e no [guia das bases](wiki-conhecimento/docs/relatorios/04_guia_das_bases.md).
 
+## Personas de cada agente
+
+Cada agente do OpenBot opera com uma persona fixa, definida no próprio perfil. A persona é composta por um nome, um título que declara o papel, uma instrução permanente que descreve a responsabilidade e o modo de trabalho, e um conjunto de limites. Essa instrução é enviada ao modelo em todas as tarefas, como mensagem de sistema, antes do pedido do candidato. A documentação da Anthropic descreve essa prática como atribuição de papel pela mensagem de sistema e indica que ela melhora a precisão e mantém o tom e o foco da resposta.[12] As referências de arquitetura de agentes recomendam o mesmo desenho: instruções e ferramentas próprias por papel.[1][2]
+
+| Agente | Persona (título do perfil) | Instrução permanente, em resumo |
+| --- | --- | --- |
+| Data Analyst | Analista de dados | Responde perguntas de dados com o gráfico e a consulta utilizados e aponta o que nos dados pode alterar a resposta. Lidera o canal PS Impacta. |
+| internet - search | Pesquisa na internet | Pesquisa questões técnicas, compara fontes e resume documentação, sempre com o link da fonte. |
+| ml engineer | Engenheiro de ML | Revisa pipelines e investiga falhas de integração. No projeto, escreveu e mantém o pipeline e os workflows. |
+| dataagro | CTO do projeto DataAgro | Define arquitetura, plano técnico e prioridades, e documenta decisões, riscos e critérios de aceite. |
+| dataagro ps impacta e dados agro ps impacta | Executor de dados; Dados, qualidade e reprodutibilidade | Executam tarefas de engenharia e análise do case sob pedido direto. O segundo substituiu o primeiro e valida coleta, transformação e conciliação com a MDCR. |
+| github e gitlab | Repositórios e CI no GitHub e GitLab | Cuida dos repositórios, dos workflows e das publicações, confere o resultado e usa os conectores da plataforma antes do navegador. |
+| Change Reviewer | Bugs que vão quebrar, com gatilho e correção | Examina cada mudança antes da publicação e aponta, para cada defeito, o gatilho, a consequência e a menor correção. |
+| Research Desk | Respostas com fonte e data, separando fato de inferência | Responde perguntas de pesquisa com afirmações datadas e citadas e separa o que está comprovado do que é inferido. |
+| revisor microcrédito e agro | Validação de temas do PS Impacta | Revisor independente de crédito rural e agricultura familiar. Confere a aderência das escolhas ao enunciado do case. |
+| analytics e power bi | Analytics e relatórios Power BI | Cria e valida relatórios no Power BI a partir do estado atual do repositório. |
+| wsl linux | Suporte WSL e Windows | Resolve rede, caminhos e permissões entre o Windows e o Linux do WSL e reproduz testes no Fedora. |
+| jupyter lab wsl | JupyterLab no WSL | Opera o JupyterLab e os notebooks do projeto. |
+| Slack Orchestrator | Responde no Slack e aciona o time | Recebe os pedidos do Slack e publica comunicações aprovadas pelo candidato. |
+| hermes agent | Gestor do time | Recebe progresso, bloqueios e entregas de todos os agentes e redistribui o trabalho. |
+
+**Regras comuns a todas as personas.** Respostas em português, curtas e objetivas. Economia de recursos: cada agente executa a própria tarefa, sem sessões filhas nem delegação paralela. Ações externas, como publicar, enviar mensagem, renomear ou pagar, dependem da aprovação do candidato. Fatos não conferidos são marcados como não verificados.
+
+**Por que usar personas.** A persona restringe o escopo de cada agente e reduz respostas fora do papel. Ela também torna a revisão cruzada efetiva: o agente revisor recebe instrução para procurar defeitos, e não para concordar com o autor. Por fim, a persona facilita a auditoria, porque cada entrega registrada no canal tem um responsável identificável.
+
+**Controles.** As personas são editadas apenas pelo candidato, no perfil de cada agente. A persona não amplia permissões: senhas, publicações e envios seguem as mesmas regras de aprovação para todos os agentes.
+
 ## Uso de IA na linha de comando (CLI)
 
 Os agentes trabalharam em terminais, e não só em chat. Cada perfil do OpenBot roda sobre um agente de linha de comando, como o Claude Code. Esse agente lê arquivos, executa comandos e mostra a saída de cada comando no canal.[9] O ambiente padrão é o Fedora no WSL (distro `FedoraPantheon`), chamado do Windows com `wsl.exe -d FedoraPantheon`. Ali ficam também as CLIs `claude`, `hermes` (agente gestor do time) e `databricks`.
@@ -58,6 +85,7 @@ Parte do trabalho exigiu sites sem API utilizável ou páginas que só abrem com
 | Técnica | O que é, em poucas palavras | Onde entrou no projeto | Controle |
 | --- | --- | --- | --- |
 | Agentes por papel | Cada bot tem objetivo, ferramentas e entrega definidos.[1][2] | Análise, pesquisa, engenharia, revisão, GitHub e Slack, cada um com seu perfil. | Um líder distribui as tarefas no canal, e o candidato decide. |
+| Persona por agente | Uma instrução de sistema fixa dá a cada agente nome, papel, modo de trabalho e limites.[12] | Os perfis listados na seção "Personas de cada agente". | Só o candidato edita as personas, e elas não ampliam permissões. |
 | Raciocínio com ferramentas (ReAct) | O modelo alterna pensar e agir: roda um comando, lê o resultado e decide o próximo passo.[11] | Comandos na CLI, consultas ao GitHub e ao Databricks, navegador. | A saída real de cada comando fica no registro. Nada é dado como pronto sem conferência. |
 | Automação de navegador | Agente clica e digita em páginas reais via CDP.[10] | GitHub (renomeação e About), Plotly, NotebookLM e fontes. | Login feito pelo candidato. Ações públicas só com aprovação. |
 | Busca com citação de fonte primária | Toda afirmação central aponta o documento original.[5] | Nota, comparação com a CPI, catálogo do Sicor e Prodes. | Revisão independente do Research Desk. Itens não conferidos ficam marcados. |
@@ -113,3 +141,4 @@ As questões mínimas de verificação do futuro assistente de estudo são estas
 [9] https://docs.anthropic.com/en/docs/claude-code/overview — Anthropic. Claude Code overview
 [10] https://chromedevtools.github.io/devtools-protocol/ — Google. Chrome DevTools Protocol
 [11] https://arxiv.org/abs/2210.03629 — Yao et al. ReAct: Synergizing Reasoning and Acting in Language Models (2022)
+[12] https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/system-prompts — Anthropic. Giving Claude a role with a system prompt
