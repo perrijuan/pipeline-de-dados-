@@ -13,7 +13,7 @@ Não dá para saber se o crédito foi o motivo do desmatamento: a análise mostr
 ## Dicionário de dados e uso de IA
 
 - [DICIONARIO.md](DICIONARIO.md): origem (base e campo bruto), definição e regra de cada variável da base analítica.
-- [MODELAGEM.md](MODELAGEM.md): modelagem do data lake (camadas e formatos) e do banco (tabelas, chaves e relações da prata e da ouro), em diagramas.
+- [MODELAGEM.md](MODELAGEM.md): modelagem do data lake (camadas e formatos) e do banco (tabelas, chaves e relações da prata e da ouro), em diagramas; os quatro níveis do banco, com DDL e validador, estão em [modelagem/](modelagem/README.md).
 - [USO_DE_IA.md](USO_DE_IA.md): ferramentas, etapas, o que foi aceito, o que foi corrigido e um exemplo concreto de erro.
 
 ## Painéis publicados

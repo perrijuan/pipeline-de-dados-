@@ -2,6 +2,8 @@
 
 Este documento mostra como os dados estão organizados: as camadas do data lake, as tabelas de cada camada e as chaves que ligam umas às outras. As definições de cada coluna estão no [DICIONARIO.md](DICIONARIO.md). Tudo aqui foi tirado do código: `etl/bronze/bronze.py` (`FONTES`), `etl/prata/prata.py` (`TABELAS`), `etl/ouro/ouro.py` (`SAIDAS` e `CONTRATO`) e `etl/ouro/marts.sql`.
 
+Este arquivo é a visão geral, em uma página. A modelagem detalhada do banco, nos quatro níveis (conceitual, relacional, lógico e físico), com o DDL em [`modelagem/fisico.sql`](modelagem/fisico.sql) e a conferência automática contra o ETL (`python -m modelagem.validar_modelo --dados data`), está em [modelagem/README.md](modelagem/README.md).
+
 ## 1. Data lake: camadas e formatos
 
 ```mermaid
