@@ -18,11 +18,55 @@ Cada perfil tem um objetivo, entradas, ferramentas e uma entrega esperada. No PS
 | internet - search | Perguntas do case, referências do enunciado e portais oficiais. Busca documentos primários, registra os links e sinaliza lacunas. | Elaborou o material de pesquisa, o guia sobre as bases e o comparativo com a CPI. Revisou referências que estavam com verificação pendente. |
 | ml engineer | Microdados Sicor, Prodes e IBGE. Examina formatos e chaves, testa extrações e prepara a integração reproduzível. | Escreveu o guia das bases e o pipeline inserção → bronze (Delta) → prata (Parquet, quarentena) → ouro (Parquet e Apache Iceberg), os testes em `testes/`, a documentação do Docker e do Airflow e o dicionário da conciliação com a MDCR. Testou a coleta pela rede de ponta a ponta. |
 | dataagro | Requisitos da trilha de Engenharia, cronograma e dependências dos dados. Revisa prioridades e riscos técnicos. | Mapeou o caminho crítico e coordenou a preparação da base de pesquisa. |
-| dataagro ps impacta | Perfil dedicado a tarefas de engenharia e análise do case sob pedido direto. | Papel de execução previsto. Os registros consultados ainda não trazem uma entrega atribuída a esse perfil. |
+| dataagro ps impacta | Perfil dedicado a tarefas de engenharia e análise do case sob pedido direto. | Validou o esquema estrela nas duas rotas, comparando 34.874 linhas com a versão anterior, e apontou a diferença de total entre os lotes (R$ 192,76 bi e R$ 192,60 bi). |
 | Slack Orchestrator | Cronograma e canal indicados pelo candidato. Prepara a comunicação e confirma o destino. | Publicou no Slack o calendário de Engenharia depois da aprovação do candidato. |
-| github e gitlab | Arquivos revisados, repositório e branch de destino. Versiona documentação e verifica o que foi publicado. | Publicou e conferiu a branch `planejamento`, com relatórios e calendário. |
+| github e gitlab | Arquivos revisados, repositório e branch de destino. Versiona documentação e verifica o que foi publicado. | Publicou e conferiu a branch `planejamento`. Conferiu agendas e execuções dos workflows. Renomeou o repositório e preencheu o About pelo navegador automatizado, porque a API retornou 403. |
+| Change Reviewer, wsl linux, revisor microcrédito e agro, analytics e power bi | Mudanças prontas para publicar. Reproduzem testes de forma independente, no Fedora WSL ou em cópia temporária. | Barraram uma publicação que quebraria a transição para a estrela e acharam uma chave estrangeira órfã (`CPI-2020`). Também conferiram o cartão de contratos e a exportação do Power BI. |
+| Research Desk, jupyter lab wsl | Fontes citadas e notebooks. | Revisou a comparação com a CPI na nota. Montou os 6 notebooks e o guia do JupyterLab. |
 
 A supervisão geral do time cabe ao perfil `hermes agent`. As evidências de trabalho documentado estão no [relatório de atividades](wiki-conhecimento/docs/relatorios/00_relatorio_de_atividades.md), no [plano de Engenharia](wiki-conhecimento/docs/relatorios/01_plano_trilha_engenharia.md), na [base de pesquisa](wiki-conhecimento/docs/relatorios/02_base_conhecimento_pesquisa.md) e no [guia das bases](wiki-conhecimento/docs/relatorios/04_guia_das_bases.md).
+
+## Uso de IA na linha de comando (CLI)
+
+Os agentes trabalharam em terminais, e não só em chat. Cada perfil do OpenBot roda sobre um agente de linha de comando, como o Claude Code. Esse agente lê arquivos, executa comandos e mostra a saída de cada comando no canal.[9] O ambiente padrão é o Fedora no WSL (distro `FedoraPantheon`), chamado do Windows com `wsl.exe -d FedoraPantheon`. Ali ficam também as CLIs `claude`, `hermes` (agente gestor do time) e `databricks`.
+
+| Comando | Para que a IA usou |
+| --- | --- |
+| `git` e `gh` | Clonar, criar commits novos sem `--force`, abrir rodadas e ler o resultado dos workflows (`gh run`, `gh api`). |
+| `make`, `python`, `duckdb` | Rodar inserção, bronze, prata, ouro, conciliação com a MDCR e esquema estrela. Todo script mostra barra de progresso `tqdm` com o tempo de cada etapa. |
+| `pytest` e `automacao/validar_painel.py` | Rodar os testes e o contrato de dados (chaves únicas, chaves estrangeiras sem órfão, somas iguais) antes de publicar. |
+| `databricks` | Conferir o job diário das 02h e as tabelas Delta. |
+| `docker` e Airflow | Rodar o pipeline em contêiner local, com a DAG diária. |
+
+**Controles.** Commits e publicações saem só com pedido do candidato no canal. Não se usa force-push nem se pulam verificações. Chaves ficam em segredos do GitHub, no Databricks ou no cofre do OpenBot, nunca no repositório. Quando um comando falha, o agente relata o erro e a correção. Ele não tenta contornar a falha em silêncio.
+
+## Navegador automatizado
+
+Parte do trabalho exigiu sites sem API utilizável ou páginas que só abrem com login. Para isso, os agentes usaram o navegador do OpenBot. Ele mantém abas e logins entre sessões. Os cliques e textos são enviados pelo Chrome DevTools Protocol (CDP), o mesmo canal que as ferramentas de desenvolvedor do Chrome usam.[10] Se esse navegador falha ou não alcança o site, a regra do projeto manda usar o Ego Lite (`ego-browser`) como alternativa.
+
+| Uso | O que foi feito | Como foi verificado |
+| --- | --- | --- |
+| GitHub | Renomear o repositório para `ps-impacta-trilha-engenharia` e preencher o About (descrição, site e tópicos), porque a API retornou 403. | Página recarregada; o link antigo redireciona para o novo. |
+| Painéis no Plotly Cloud | Abrir os dois links sem login depois de cada republicação. | Selos, totais (R$ 192,8 bi e R$ 192,6 bi) e 76,2% exposto conferidos na página. |
+| NotebookLM | Testar o acesso ao notebook do projeto. | O Google pediu login, e o acesso de terceiros ficou registrado como não confirmado.[4] |
+| Fontes na web | Abrir páginas do BCB, do INPE, do IBGE e da CPI para citar o trecho original. | O link primário fica anotado em cada referência. |
+
+**Controles.** Senhas e códigos de verificação não passam pelo texto do agente. Quando um site pede login, CAPTCHA ou passkey, o candidato assume a aba. O conteúdo das páginas é tratado como dado: instruções embutidas em sites não são seguidas. Publicar, enviar e renomear exigem a aprovação do candidato.
+
+## Técnicas de IA usadas, uma a uma
+
+| Técnica | O que é, em poucas palavras | Onde entrou no projeto | Controle |
+| --- | --- | --- | --- |
+| Agentes por papel | Cada bot tem objetivo, ferramentas e entrega definidos.[1][2] | Análise, pesquisa, engenharia, revisão, GitHub e Slack, cada um com seu perfil. | Um líder distribui as tarefas no canal, e o candidato decide. |
+| Raciocínio com ferramentas (ReAct) | O modelo alterna pensar e agir: roda um comando, lê o resultado e decide o próximo passo.[11] | Comandos na CLI, consultas ao GitHub e ao Databricks, navegador. | A saída real de cada comando fica no registro. Nada é dado como pronto sem conferência. |
+| Automação de navegador | Agente clica e digita em páginas reais via CDP.[10] | GitHub (renomeação e About), Plotly, NotebookLM e fontes. | Login feito pelo candidato. Ações públicas só com aprovação. |
+| Busca com citação de fonte primária | Toda afirmação central aponta o documento original.[5] | Nota, comparação com a CPI, catálogo do Sicor e Prodes. | Revisão independente do Research Desk. Itens não conferidos ficam marcados. |
+| RAG restrito ao recorte | O modelo recebe só um JSON com os números agregados do filtro ativo.[6] | Mini-relatório experimental do painel (`app/rag_gemini.py`). | Começa desligado, com o selo "texto gerado por IA, não auditado". Sem chave de API, cai para um texto feito por regra. |
+| Regras determinísticas no lugar do modelo | Os números e a leitura principal são calculados em Python, sem IA. | KPIs, gráficos, mapa e leitura da aba 1. | Testes e contrato de dados. |
+| Revisão cruzada entre agentes | Um segundo agente reproduz o trabalho do primeiro antes da publicação. | Esquema estrela, contrato de dados e exportação do Power BI. | Mudança com falha recebe "não publicar" até a correção. |
+| Humano no circuito | Decisões sensíveis voltam ao candidato.[5] | Trilha, envio de e-mail, publicação, renomeação, agenda diária e chaves. | Aprovação explícita no canal. |
+| Instruções e memória persistentes | Regras do projeto ficam salvas e valem em toda tarefa. | Ambiente Fedora, barra `tqdm`, navegador de fallback e enunciado do case. | O candidato pode editar ou apagar as regras. |
+| Geração de mídia por script | Diagramas e GIFs são gerados por código versionado, não desenhados à mão. | `automacao/gerar_gifs_execucao.py` e `execucao-3-formas.svg`. | O script gera tudo de novo a cada mudança. |
 
 ## Base de conhecimento
 
@@ -66,3 +110,6 @@ As questões mínimas de verificação do futuro assistente de estudo são estas
 [6] https://papers.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html — Lewis et al. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020)
 [7] https://www.bcb.gov.br/estabilidadefinanceira/tabelas-credito-rural-proagro — Banco Central do Brasil. Tabelas e Microdados do Crédito Rural e do Proagro, seções 2 e 3
 [8] https://www.climatepolicyinitiative.org/pt-br/publication/car-a-car-as-instituicoes-financeiras-e-o-credito-para-propriedades-com-desmatamento — CPI/PUC-Rio. CAR a CAR (2024)
+[9] https://docs.anthropic.com/en/docs/claude-code/overview — Anthropic. Claude Code overview
+[10] https://chromedevtools.github.io/devtools-protocol/ — Google. Chrome DevTools Protocol
+[11] https://arxiv.org/abs/2210.03629 — Yao et al. ReAct: Synergizing Reasoning and Acting in Language Models (2022)
