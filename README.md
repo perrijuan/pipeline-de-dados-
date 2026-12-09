@@ -392,7 +392,7 @@ A automação vai do download à interpretação, mas cada passo passa por um fi
 4. **Filtro de interpretação**: textos e respostas são gerados a partir da ouro aprovada e da base de conhecimento, sempre com o trecho de apoio e o denominador. Afirmação sem apoio sai; a leitura é descritiva, nunca causal.
 5. **Filtro humano**: o revisor aprova conciliações e resultados antes do push, e o candidato aprova o que é publicado.
 
-Ainda não automatizado: a atualização agendada da documentação e o RAG sobre a ouro. As referências desse desenho estão em [pipeline-automatizado.md](wiki-conhecimento/docs/referencias/pipeline-automatizado.md).
+**Pronto para uso:** os agentes já trabalham com a base de conhecimento. Antes de cada tarefa, leem `wiki-conhecimento/` e a ouro aprovada, citam o trecho de apoio e registram por commit o que mudou. Os dados são atualizados todo dia de madrugada pelas duas rotas, e a wiki do GitHub é gerada a partir da `main`. As referências desse desenho estão em [pipeline-automatizado.md](wiki-conhecimento/docs/referencias/pipeline-automatizado.md).
 
 ## Como rodar do zero
 
@@ -423,11 +423,3 @@ A inserção precisa de rede e, para o BigQuery, de login no Google Cloud (nunca
 | `testes/` | pytest sobre os dados reais ([como rodar](testes/README.md)) |
 | `data/` | dados locais, fora do Git |
 | `wiki-conhecimento/` | **documentação e base de conhecimento** dos agentes |
-
-## Regras do repositório
-
-- Código fora de `wiki-conhecimento/`, documentação dentro.
-- Nenhum dado, credencial ou arquivo sintético de teste sobe ao Git (veja `.gitignore`); credenciais só em `.env`.
-- DuckDB e Polars no pipeline, sem pandas.
-- Todo script do pipeline tem barra de progresso `tqdm`, com mensagens por `tqdm.write`.
-- Mudança por branch e `merge --no-ff`; nunca `push --force` na `main`.
