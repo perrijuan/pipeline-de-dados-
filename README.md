@@ -255,11 +255,6 @@ flowchart LR
 - **Consumo corporativo**: o Power BI tem conector nativo para o Databricks (SQL Warehouse), o que dispensa exportar Parquet e permite atualização agendada no Power BI Service.
 - **Prova de consistência**: duas implementações independentes chegaram aos mesmos números, o que valida as regras de negócio, não só o código.
 
-**Limites da alternativa**
-- O Databricks Apps exige login no workspace, então não serve de link público. Por isso o painel da rota sai pelo GitHub para o Plotly Cloud.
-- Power BI em nuvem: compartilhar no Service exige licença; "Publicar na web" depende de o administrador do tenant liberar. A ligação Power BI ↔ Databricks é proposta e **não foi testada** aqui; hoje o `.pbip` lê os Parquet locais.
-- Free Edition tem cotas de computação, e o token precisa ser renovado.
-
 ## Três formas de executar: contêiner, GitHub Actions e Databricks
 
 O código roda **num contêiner** (Docker + Airflow, `Dockerfile` e `compose.yaml`). O mesmo código foi **adaptado** para rodar no **GitHub Actions** e no **Databricks**, sem reescrever as regras. A execução pode ser **local** (no seu computador) ou **remota** (numa máquina do GitHub ou na nuvem do Databricks).
@@ -381,18 +376,6 @@ Os agentes do OpenBot trabalham sob demanda no canal ps impacta, cada um com um 
 | hermes agent | supervisão geral, recebe progresso e bloqueios |
 
 O candidato decide trilha, envio, publicação e escreve as limitações.
-
-## Pesquisa e interpretação automatizadas, com filtragem
-
-A automação vai do download à interpretação, mas cada passo passa por um filtro antes de seguir. Nada chega ao painel ou ao texto final sem atravessar todos.
-
-1. **Coleta automática**: a rodada, o Airflow e o job do Databricks baixam e processam as fontes.
-2. **Filtro de dados (determinístico)**: a validação da inserção, o contrato da prata (linhas fora do contrato vão para quarentena), as seis checagens da ouro, a conciliação com a MDCR e os testes em `pytest`. Uma falha para a execução e mantém a ouro anterior.
-3. **Filtro de fontes (pesquisa)**: os agentes de pesquisa só citam documento primário com link; o que não foi conferido entra marcado como **não verificado** e não é usado como fato.
-4. **Filtro de interpretação**: textos e respostas são gerados a partir da ouro aprovada e da base de conhecimento, sempre com o trecho de apoio e o denominador. Afirmação sem apoio sai; a leitura é descritiva, nunca causal.
-5. **Filtro humano**: o revisor aprova conciliações e resultados antes do push, e o candidato aprova o que é publicado.
-
-**Pronto para uso:** os agentes já trabalham com a base de conhecimento. Antes de cada tarefa, leem `wiki-conhecimento/` e a ouro aprovada, citam o trecho de apoio e registram por commit o que mudou. Os dados são atualizados todo dia de madrugada pelas duas rotas, e a wiki do GitHub é gerada a partir da `main`. As referências desse desenho estão em [pipeline-automatizado.md](wiki-conhecimento/docs/referencias/pipeline-automatizado.md).
 
 ## Como rodar do zero
 
