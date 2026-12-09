@@ -1,20 +1,20 @@
 {
-  "gerado_em": "2026-12-08T23:24:36+00:00",
+  "gerado_em": "2026-12-09T00:18:12+00:00",
   "commit_codigo": "2f313c6",
   "arquivos": {
     "cobertura.parquet": {
-      "bytes": 15950,
-      "sha256": "2e205bda1f19e3da0cd707d229bfdde47ee8691c63ab60c0c89d2e1c6f292749",
+      "bytes": 16176,
+      "sha256": "6c07ab7e02df1a248b173e4fb726bf8b2468f16b9eb1a5ebff9e7d1ae9057edf",
       "linhas": 345
     },
     "comparacao_cpi.parquet": {
-      "bytes": 1424,
-      "sha256": "30206812cd80bed9658e6efd45c41c3517a1e6ef8bb79d29ff186a6c2d9b7f52",
-      "linhas": 5
+      "bytes": 1457,
+      "sha256": "c705424aba29a04c9f31cc40614fbc3b20d4107a069d35e57a1f7db3427c1c57",
+      "linhas": 6
     },
     "concentracao.parquet": {
-      "bytes": 59463,
-      "sha256": "a5bb2373f7890c51be9da0c39f8f8ea76197e045c5f572ad50707a1157b59a11",
+      "bytes": 59482,
+      "sha256": "f0aace9efe45d96eaf4d8a3ae0342ad8a0963cdcb1aaa18ac17bcca4ea3b740e",
       "linhas": 2369
     },
     "conciliacao/ano.csv": {
@@ -27,7 +27,7 @@
     },
     "conciliacao/fonte.csv": {
       "bytes": 3461,
-      "sha256": "7641cb26b8862111bde03896cb4a0815f8b22db5c62ce3e1fe771e3bf6aacbf0"
+      "sha256": "b4438b08d75682f71c44b9790f07ca7ed9752b21e246e321730e505c629de1d3"
     },
     "conciliacao/uf_ano.csv": {
       "bytes": 11131,
@@ -69,8 +69,8 @@
       "linhas": 5
     },
     "fato_municipio_ano.parquet": {
-      "bytes": 197547,
-      "sha256": "b820f143e5449138c7f64d5f94ec27aff780e7a7fbbb5b749d79041b6131750e",
+      "bytes": 197629,
+      "sha256": "46285a093c9dfc59fee521fb78c462577f8bc4408b556d22e823f71b47a80ade",
       "linhas": 34012
     },
     "fato_recortes.parquet": {
@@ -84,8 +84,8 @@
       "linhas": 26
     },
     "mapa_municipio.parquet": {
-      "bytes": 347696,
-      "sha256": "694572f4d5fd02e7202032b263614a91cc736eadb81edca4e2fdbf5189b52043",
+      "bytes": 250910,
+      "sha256": "45d4f6272149781d172b2f4440e20a62d80692ede17ad817014e6edb1d165461",
       "linhas": 37104
     },
     "municipios.geojson": {
@@ -98,13 +98,13 @@
       "linhas": 290954
     },
     "recortes.parquet": {
-      "bytes": 23425,
-      "sha256": "c19fa6c6c444948d515efce8d650922c755c5f175904e77fb223a5fa87d67d31",
+      "bytes": 23332,
+      "sha256": "ae92e84a8c06ba87f0744eab00022474790f8df68f65c9a6393a9da9b9f6424c",
       "linhas": 576
     },
     "sensibilidade.parquet": {
       "bytes": 1731,
-      "sha256": "a7d991627d3291aafa56184532dde38203a491151fef1850afe7baf28f8fce34",
+      "sha256": "a44edde1dfb1e9d3bd87946b0a144d8ab7d1ee7ca0f951fffe5392aa88e4d090",
       "linhas": 26
     }
   }
