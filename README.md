@@ -1,4 +1,4 @@
-# PS Impacta · Crédito rural e desmatamento na Amazônia Legal
+# PS Impacta · Trilha Engenharia: crédito rural e desmatamento na Amazônia Legal
 
 Análise descritiva da exposição do crédito rural (Sicor/BCB) ao desmatamento recente (Prodes/INPE) nos municípios da Amazônia Legal, de 2013 a 2023. Trilha de Engenharia de Dados.
 
@@ -265,6 +265,22 @@ flowchart LR
 O código roda **num contêiner** (Docker + Airflow, `Dockerfile` e `compose.yaml`). O mesmo código foi **adaptado** para rodar no **GitHub Actions** e no **Databricks**, sem reescrever as regras. A execução pode ser **local** (no seu computador) ou **remota** (numa máquina do GitHub ou na nuvem do Databricks).
 
 ![Um código, três formas de executar: contêiner local, GitHub Actions e Databricks](wiki-conhecimento/docs/diagramas/execucao-3-formas.svg)
+
+**Cada forma, passo a passo (animação):**
+
+1. **Local (contêiner)**
+
+   ![Execução local: Docker e Airflow, coleta, bronze, prata, ouro em estrela e painel em localhost:8050](wiki-conhecimento/docs/diagramas/execucao-local.gif)
+
+2. **GitHub Actions**
+
+   ![GitHub Actions: gatilho às 03h, make rodada no runner, estrela, contrato de dados, commit na data-view e painel no Plotly](wiki-conhecimento/docs/diagramas/execucao-github-actions.gif)
+
+3. **Databricks**
+
+   ![Databricks: job às 02h, notebooks em Delta, ouro exportada, workflow às 03h30, contrato e painel extra no Plotly](wiki-conhecimento/docs/diagramas/execucao-databricks.gif)
+
+Os GIFs são gerados por `automacao/gerar_gifs_execucao.py` (Pillow + tqdm).
 
 | | 1. Contêiner (local) | 2. GitHub Actions (remoto) | 3. Databricks (remoto) |
 |---|---|---|---|
