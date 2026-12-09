@@ -1,6 +1,6 @@
 {
-  "gerado_em": "2026-12-09T00:48:09+00:00",
-  "commit_codigo": "ea9c6cd",
+  "gerado_em": "2026-12-09T20:27:57+00:00",
+  "commit_codigo": "a09f02c",
   "arquivos": {
     "cobertura.parquet": {
       "bytes": 16176,
@@ -27,7 +27,7 @@
     },
     "conciliacao/fonte.csv": {
       "bytes": 3461,
-      "sha256": "9c58cdf867ac0f74c3398713e5de754ad8ad80a235e0e652009dcb9bfc29bd41"
+      "sha256": "af03a0e12d7191e44d60a025c72cbab05b83686e45b233cd937c839bd90d8521"
     },
     "conciliacao/uf_ano.csv": {
       "bytes": 11131,
@@ -59,8 +59,8 @@
       "linhas": 773
     },
     "fato_cobertura.parquet": {
-      "bytes": 13649,
-      "sha256": "b1d3af7a413932a695c1300bd233c74a778aa802036611e5de2d08552be5b56c",
+      "bytes": 13654,
+      "sha256": "121be5186bdcf67839ac69e51b5b7808387340aac99d35a48821d4877ea1faa4",
       "linhas": 306
     },
     "fato_comparacao_cpi.parquet": {
