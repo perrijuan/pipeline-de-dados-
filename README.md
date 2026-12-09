@@ -6,6 +6,10 @@ Análise descritiva da exposição do crédito rural (Sicor/BCB) ao desmatamento
 
 Pela regra principal, **76,2% do valor analisável** (R$ 146,8 bi de R$ 192,6 bi nominais, 773 municípios) foi contratado em municípios com pelo menos 1 km² de perda de vegetação por 1.000 km² de área no ciclo Prodes anterior. O universo cobre **43,8%** do crédito das nove UFs (62,1% em 2013, 31,1% em 2023). Na conciliação com a MDCR, aprovada pelo revisor, a exposição é de 76,19% na ouro e de 73,80% na MDCR. A medida é descritiva, não causal. Detalhes no [relatório da ouro](wiki-conhecimento/docs/relatorios/08_resultados_ouro.md).
 
+## Limitações
+
+Não dá para saber se o crédito foi o motivo do desmatamento: a análise mostra onde o crédito chegou e onde houve desmatamento, não por que ele aconteceu. Ela também não identifica quem desmatou (o cruzamento é por município), não cobre todo o crédito rural (43,8% da MDCR), não separa desmatamento legal de ilegal e não equivale aos 36% da CPI. Texto completo em [LIMITACOES.md](LIMITACOES.md).
+
 ## Painéis publicados
 
 Os dois são públicos, mostram os mesmos números e leem a mesma estrela de dados; só a rota que os alimenta muda.
@@ -375,7 +379,7 @@ Os agentes do OpenBot trabalham sob demanda no canal ps impacta, cada um com um 
 | github e gitlab / Slack Orchestrator | versionam o que foi revisado e publicam no canal depois de aprovado |
 | hermes agent | supervisão geral, recebe progresso e bloqueios |
 
-O candidato decide trilha, envio, publicação e escreve as limitações.
+O candidato decide trilha, envio e publicação, e responde pelas [limitações](LIMITACOES.md).
 
 ## Como rodar do zero
 

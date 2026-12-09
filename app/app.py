@@ -1264,6 +1264,14 @@ Fontes: **Sicor (BCB) e Prodes municipal (INPE) via Base dos Dados, mais a MDCR 
 
 **5. Confronto com a referência da CPI (17% recente e 36% acumulado)**
 As estimativas da CPI (**17%** para desmatamento recente 2020 a 2023 e **36%** acumulado desde 2009) **não são diretamente comparáveis** às taxas deste painel.
+
+**6. Limitações: o que esta análise não permite afirmar**
+- **Se o crédito foi o motivo do desmatamento.** Não dá para saber. O painel mostra que o crédito chegou a municípios que desmataram, não que um causou o outro.
+- **Quem desmatou.** O cruzamento é por município: todo o crédito de um município que desmatou conta como exposto, inclusive o de quem não desmatou.
+- **O retrato de todo o crédito rural.** A base cobre 43,8% do valor da MDCR; o crédito de mercado vem sem município e fica de fora.
+- **Um número único.** A taxa depende da regra (76,2% por área, 92,2% com 1 km² absoluto); nenhum limiar é oficial.
+- **Desmatamento legal ou ilegal.** O Prodes não faz essa separação.
+- **Igualdade com a CPI.** A CPI mede por imóvel, no Brasil todo, de 2020 a 2024.
 """
     return html.Div(
         dbc.Card(dbc.CardBody(dcc.Markdown(texto, style={"lineHeight": "1.6", "fontSize": "13.5px"})), style={"borderColor": "var(--impacta-border)", "maxWidth": "960px", "margin": "0 auto"}),
