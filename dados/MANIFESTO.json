@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2026-12-09T20:27:57+00:00",
+  "gerado_em": "2026-12-10T22:44:11+00:00",
   "commit_codigo": "a09f02c",
   "arquivos": {
     "cobertura.parquet": {
@@ -26,8 +26,8 @@
       "sha256": "4466728d8ebf0488188b1a66be0f380ded4ca83f02358b38c8cb01ef66e45f65"
     },
     "conciliacao/fonte.csv": {
-      "bytes": 3461,
-      "sha256": "af03a0e12d7191e44d60a025c72cbab05b83686e45b233cd937c839bd90d8521"
+      "bytes": 3467,
+      "sha256": "a9bf17b93aae1f98d58e7c5efc9f620479faa4429b93107ee5ce817fd4f88668"
     },
     "conciliacao/uf_ano.csv": {
       "bytes": 11131,
